@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
-import { handleVirusTotalRequest, parseVirusTotalSvg } from "../src/virustotal.js";
+import { handleVirusTotalRequest, parseVirusTotalSvg, type VirusTotalStore } from "../src/virustotal.js";
 
 const successSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="71" height="20" role="img" aria-label="0/0/63"><title>0/0/63</title><g><rect width="24" height="20" fill="#555"/><rect x="24" width="47" height="20" fill="#44cc11"/></g><text>0/0/63</text></svg>`;
 const errorSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="63" height="20" role="img" aria-label="Error 404"><title>Error 404</title><rect width="63" height="20" fill="#e05d44"/><text>Error 404</text></svg>`;
@@ -25,10 +25,10 @@ describe("VirusTotal SVG parser", () => {
 
 describe("VirusTotal JSON endpoint", () => {
   it("fetches, parses, caches and returns Shields.io endpoint JSON", async () => {
-    const values = new Map();
-    const store = {
-      get: async key => values.get(key),
-      put: async (key, value) => values.set(key, value),
+    const values = new Map<string, string>();
+    const store: VirusTotalStore = {
+      get: async (key: string) => values.get(key) ?? null,
+      put: async (key: string, value: string) => { values.set(key, value); },
     };
     const fetchMock = vi.fn(async () => new Response(successSvg, {
       status: 200,
@@ -38,6 +38,7 @@ describe("VirusTotal JSON endpoint", () => {
 
     const request = new Request("https://stats.example.com/vt/" + hash + ".json");
     const first = await handleVirusTotalRequest(request, store);
+    if (!first) throw new Error("Expected VirusTotal route to match");
     expect(first.status).toBe(200);
     expect(await first.json()).toMatchObject({
       schemaVersion: 1,
@@ -53,6 +54,7 @@ describe("VirusTotal JSON endpoint", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
     const second = await handleVirusTotalRequest(request, store);
+    if (!second) throw new Error("Expected VirusTotal route to match");
     expect(second.status).toBe(200);
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
@@ -71,9 +73,9 @@ describe("VirusTotal JSON endpoint", () => {
       color: "#44cc11",
       fetchedAt: staleFetchedAt,
     }));
-    const store = {
-      get: async key => values.get(key),
-      put: async (key, value) => values.set(key, value),
+    const store: VirusTotalStore = {
+      get: async (key: string) => values.get(key) ?? null,
+      put: async (key: string, value: string) => { values.set(key, value); },
     };
     vi.stubGlobal("fetch", vi.fn(async () => new Response(errorSvg, { status: 200 })));
 
@@ -81,6 +83,7 @@ describe("VirusTotal JSON endpoint", () => {
       new Request("https://stats.example.com/vt/" + hash + ".json"),
       store,
     );
+    if (!response) throw new Error("Expected VirusTotal route to match");
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({ message: "0/0/63", stale: true });
     expect(JSON.parse(values.get("virustotal:sha256:" + hash)).fetchedAt)
