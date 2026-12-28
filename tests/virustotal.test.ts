@@ -59,6 +59,7 @@ describe("VirusTotal JSON endpoint", () => {
 
   it("does not overwrite good cache with an upstream error and serves stale data", async () => {
     const values = new Map();
+    const staleFetchedAt = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
     values.set("virustotal:sha256:" + hash, JSON.stringify({
       schemaVersion: 1,
       sha256: hash,
@@ -68,7 +69,7 @@ describe("VirusTotal JSON endpoint", () => {
       undetected: 63,
       label: "0/0/63",
       color: "#44cc11",
-      fetchedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+      fetchedAt: staleFetchedAt,
     }));
     const store = {
       get: async key => values.get(key),
@@ -83,7 +84,7 @@ describe("VirusTotal JSON endpoint", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({ message: "0/0/63", stale: true });
     expect(JSON.parse(values.get("virustotal:sha256:" + hash)).fetchedAt)
-      .toBe(new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString());
+      .toBe(staleFetchedAt);
   });
 
   it("rejects invalid hashes without requesting the upstream service", async () => {
