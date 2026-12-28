@@ -1,7 +1,8 @@
 import { formatCount, renderBadge } from "../../src/badge";
 import { renderHomePage } from "../../src/homepage";
-import { ensureStatsSchema } from "../../src/cloudflare-schema";
+import { ensureStatsSchema, ensureVirusTotalSchema } from "../../src/cloudflare-schema";
 import downloadProxy from "./download-proxy/worker";
+import { handleVirusTotalRequest } from "../../src/virustotal.js";
 
 interface Env {
   DB: D1Database;
@@ -46,6 +47,29 @@ function parseRepositoryBadge(pathname: string): { platform: string; repository:
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/vt/")) {
+      try {
+        await ensureVirusTotalSchema(env.DB);
+        const response = await handleVirusTotalRequest(request, {
+          async get(key: string) {
+            const row = await env.DB.prepare("SELECT payload FROM virustotal_cache WHERE sha256 = ?")
+              .bind(key.slice("virustotal:sha256:".length)).first<{ payload: string }>();
+            return row?.payload ?? null;
+          },
+          async put(key: string, value: string) {
+            const sha256 = key.slice("virustotal:sha256:".length);
+            const parsed = JSON.parse(value) as { fetchedAt: string };
+            await env.DB.prepare(
+              "INSERT INTO virustotal_cache (sha256, payload, fetched_at) VALUES (?, ?, ?) ON CONFLICT(sha256) DO UPDATE SET payload = excluded.payload, fetched_at = excluded.fetched_at",
+            ).bind(sha256, value, parsed.fetchedAt).run();
+          },
+        });
+        if (response) return response;
+      } catch (error) {
+        console.error("VirusTotal endpoint failed", error);
+        return json({ error: "VirusTotal storage unavailable" }, 503);
+      }
+    }
     const isProxyRequest = url.pathname.startsWith("/https://");
     const isStatsRequest = url.pathname.startsWith("/_stats/") || url.pathname === "/leaderboard" || url.pathname === "/history";
 

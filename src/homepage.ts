@@ -229,6 +229,15 @@ export function renderHomePage(options: HomePageOptions): string {
         </div>
         <p class="muted">示例路径中的 owner/repo 需要替换成实际仓库；未出现过的仓库会返回 0。</p>
       </article>
+      <article class="card wide">
+        <h2>VirusTotal SHA256 扫描徽章</h2>
+        <p>通过 CSSNR 的 VirusTotal SVG 徽章服务按 SHA256 获取扫描统计，无需 VirusTotal API Key。接口会缓存成功结果 24 小时；上游暂时不可用时，可回退使用 7 天内的成功缓存。</p>
+        <p>JSON 接口：</p>
+        <pre>${base}/vt/&lt;sha256&gt;.json</pre>
+        <p>Shields.io 示例：</p>
+        <pre>![VirusTotal](https://img.shields.io/endpoint?url=${escapeHtml(encodeURIComponent(rawBase + "/vt/<sha256>.json"))})</pre>
+        <p class="muted">返回恶意 / 可疑 / 未检测数量。上游 Error 404 等异常徽章不会被当成零检测结果。</p>
+      </article>
       ${requestExplorer}
 
       <article class="card wide">

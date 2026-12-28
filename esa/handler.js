@@ -1,4 +1,5 @@
 import { renderHomePage } from "../src/homepage.js";
+import { handleVirusTotalRequest } from "../src/virustotal.js";
 
 const NAMESPACE = "release-download-stats";
 const ALLOWED_HOSTS = new Set([
@@ -156,6 +157,20 @@ async function handleRequest(request, env) {
   }
 
   const kv = store();
+  if (url.pathname.startsWith("/vt/")) {
+    const response = await handleVirusTotalRequest(request, {
+      get: async function (key) {
+        const hash = key.slice("virustotal:sha256:".length);
+        const value = await kv.get("vt_" + hash, { type: "text" });
+        return typeof value === "string" ? value : null;
+      },
+      put: async function (key, value) {
+        const hash = key.slice("virustotal:sha256:".length);
+        await kv.put("vt_" + hash, value);
+      },
+    });
+    if (response) return response;
+  }
   if (url.pathname === "/leaderboard" || url.pathname === "/history") {
     try { return await requestApi(kv, url, method); } catch (error) { console.error("ESA request explorer query failed", error); return json({ error: "Stats query failed" }, 500, method); }
   }

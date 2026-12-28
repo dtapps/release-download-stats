@@ -47,6 +47,34 @@
 
 也可以直接访问 `https://download.example.com/shields.json?label=Downloads&color=brightgreen` 查看 JSON。支持 `label` 中文/英文文本，以及 Shields.io 颜色名称或 `#RGB` / `#RRGGBB` 格式；无效颜色会回退到 `blue`。
 
+### VirusTotal SHA256 动态徽章
+
+本服务还提供 VirusTotal 扫描结果 JSON 接口。它通过 CSSNR 的 VirusTotal SVG 徽章服务按 SHA256 获取扫描结果，再解析徽章中的恶意、可疑和未检测数量；不需要配置 VirusTotal API Key。
+
+接口格式：
+
+```text
+https://你的域名/vt/<sha256>.json
+```
+
+例如，使用 Shields.io Dynamic JSON Badge：
+
+```md
+![VirusTotal](https://img.shields.io/endpoint?url=https%3A%2F%2F你的域名%2Fvt%2F<sha256>.json)
+```
+
+JSON 响应包含 Shields.io 所需的 `schemaVersion`、`label`、`message`、`color`，并额外提供 `malicious`、`suspicious`、`undetected`、`sha256` 和 `fetchedAt` 字段。徽章的 message 格式为 `恶意数/可疑数/未检测数`。
+
+缓存策略：
+
+- 首次请求或缓存超过 24 小时时，从 CSSNR 获取 SVG 并解析。
+- 成功结果持久化到当前部署平台的存储：Cloudflare D1、EdgeOne Blob 或 ESA EdgeKV。
+- CSSNR 暂时不可用时，最多回退使用 7 天内的上一次成功结果；失败响应不会覆盖成功缓存。
+- 上游返回 `Error 404` 等非统计 SVG 时视为失败，不会误报为 `0/0/0`。
+- 路径只接受 64 位 SHA256，不能传入任意上游 URL。
+
+该接口按需刷新：缓存有效期内直接读取持久化结果，不会每次请求都访问 CSSNR。
+
 ### 单仓库 Shields.io 徽章
 
 在 `/shields.json` 上同时传入 `platform` 和 `repository`，即可只显示指定仓库的中转请求数。平台必须是 `github.com`、`cnb.cool`、`gitea.com`、`gitlab.com`、`gitee.com` 或 `gitcode.com`；仓库格式为 `/owner/repo`（CNB 等平台的 namespace/repo 同样适用）。

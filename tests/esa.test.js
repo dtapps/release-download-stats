@@ -93,6 +93,36 @@ describe("ESA download proxy", () => {
     });
   });
 
+  it("serves cached VirusTotal scan JSON through the ESA EdgeKV adapter", async () => {
+    const hash = "ae972176bb8c233d63f63815b9472bb45789b0342a415a9387becfe761948eef";
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="0/0/63"><title>0/0/63</title><rect fill="#555"/><rect fill="#44cc11"/></svg>';
+    const fetchMock = vi.fn(async () => new Response(svg, {
+      status: 200,
+      headers: { "content-type": "image/svg+xml" },
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const first = await handler.fetch(new Request("https://stats.example.com/vt/" + hash + ".json"));
+    expect(first.status).toBe(200);
+    expect(await first.json()).toMatchObject({
+      schemaVersion: 1,
+      label: "VirusTotal",
+      message: "0/0/63",
+      color: "#44cc11",
+      malicious: 0,
+      suspicious: 0,
+      undetected: 63,
+      sha256: hash,
+      stale: false,
+    });
+    expect(values.has("vt_" + hash)).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    const second = await handler.fetch(new Request("https://stats.example.com/vt/" + hash + ".json"));
+    expect(second.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("rejects unsupported source hosts", async () => {
     const response = await handler.fetch(new Request(
       "https://stats.example.com/https://example.com/owner/repo/file.zip",
