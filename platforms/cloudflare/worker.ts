@@ -1,6 +1,6 @@
 import { formatCount, renderBadge } from "../../src/badge";
 import { renderHomePage } from "../../src/homepage";
-import { ensureStatsSchema } from "../../src/cloudflare-schema";
+import { ensureStatsSchema, ensureVirusTotalSchema } from "../../src/cloudflare-schema";
 import downloadProxy from "./download-proxy/worker";
 import { handleVirusTotalRequest } from "../../src/virustotal.js";
 
@@ -49,7 +49,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/vt/")) {
       try {
-        await ensureStatsSchema(env.DB);
+        await ensureVirusTotalSchema(env.DB);
         const response = await handleVirusTotalRequest(request, {
           async get(key: string) {
             const row = await env.DB.prepare("SELECT payload FROM virustotal_cache WHERE sha256 = ?")
