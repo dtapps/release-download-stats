@@ -1,0 +1,6 @@
+{
+  "name": "release-download-stats",
+  "buildCommand": "",
+  "installCommand": "npm install",
+  "nodeVersion": "24.18.0"
+}

@@ -1,4 +1,5 @@
 {
+  "name": "release-download-stats",
   "entry": "./dist/esa-handler.js",
   "installCommand": "npm install",
   "buildCommand": "npm run build:esa"

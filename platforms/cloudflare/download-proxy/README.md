@@ -28,7 +28,7 @@ The repository key uses the first two path segments (for example `/dtapp/certflo
 
 ## D1 setup
 
-Create a D1 database and place its ID in the root `wrangler.toml` under the `DB` binding. Initialize the schema from the repository root:
+Create a D1 database and place its ID in the root `wrangler.jsonc` under the `DB` binding. Initialize the schema from the repository root:
 
 ```sh
 npx wrangler d1 create release-download-stats
@@ -38,7 +38,7 @@ npx wrangler secret put SYNC_SECRET
 npm run deploy:cloudflare
 ```
 
-The root Worker also needs its existing KV namespace ID configured in `wrangler.toml`. Replace all `REPLACE_WITH_...` placeholders before deployment.
+The root Worker also needs its existing KV namespace ID configured in `wrangler.jsonc`. Replace all `REPLACE_WITH_...` placeholders before deployment.
 
 ## Query stats
 

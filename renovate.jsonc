@@ -1,0 +1,53 @@
+// Renovate 配置规范（renovate-config-spec）1.4.3
+// 定位与运行方式：Mend 官方托管 Renovate App（Community Cloud）；与 dependabot.yml 并存，仅扫描 npm 与 github-actions。
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "timezone": "Asia/Shanghai",
+  "schedule": ["at any time"],
+  "prConcurrentLimit": 5,
+  "prHourlyLimit": 2,
+  // 与仓库提交风格保持一致；config:recommended 默认开语义化提交，显式禁用后前缀才稳定生效。
+  "semanticCommits": "disabled",
+  "commitMessagePrefix": "build(deps):",
+  "commitMessageAction": "bump",
+  "separateMajorMinor": true,
+  "separateMinorPatch": false,
+  "dependencyDashboard": true,
+  // 自动创建 PR，与 Dependabot 同时生效（不再等待 Dashboard 人工勾选）。
+  "dependencyDashboardApproval": false,
+  "dependencyDashboardTitle": "依赖更新面板（Renovate）",
+  "dependencyDashboardHeader": "Dependabot 与 Renovate 同时生效；本面板集中查看 Renovate 待处理的依赖更新。",
+  "dependencyDashboardFooter": "Renovate 会在满足与 dependabot.yml 相同的冷却时间后自动创建 PR。",
+  // dependencies 与 dependabot.yml 同名（同一套标签）；renovate 用来区分来源，
+  // 两个机器人同时生效时按这个标签能单独筛出 Renovate 开的 PR。
+  "labels": ["dependencies", "renovate"],
+  "enabledManagers": ["npm", "github-actions"],
+  "automerge": false,
+  "packageRules": [
+    // ---------- 前端（npm） ----------
+    {
+      "matchManagers": ["npm"],
+      "addLabels": ["npm"],
+      // 与 dependabot.yml npm 的 cooldown.default-days 对齐：未设置，按默认 0 天。
+      "minimumReleaseAge": "0 days",
+    },
+    {
+      "matchManagers": ["npm"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "groupName": "前端依赖（非 major）",
+    },
+    // ---------- GitHub Actions ----------
+    {
+      "matchManagers": ["github-actions"],
+      "addLabels": ["github-actions"],
+      // 与 dependabot.yml github-actions 的 cooldown.default-days 对齐：未设置，按默认 0 天。
+      "minimumReleaseAge": "0 days",
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "groupName": "GitHub Actions（非 major）",
+    },
+  ],
+}

@@ -4,7 +4,7 @@
 
 一个支持 **Cloudflare Workers + D1、EdgeOne Pages + Blob、阿里云 ESA + EdgeKV** 的下载中转与自统计徽章服务。三种适配器都统计经过本服务的 GET 中转请求，不查询 GitHub Releases 或 CNB 的官方下载量；无需预先登记仓库。
 
-点击上方 **Deploy to Cloudflare** 按钮，可以将项目复制到自己的 GitHub 账户，并通过 Cloudflare 部署 Worker 和创建所需的 D1 数据库。`wrangler.toml` 使用不带 `database_id` 的 D1 绑定，由 Wrangler 自动创建资源；部署脚本先部署以确保数据库资源已创建，再应用 D1 migrations，最后重新部署。Worker 还会在统计查询和下载计数前幂等创建所需表和索引，避免部署平台跳过 migrations 时统计直接失效。
+点击上方 **Deploy to Cloudflare** 按钮，可以将项目复制到自己的 GitHub 账户，并通过 Cloudflare 部署 Worker 和创建所需的 D1 数据库。`wrangler.jsonc` 使用不带 `database_id` 的 D1 绑定，由 Wrangler 自动创建资源；部署脚本先部署以确保数据库资源已创建，再应用 D1 migrations，最后重新部署。Worker 还会在统计查询和下载计数前幂等创建所需表和索引，避免部署平台跳过 migrations 时统计直接失效。
 
 
 ## 首页与服务检查
@@ -159,7 +159,7 @@ https://download.example.com/https://github.com/dtapps/fnmusic-sync/releases/dow
    - **Deploy command**：`npm run deploy`（不要再把 `npm run deploy` 填到 Build command；它负责部署 Worker 和执行 D1 migrations）
    - **Root directory**：仓库根目录（留空或填写 `/`，按界面要求）
    - **Build output directory**：Worker 项目不需要静态站点输出目录；如果界面没有此项，直接忽略。
-4. 确认仓库根目录的 `wrangler.toml` 中包含 `DB` 绑定，且不要手动填写虚假的 `database_id`。本项目要求 Wrangler `4.45.0` 或更新版本，首次部署时会根据 `database_name` 自动创建 D1 资源。
+4. 确认仓库根目录的 `wrangler.jsonc` 中包含 `DB` 绑定，且不要手动填写虚假的 `database_id`。本项目要求 Wrangler `4.45.0` 或更新版本，首次部署时会根据 `database_name` 自动创建 D1 资源。
 5. 启动部署。项目的 `npm run deploy` 会按顺序执行：部署 Worker 并创建资源 → 应用 D1 migrations → 再部署 Worker。
 6. 保存 Git 集成后，Cloudflare Workers Builds 会监听所选生产分支；之后向该分支推送新提交会自动构建并部署。可在 Worker 的 **Settings → Builds** 查看连接的仓库、生产分支和构建历史。
 7. 部署完成后，在 Worker 的 **Settings → Domains & Routes** 中添加你的域名，例如 `download.example.com`。
@@ -175,7 +175,7 @@ https://download.example.com/https://github.com/dtapps/fnmusic-sync/releases/dow
 <summary>方式 B：命令行手动部署（推荐用于排错）</summary>
 
 
-需要本机安装最新稳定版 Node.js（与 CI 一样使用最新发行版），并从 GitHub 克隆你自己的仓库：
+需要本机安装 Node.js 26（与 CI 一致），并从 GitHub 克隆你自己的仓库：
 
 ```sh
 git clone https://github.com/你的账号/release-download-stats.git
@@ -187,11 +187,11 @@ npm test
 npm run deploy
 ```
 
-第一次执行 `npm run deploy` 时，Wrangler 会根据 `wrangler.toml` 的 `database_name` 自动创建 D1 资源，然后脚本应用迁移并重新部署。不要先手动创建另一个同名数据库，也不要把全零 UUID 填入 `database_id`。
+第一次执行 `npm run deploy` 时，Wrangler 会根据 `wrangler.jsonc` 的 `database_name` 自动创建 D1 资源，然后脚本应用迁移并重新部署。不要先手动创建另一个同名数据库，也不要把全零 UUID 填入 `database_id`。
 
 如果你的 Cloudflare 账户已经有名为 `release-download-stats` 的 D1 数据库，或者自动创建资源提示名称冲突：
 1. 打开 Cloudflare Dashboard → **Storage & databases → D1 SQL database**，确认已有数据库的名称和 ID。
-2. 修改 `wrangler.toml`，在 `[[d1_databases]]` 下添加正确的 `database_id = "你的真实数据库 ID"`。
+2. 修改 `wrangler.jsonc`，在 `d1_databases` 条目中添加正确的 `"database_id": "你的真实数据库 ID"`。
 3. 再运行 `npm run deploy`。已有数据库不会因为这条命令而自动清空；迁移使用 `IF NOT EXISTS` 创建缺少的表。
 
 如需使用私有统计接口，再设置密钥：
@@ -321,7 +321,7 @@ Cloudflare、EdgeOne 和 ESA 分别使用各自平台的入口文件与存储 AP
 
 ## 本地开发
 
-需要最新稳定版 Node.js。CI 使用 `actions/setup-node` 的 `node-version: latest` 自动选择最新发行版，并在运行日志中打印实际的 Node.js 和 npm 版本。
+需要 Node.js 26。CI 使用 `actions/setup-node` 固定 `node-version: 26`，并在运行日志中打印实际的 Node.js 和 npm 版本。
 
 ```sh
 npm install
