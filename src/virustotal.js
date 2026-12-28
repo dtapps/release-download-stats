@@ -1,7 +1,6 @@
 const CACHE_PREFIX = "virustotal:sha256:";
 const FRESH_TTL_MS = 24 * 60 * 60 * 1000;
 const STALE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-const HASH_RE = /^[a-f0-9]{64}$/i;
 
 function decodeXml(value) {
   return value
@@ -14,9 +13,8 @@ function decodeXml(value) {
     .replace(/&#x([\da-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)));
 }
 
-function extractAttribute(svg, name) {
-  const escaped = name.replace(/[.*+?^\u0024{}()|[\]\\]/g, "\\$&");
-  const match = svg.match(new RegExp("\\b" + escaped + '="([^"]*)"', "i"));
+function extractAttribute(source, name) {
+  const match = source.match(new RegExp("\\b" + name + '="([^"]*)"', "i"));
   return match ? decodeXml(match[1]) : "";
 }
 
@@ -26,10 +24,10 @@ export function parseVirusTotalSvg(svg) {
   }
 
   const ariaLabel = extractAttribute(svg, "aria-label");
-  const titleMatch = svg.match(/<title(?:\\s[^>]*)?>([\\s\\S]*?)<\\/title>/i);
+  const titleMatch = svg.match(/<title(?:\s[^>]*)?>([\s\S]*?)<\/title>/i);
   const title = titleMatch ? decodeXml(titleMatch[1].replace(/<[^>]+>/g, "").trim()) : "";
   const label = ariaLabel || title;
-  const counts = label.match(/^(\\d+)\\s*\\/\\s*(\\d+)\\s*\\/\\s*(\\d+)$/);
+  const counts = label.match(/^(\d+)\s*\/\s*(\d+)\s*\/\s*(\d+)$/);
   if (!counts) {
     throw new Error(label ? "Upstream returned a non-result badge: " + label : "SVG has no VirusTotal result label");
   }
@@ -41,19 +39,13 @@ export function parseVirusTotalSvg(svg) {
     throw new Error("VirusTotal result contains an invalid count");
   }
 
-  const rects = [...svg.matchAll(/<rect\\b[^>]*>/gi)].map(match => match[0]);
-  const fills = rects.map(rect => extractAttribute(rect, "fill")).filter(value => /^#[\\da-f]{3}(?:[\\da-f]{3})?$/i.test(value));
+  const rects = [...svg.matchAll(/<rect\b[^>]*>/gi)].map(match => match[0]);
+  const fills = rects.map(rect => extractAttribute(rect, "fill")).filter(value => /^#[\da-f]{3}(?:[\da-f]{3})?$/i.test(value));
   const color = fills.length
     ? fills[fills.length - 1]
     : malicious > 0 ? "#e05d44" : suspicious > 0 ? "#dfb317" : "#44cc11";
 
-  return {
-    malicious,
-    suspicious,
-    undetected,
-    label: counts.slice(1).join("/"),
-    color,
-  };
+  return { malicious, suspicious, undetected, label: counts.slice(1).join("/"), color };
 }
 
 function json(data, status, method) {
@@ -85,22 +77,19 @@ async function readCache(store, key) {
   return null;
 }
 
-async function refresh(store, hash, previous) {
+async function refresh(store, hash) {
   const upstream = "https://badges.cssnr.com/vt/id/sha256:" + hash +
     "?style=flat-square&icon=virustotal&label=";
-  const response = await fetch(upstream, {
-    headers: { accept: "image/svg+xml" },
-  });
+  const response = await fetch(upstream, { headers: { accept: "image/svg+xml" } });
   if (!response.ok) throw new Error("CSSNR returned HTTP " + response.status);
 
   const result = parseVirusTotalSvg(await response.text());
-  const fetchedAt = new Date().toISOString();
   const cached = {
     schemaVersion: 1,
     sha256: hash,
     source: "CSSNR / VirusTotal",
     ...result,
-    fetchedAt,
+    fetchedAt: new Date().toISOString(),
   };
   await store.put(CACHE_PREFIX + hash, JSON.stringify(cached));
   return cached;
@@ -108,7 +97,7 @@ async function refresh(store, hash, previous) {
 
 export async function handleVirusTotalRequest(request, store) {
   const url = new URL(request.url);
-  const match = url.pathname.match(/^\\/vt\\/([a-f\\d]{64})\\.json$/i);
+  const match = url.pathname.match(/^\/vt\/([a-f\d]{64})\.json$/i);
   if (!match) return null;
   if (request.method !== "GET" && request.method !== "HEAD") {
     return new Response("Method not allowed", { status: 405, headers: { allow: "GET, HEAD" } });
@@ -116,9 +105,8 @@ export async function handleVirusTotalRequest(request, store) {
 
   const hash = match[1].toLowerCase();
   const key = CACHE_PREFIX + hash;
-  let cached;
   try {
-    cached = await readCache(store, key);
+    const cached = await readCache(store, key);
     const now = Date.now();
     const fetchedAt = cached ? Date.parse(cached.fetchedAt) : NaN;
     if (cached && Number.isFinite(fetchedAt) && now - fetchedAt < FRESH_TTL_MS) {
@@ -126,7 +114,7 @@ export async function handleVirusTotalRequest(request, store) {
     }
 
     try {
-      const updated = await refresh(store, hash, cached);
+      const updated = await refresh(store, hash);
       return json(toEndpoint(updated, false), 200, request.method);
     } catch (error) {
       console.error("VirusTotal badge refresh failed", error);
