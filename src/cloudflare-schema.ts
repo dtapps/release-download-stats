@@ -5,11 +5,6 @@
  */
 export async function ensureStatsSchema(db: D1Database): Promise<void> {
   const statements = [
-    `CREATE TABLE IF NOT EXISTS virustotal_cache (
-      sha256 TEXT PRIMARY KEY,
-      payload TEXT NOT NULL,
-      fetched_at TEXT NOT NULL
-    )`,
     `CREATE TABLE IF NOT EXISTS repository_stats (
       platform TEXT NOT NULL,
       repository TEXT NOT NULL,
@@ -51,4 +46,13 @@ export async function ensureStatsSchema(db: D1Database): Promise<void> {
   for (const statement of statements) {
     await db.prepare(statement).run();
   }
+}
+
+/** Ensure the optional VirusTotal cache table without adding DDL to download requests. */
+export async function ensureVirusTotalSchema(db: D1Database): Promise<void> {
+  await db.prepare(`CREATE TABLE IF NOT EXISTS virustotal_cache (
+    sha256 TEXT PRIMARY KEY,
+    payload TEXT NOT NULL,
+    fetched_at TEXT NOT NULL
+  )`).run();
 }
