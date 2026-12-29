@@ -121,7 +121,7 @@ function parseBadgePath(pathname: string): { platform: string; repository: strin
   }
 }
 
-export async function onRequest(context: { request: Request }): Promise<Response> {
+export async function onRequest(context: { request: Request; env?: Record<string, string | undefined> }): Promise<Response> {
   const request = context.request;
   const url = new URL(request.url);
   if (url.pathname.startsWith("/vt/")) {
@@ -131,6 +131,9 @@ export async function onRequest(context: { request: Request }): Promise<Response
         return typeof value === "string" ? value : null;
       },
       put: async (key: string, value: string) => { await blob.set(key, value); },
+    }, {
+      cacheTtlHours: context.env?.VT_CACHE_TTL_HOURS,
+      staleTtlHours: context.env?.VT_STALE_TTL_HOURS,
     });
     if (response) return response;
   }

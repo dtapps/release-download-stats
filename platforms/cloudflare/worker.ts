@@ -7,6 +7,8 @@ import { handleVirusTotalRequest } from "../../src/virustotal.js";
 interface Env {
   DB: D1Database;
   STATS_TOKEN?: string;
+  VT_CACHE_TTL_HOURS?: string;
+  VT_STALE_TTL_HOURS?: string;
 }
 
 const JSON_HEADERS = {
@@ -63,6 +65,9 @@ export default {
               "INSERT INTO virustotal_cache (sha256, payload, fetched_at) VALUES (?, ?, ?) ON CONFLICT(sha256) DO UPDATE SET payload = excluded.payload, fetched_at = excluded.fetched_at",
             ).bind(sha256, value, parsed.fetchedAt).run();
           },
+        }, {
+          cacheTtlHours: env.VT_CACHE_TTL_HOURS,
+          staleTtlHours: env.VT_STALE_TTL_HOURS,
         });
         if (response) return response;
       } catch (error) {

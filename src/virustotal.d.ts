@@ -11,4 +11,15 @@ export function parseVirusTotalSvg(svg: string): {
   color: string;
 };
 
-export function handleVirusTotalRequest(request: Request, store: VirusTotalStore): Promise<Response | null>;
+export interface VirusTotalCacheOptions {
+  /** Fresh cache lifetime in hours; defaults to 168 (7 days). */
+  cacheTtlHours?: string | number;
+  /** Additional stale fallback window in hours; defaults to 168 (7 days). */
+  staleTtlHours?: string | number;
+}
+
+export function handleVirusTotalRequest(
+  request: Request,
+  store: VirusTotalStore,
+  options?: VirusTotalCacheOptions,
+): Promise<Response | null>;

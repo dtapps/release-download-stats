@@ -168,6 +168,9 @@ async function handleRequest(request, env) {
         const hash = key.slice("virustotal:sha256:".length);
         await kv.put("vt_" + hash, value);
       },
+    }, {
+      cacheTtlHours: env && env.VT_CACHE_TTL_HOURS,
+      staleTtlHours: env && env.VT_STALE_TTL_HOURS,
     });
     if (response) return response;
   }
