@@ -1,6 +1,20 @@
 const CACHE_PREFIX = "virustotal:sha256:";
-const FRESH_TTL_MS = 24 * 60 * 60 * 1000;
-const STALE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const DEFAULT_CACHE_TTL_HOURS = 168;
+const DEFAULT_STALE_TTL_HOURS = 168;
+
+function hoursToMilliseconds(value, fallback) {
+  const hours = Number(value);
+  return Number.isFinite(hours) && hours > 0 && hours <= 87600
+    ? hours * 60 * 60 * 1000
+    : fallback * 60 * 60 * 1000;
+}
+
+function cacheTtls(options = {}) {
+  return {
+    fresh: hoursToMilliseconds(options.cacheTtlHours, DEFAULT_CACHE_TTL_HOURS),
+    stale: hoursToMilliseconds(options.staleTtlHours, DEFAULT_STALE_TTL_HOURS),
+  };
+}
 
 function decodeXml(value) {
   return value
@@ -95,7 +109,7 @@ async function refresh(store, hash) {
   return cached;
 }
 
-export async function handleVirusTotalRequest(request, store) {
+export async function handleVirusTotalRequest(request, store, options = {}) {
   const url = new URL(request.url);
   const match = url.pathname.match(/^\/vt\/([a-f\d]{64})\.json$/i);
   if (!match) return null;
@@ -105,11 +119,12 @@ export async function handleVirusTotalRequest(request, store) {
 
   const hash = match[1].toLowerCase();
   const key = CACHE_PREFIX + hash;
+  const ttls = cacheTtls(options);
   try {
     const cached = await readCache(store, key);
     const now = Date.now();
     const fetchedAt = cached ? Date.parse(cached.fetchedAt) : NaN;
-    if (cached && Number.isFinite(fetchedAt) && now - fetchedAt < FRESH_TTL_MS) {
+    if (cached && Number.isFinite(fetchedAt) && now - fetchedAt < ttls.fresh) {
       return json(toEndpoint(cached, false), 200, request.method);
     }
 
@@ -118,7 +133,7 @@ export async function handleVirusTotalRequest(request, store) {
       return json(toEndpoint(updated, false), 200, request.method);
     } catch (error) {
       console.error("VirusTotal badge refresh failed", error);
-      if (cached && Number.isFinite(fetchedAt) && now - fetchedAt <= STALE_TTL_MS) {
+      if (cached && Number.isFinite(fetchedAt) && now - fetchedAt <= ttls.fresh + ttls.stale) {
         return json(toEndpoint(cached, true), 200, request.method);
       }
       return json({ error: "VirusTotal data unavailable", detail: error instanceof Error ? error.message : String(error) }, 502, request.method);
