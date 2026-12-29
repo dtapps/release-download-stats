@@ -61,7 +61,7 @@ describe("VirusTotal JSON endpoint", () => {
 
   it("does not overwrite good cache with an upstream error and serves stale data", async () => {
     const values = new Map();
-    const staleFetchedAt = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
+    const staleFetchedAt = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString();
     values.set("virustotal:sha256:" + hash, JSON.stringify({
       schemaVersion: 1,
       sha256: hash,
@@ -88,6 +88,30 @@ describe("VirusTotal JSON endpoint", () => {
     expect(await response.json()).toMatchObject({ message: "0/0/63", stale: true });
     expect(JSON.parse(values.get("virustotal:sha256:" + hash)).fetchedAt)
       .toBe(staleFetchedAt);
+  });
+
+  it("uses configurable fresh and additional stale windows in hours", async () => {
+    const values = new Map<string, string>();
+    const fetchedAt = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
+    values.set("virustotal:sha256:" + hash, JSON.stringify({
+      schemaVersion: 1, sha256: hash, source: "CSSNR / VirusTotal",
+      malicious: 0, suspicious: 0, undetected: 63, label: "0/0/63",
+      color: "#44cc11", fetchedAt,
+    }));
+    const store: VirusTotalStore = {
+      get: async (key: string) => values.get(key) ?? null,
+      put: async (key: string, value: string) => { values.set(key, value); },
+    };
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(errorSvg, { status: 200 })));
+
+    const response = await handleVirusTotalRequest(
+      new Request("https://stats.example.com/vt/" + hash + ".json"),
+      store,
+      { cacheTtlHours: "1", staleTtlHours: "2" },
+    );
+    if (!response) throw new Error("Expected VirusTotal route to match");
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ message: "0/0/63", stale: true });
   });
 
   it("rejects invalid hashes without requesting the upstream service", async () => {
