@@ -3,6 +3,7 @@ const REGISTRY_BASE = "https://registry.npmjs.org";
 const HISTORY_START = "2015-01-10";
 const CHUNK_DAYS = 540;
 const RANGE_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const HISTORICAL_CACHE_TTL_MS = 365 * 24 * 60 * 60 * 1000;
 const STALE_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const COLORS = new Set(["blue", "brightgreen", "green", "yellow", "orange", "red", "grey"]);
 
@@ -199,8 +200,8 @@ async function getHistoricalTotal(store, packageName, packageHash) {
     const cacheAge = cached ? now - Date.parse(cached.fetchedAt) : Infinity;
     const isCurrentChunk = chunk.end === latestDay && !chunk.complete;
 
-    if (cached && cached.start === chunk.start && cached.end === chunk.end &&
-        (!isCurrentChunk || cacheAge < RANGE_CACHE_TTL_MS)) {
+    const cacheTtl = isCurrentChunk ? RANGE_CACHE_TTL_MS : HISTORICAL_CACHE_TTL_MS;
+    if (cached && cached.start === chunk.start && cached.end === chunk.end && cacheAge < cacheTtl) {
       return cached;
     }
 
@@ -259,7 +260,7 @@ async function getRangeStats(store, packageName, packageHash, range) {
     let point;
     if (range === "18m") {
       const end = await latestAvailableDay(store, packageName, packageHash);
-      const start = addDays(shiftMonths(end, -18), 1);
+      const start = shiftMonths(end, -18);
       point = await fetchPoint(start + ":" + end, packageName);
       point = point || { downloads: 0, start, end };
     } else {
