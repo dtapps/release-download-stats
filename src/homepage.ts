@@ -273,6 +273,99 @@ export function renderHomePage(options: HomePageOptions): string {
       .result-line code{font-size:10px}
       .foot{padding-top:20px}
     }
+
+    /* Dashboard rebuild: visual layer only; all existing feature markup and API calls stay intact. */
+    body{padding:0 28px 72px;background:#f4f7fc;color:#18263d}
+    .wrap{max-width:1320px}
+    .topbar{margin:0 -28px 30px;padding:0 28px;background:rgba(255,255,255,.94);border-bottom-color:#e9eef6}
+    .topbar-inner{max-width:1320px;height:76px;gap:34px}
+    .brand{font-size:17px;letter-spacing:-.045em}
+    .brand:before{width:34px;height:34px;border-radius:11px}
+    .nav{gap:29px}
+    .nav a{font-size:13px;padding:29px 0 27px}
+    .hero{min-height:260px;padding:48px 54px;border:1px solid #dce6f5;border-radius:22px;background:linear-gradient(112deg,#fff 0%,#f7faff 52%,#eaf2ff 100%);box-shadow:0 12px 34px rgba(32,66,120,.055)}
+    .hero:before{width:420px;height:420px;right:6%;top:-250px;border-color:#8db3ef38;box-shadow:0 0 0 42px #8db3ef12,0 0 0 86px #8db3ef0b}
+    .hero:after{width:330px;height:180px;right:8%;bottom:-110px;opacity:.7}
+    .eyebrow{font-size:10px;letter-spacing:.19em}
+    h1{font-size:clamp(36px,4.2vw,50px);line-height:1.13;letter-spacing:-.06em;margin:17px 0 14px}
+    .hero>p{max-width:650px;font-size:14px;line-height:1.9}
+    .status-row{margin-top:25px;gap:10px}
+    .pill{padding:9px 13px;font-size:11px}
+    .metrics{gap:16px;margin-top:18px}
+    .metric-card{padding:23px 24px;border:1px solid #e6ebf3;border-radius:15px;box-shadow:0 5px 18px rgba(26,48,82,.035)}
+    .metric-card:after{width:8px;height:8px;right:20px;top:20px}
+    .metric-label{font-size:12px;letter-spacing:.01em}
+    .metric{font-size:34px;margin:13px 0 6px;letter-spacing:-.06em}
+    .metric-note{font-size:11px}
+    .shortcuts{margin-top:18px;padding:21px 24px;border-radius:15px}
+    .section-heading{margin-bottom:16px}
+    .shortcut-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+    .shortcut-grid a{padding:13px;border-color:#edf1f7;border-radius:11px;background:#fbfcff}
+    .shortcut-grid a>span{width:36px;height:36px;border-radius:10px}
+    .shortcut-grid strong{font-size:12px}
+    .shortcut-grid small{font-size:10px}
+    .grid{gap:17px;margin-top:18px;align-items:start}
+    .card{padding:25px 26px;border:1px solid #e7ecf4;border-radius:15px;box-shadow:0 5px 20px rgba(26,48,82,.035);scroll-margin-top:100px}
+    .grid>.card:nth-child(1){grid-column:span 5}
+    .grid>.card:nth-child(2){grid-column:span 7}
+    .grid>.card:nth-child(3),.grid>.card:nth-child(4),.grid>.card:nth-child(5),.grid>.card:nth-child(6),.grid>.card:nth-child(7){grid-column:span 6}
+    #icon-generator{grid-column:span 7}
+    #virustotal-card{grid-column:span 5}
+    h2{font-size:16px;margin-bottom:16px;gap:11px}
+    h2:before{height:18px;background:#3978e8}
+    h3{margin:21px 0 10px;font-size:13px}
+    p,li{font-size:13px;line-height:1.85}
+    .muted{font-size:11px}
+    pre{padding:15px 16px;border-radius:9px;font-size:11px}
+    .package-row{padding:14px 0}
+    .foot{padding:32px 0 8px}
+    .mobile-dock{display:none}
+    @media(max-width:1000px){
+      body{padding-left:20px;padding-right:20px}
+      .topbar{margin-left:-20px;margin-right:-20px;padding-left:20px;padding-right:20px}
+      .topbar-inner{gap:16px}
+      .nav{gap:16px}
+      .nav a{font-size:12px}
+      .shortcut-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+      .grid>.card:nth-child(n){grid-column:span 6}
+      .grid>.card.wide{grid-column:1/-1}
+      #icon-generator,#virustotal-card{grid-column:span 6}
+    }
+    @media(max-width:700px){
+      body{padding:0 14px 92px;background:#f5f7fb}
+      .topbar{margin:0 -14px 15px;padding:0 15px}
+      .topbar-inner{height:60px;gap:10px}
+      .brand{font-size:14px}
+      .brand:before{width:28px;height:28px}
+      .hero{min-height:0;padding:28px 22px 25px;border-radius:17px}
+      .hero:before{width:280px;height:280px;right:-150px;top:-170px}
+      .hero:after{right:-80px;bottom:-110px}
+      h1{font-size:31px;line-height:1.2;margin:13px 0 11px}
+      .hero>p{font-size:12px;line-height:1.8}
+      .status-row{gap:7px;margin-top:16px}
+      .pill{padding:7px 9px;font-size:10px}
+      .metrics{gap:9px;margin-top:10px}
+      .metric-card{padding:15px 14px;border-radius:12px}
+      .metric{font-size:25px;margin:8px 0 4px}
+      .metric-label{font-size:11px}
+      .metric-note{font-size:10px}
+      .shortcuts{margin-top:10px;padding:15px;border-radius:13px}
+      .shortcut-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+      .shortcut-grid a{padding:10px;border-radius:10px;grid-template-columns:30px 1fr;column-gap:8px}
+      .shortcut-grid a>span{width:30px;height:30px;font-size:15px}
+      .grid{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:10px}
+      .grid>.card:nth-child(n),.grid>.card.wide,#icon-generator,#virustotal-card{grid-column:1/-1;padding:18px 17px;border-radius:13px}
+      h2{font-size:14px;margin-bottom:12px}
+      h3{margin:17px 0 8px}
+      p,li{font-size:12px}
+      pre{font-size:10px;padding:12px}
+      .mobile-dock{position:fixed;z-index:50;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px;border:1px solid #e5eaf2;border-radius:16px;background:rgba(255,255,255,.96);box-shadow:0 8px 30px rgba(20,42,78,.14);backdrop-filter:blur(16px)}
+      .mobile-dock a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px;color:#718098;font-size:10px;font-weight:650;text-decoration:none}
+      .mobile-dock a span{font-size:17px;line-height:1.2}
+      .mobile-dock a:active,.mobile-dock a:focus{color:#2866d7}
+      .foot{padding-top:20px}
+    }
+    @media(prefers-reduced-motion:reduce){.shortcut-grid a{transition:none}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
   </style>
 </head>
@@ -397,6 +490,7 @@ export function renderHomePage(options: HomePageOptions): string {
       </article>
     </section>
     <footer class="foot">Release Download Stats · 自统计下载中转服务</footer>
+    <nav class="mobile-dock" aria-label="快捷导航"><a href="#top"><span>⌂</span>概览</a><a href="#download-stats"><span>↧</span>统计</a><a href="#npm-stats"><span>▣</span>NPM</a><a href="#icon-generator"><span>✦</span>更多</a></nav>
     ${captchaEnabled ? '</template>' : '</div>'}
   </main>
   <script>
