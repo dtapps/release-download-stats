@@ -1,8 +1,9 @@
 import { formatCount, renderBadge } from "../../src/badge";
 import { renderHomePage } from "../../src/homepage";
-import { ensureStatsSchema, ensureVirusTotalSchema } from "../../src/cloudflare-schema";
+import { ensureStatsSchema, ensureVirusTotalSchema, ensureNpmSchema } from "../../src/cloudflare-schema";
 import downloadProxy from "./download-proxy/worker";
 import { handleVirusTotalRequest } from "../../src/virustotal.js";
+import { handleNpmRequest } from "../../src/npm-downloads.js";
 
 interface Env {
   DB: D1Database;
@@ -49,6 +50,27 @@ function parseRepositoryBadge(pathname: string): { platform: string; repository:
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/npm/")) {
+      try {
+        await ensureNpmSchema(env.DB);
+        const response = await handleNpmRequest(request, {
+          async get(key: string) {
+            const row = await env.DB.prepare("SELECT payload FROM npm_download_cache WHERE cache_key = ?")
+              .bind(key).first<{ payload: string }>();
+            return row?.payload ?? null;
+          },
+          async put(key: string, value: string) {
+            await env.DB.prepare(
+              "INSERT INTO npm_download_cache (cache_key, payload, updated_at) VALUES (?, ?, ?) ON CONFLICT(cache_key) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at",
+            ).bind(key, value, new Date().toISOString()).run();
+          },
+        }, { renderBadge, formatCount });
+        if (response) return response;
+      } catch (error) {
+        console.error("NPM downloads endpoint failed", error);
+        return json({ error: "NPM statistics storage unavailable" }, 503);
+      }
+    }
     if (url.pathname.startsWith("/vt/")) {
       try {
         await ensureVirusTotalSchema(env.DB);

@@ -56,3 +56,15 @@ export async function ensureVirusTotalSchema(db: D1Database): Promise<void> {
     fetched_at TEXT NOT NULL
   )`).run();
 }
+
+
+/** Ensure the NPM download cache table exists for Workers deployments. */
+export async function ensureNpmSchema(db: D1Database): Promise<void> {
+  await db.prepare(`CREATE TABLE IF NOT EXISTS npm_download_cache (
+    cache_key TEXT PRIMARY KEY,
+    payload TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`).run();
+  await db.prepare(`CREATE INDEX IF NOT EXISTS idx_npm_download_cache_updated_at
+    ON npm_download_cache(updated_at)`).run();
+}

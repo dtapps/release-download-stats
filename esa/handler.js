@@ -1,5 +1,6 @@
 import { renderHomePage } from "../src/homepage.js";
 import { handleVirusTotalRequest } from "../src/virustotal.js";
+import { handleNpmRequest } from "../src/npm-downloads.js";
 
 const NAMESPACE = "release-download-stats";
 const ALLOWED_HOSTS = new Set([
@@ -157,6 +158,28 @@ async function handleRequest(request, env) {
   }
 
   const kv = store();
+  if (url.pathname.startsWith("/npm/")) {
+    try {
+      const response = await handleNpmRequest(request, {
+        get: async function (key) {
+          const storageKey = (await hashKey("npm", key)).replace("-", "_");
+          const value = await kv.get(storageKey, { type: "text" });
+          return typeof value === "string" ? value : null;
+        },
+        put: async function (key, value) {
+          const storageKey = (await hashKey("npm", key)).replace("-", "_");
+          await kv.put(storageKey, value);
+        },
+      }, {
+        renderBadge: renderBadgeSvg,
+        formatCount: formatCount,
+      });
+      if (response) return response;
+    } catch (error) {
+      console.error("NPM downloads endpoint failed", error);
+      return json({ error: "NPM statistics storage unavailable" }, 503, method);
+    }
+  }
   if (url.pathname.startsWith("/vt/")) {
     const response = await handleVirusTotalRequest(request, {
       get: async function (key) {

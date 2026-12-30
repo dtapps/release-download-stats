@@ -82,6 +82,52 @@ JSON 响应包含 Shields.io 所需的 `schemaVersion`、`label`、`message`、`
 
 该接口按需刷新：缓存有效期内直接读取持久化结果，不会每次请求都访问 CSSNR。
 
+### NPM 包下载量徽章
+
+本服务支持通过 NPM 官方 Downloads API 查询公开包的下载量，并使用现有徽章渲染器生成 SVG。此功能与 Release 下载中转计数相互独立，不会改变现有统计口径。
+
+接口格式：
+
+```text
+https://你的域名/npm/<package>
+https://你的域名/npm/<package>?format=json
+```
+
+Scoped Package 使用 scope 和包名两个路径段，例如：
+
+```text
+https://你的域名/npm/@dtapps/kai-swiftbridge
+https://你的域名/npm/@dtapps/kai-swiftbridge?format=json
+```
+
+支持的 `range` 参数：
+
+| 参数 | 统计范围 |
+| --- | --- |
+| `1d` | 最近一个可用统计日 |
+| `7d` | 最近 7 个可用统计日 |
+| `30d` | 最近 30 个可用统计日 |
+| `1y` | 最近 365 个可用统计日 |
+| `18m` | 最近 18 个月 |
+| `total` | NPM API 自 2015-01-10 起可查询的历史累计量（默认） |
+
+例如：
+
+```text
+https://你的域名/npm/@dtapps/kai-swiftbridge?range=18m
+https://你的域名/npm/@dtapps/kai-swiftbridge?range=total&format=json
+```
+
+也支持 Shields.io Dynamic JSON Badge 的自定义参数：`label` 和 `color`。徽章默认使用 `npm total downloads` 标签及绿色；颜色支持 `blue`、`brightgreen`、`green`、`yellow`、`orange`、`red`、`grey`。
+
+首次请求 `total` 时，服务会将 2015-01-10 至最新可用日期拆成不超过 540 天的区间，逐段调用 NPM Point API 并保存结果。之后只需更新当前未完成区间；完整历史区间会缓存 365 天，当前区间缓存 24 小时。无需定时任务。若 NPM 上游暂时不可用，在缓存仍处于 7 天回退窗口内时会返回旧数据，并在 JSON 中标记 `stale: true`。
+
+各平台复用现有存储：Cloudflare D1、EdgeOne Blob、阿里云 ESA EdgeKV。ESA 会将内部缓存键哈希为 EdgeKV 支持的键名。Cloudflare 会应用 `0003_npm_download_cache.sql` migration，同时 Worker 在请求时也会幂等确保表存在。
+
+**统计限制：** NPM 官方数据最早从 2015-01-10 开始提供；因此 `total` 表示该日期以来的历史累计，不代表包发布以来或 NPM 全平台的绝对全历史。NPM API 单次查询最多支持 18 个月，服务通过多个不超过 540 天的日期区间组合累计；Scoped Package 不使用 bulk 查询。首次累计回填会产生多次上游请求，后续请求使用持久化缓存。
+
+官方文档：[NPM Downloads API](https://github.com/npm/registry/blob/main/docs/download-counts.md)。
+
 ### 单仓库 Shields.io 徽章
 
 在 `/shields.json` 上同时传入 `platform` 和 `repository`，即可只显示指定仓库的中转请求数。平台必须是 `github.com`、`cnb.cool`、`gitea.com`、`gitlab.com`、`gitee.com` 或 `gitcode.com`；仓库格式为 `/owner/repo`（CNB 等平台的 namespace/repo 同样适用）。
