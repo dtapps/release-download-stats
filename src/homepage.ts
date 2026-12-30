@@ -284,7 +284,7 @@ export function renderHomePage(options: HomePageOptions): string {
     <section class="hero">
       <div class="eyebrow">DOWNLOAD INTELLIGENCE · RELEASE DOWNLOAD STATS</div>
       <h1>让每一次下载请求<br>都有迹可循。</h1>
-      <p>通过下载中转地址统计 GET 请求次数，并提供徽章和 JSON 数据接口。这里显示的是本服务自己的统计结果，不是 GitHub 或 CNB 官方下载量。</p>
+      <p>下载请求自统计服务，通过下载中转地址统计 GET 请求次数，并提供徽章和 JSON 数据接口。这里显示的是本服务自己的统计结果，不是 GitHub 或 CNB 官方下载量。</p>
       <div class="status-row">
         <span class="pill ${statusClass}"><span class="dot"></span>${statusText}</span>
         <span class="pill">运行平台：${platform}</span>
