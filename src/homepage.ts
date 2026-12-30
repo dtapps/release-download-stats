@@ -374,7 +374,7 @@ export function renderHomePage(options: HomePageOptions): string {
         <div class="result-box" id="icon-result" hidden><div class="result-line"><img class="icon-preview" id="icon-preview" alt="网站图标预览"><div style="min-width:0;flex:1"><strong>图标地址</strong><div class="muted">可复制并在项目中直接引用</div></div></div><div class="result-line" style="margin-top:12px"><code id="icon-url"></code><button class="copy" type="button" data-copy="icon-url">复制</button></div><p>HTML 引用</p><div class="result-line"><code id="icon-html"></code><button class="copy" type="button" data-copy="icon-html">复制</button></div><p>Markdown 引用</p><div class="result-line"><code id="icon-markdown"></code><button class="copy" type="button" data-copy="icon-markdown">复制</button></div></div>
         <p class="muted" id="icon-status" role="status" aria-live="polite">本站代理会通过 Google Favicon 获取图标，并由当前服务域名返回；第三方模式会直接返回第三方 URL。</p>
       </article>
-      <article class="card wide">
+      <article class="card" id="virustotal-card">
         <h2 id="virustotal">VirusTotal 安全查询</h2>
         <p>通过 CSSNR 的 VirusTotal SVG 徽章服务按 SHA256 获取扫描统计，无需 VirusTotal API Key。接口会缓存成功结果 24 小时；上游暂时不可用时，可回退使用 7 天内的成功缓存。</p>
         <p>JSON 接口：</p>
