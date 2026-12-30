@@ -61,6 +61,7 @@ describe("NPM download statistics", () => {
   });
 
   it("returns JSON for a requested 18-month range using a custom date range", async () => {
+    vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-12-31T12:00:00.000Z"));
     const response = await handleNpmRequest(
       new Request("https://stats.example.com/npm/@dtapps/kai-swiftbridge?range=18m&format=json"),
@@ -76,7 +77,6 @@ describe("NPM download statistics", () => {
       source: "npm Downloads API",
     });
     expect(body.start).toBe("2025-06-30");
-    vi.useRealTimers();
   });
 
   it("rejects unsupported ranges", async () => {
