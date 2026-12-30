@@ -135,25 +135,25 @@ export function renderHomePage(options: HomePageOptions): string {
   <meta name="color-scheme" content="light">
   <title>Release Download Stats</title>
   <style>
-    :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#172033;background:#f4f7fb}
-    *{box-sizing:border-box}body{margin:0;padding:36px 18px 56px}.wrap{max-width:960px;margin:auto}
-    .hero{padding:34px;border-radius:22px;background:linear-gradient(135deg,#172554,#1d4ed8);color:white;box-shadow:0 18px 48px #17255420}
-    .eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#bfdbfe}
-    h1{font-size:clamp(28px,5vw,42px);margin:12px 0}.hero p{line-height:1.8;color:#dbeafe;max-width:720px;margin-bottom:0}
-    .status-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:8px 12px;font-size:13px;background:#ffffff18;border:1px solid #ffffff30}
-    .dot{width:8px;height:8px;border-radius:50%;background:#34d399}.pill.error .dot{background:#f87171}
-    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}.card{background:white;border:1px solid #e3e9f2;border-radius:16px;padding:22px;box-shadow:0 5px 18px #17255408}
-    h2{font-size:18px;margin:0 0 12px}p,li{line-height:1.75;color:#536178;font-size:14px}.metric{font-size:32px;font-weight:750;letter-spacing:-.04em;color:#1d4ed8}.muted{font-size:12px;color:#7a879b}
-    code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}code{background:#f0f4fa;padding:2px 5px;border-radius:5px;color:#244a8f;overflow-wrap:anywhere}
-    pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#101827;color:#e5edf9;border-radius:10px;padding:14px;font-size:12px;line-height:1.65}
-    a{color:#1d4ed8;text-decoration:none}a:hover{text-decoration:underline}.links{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
-    .wide{grid-column:1/-1}.foot{text-align:center;color:#8a95a8;font-size:12px;padding-top:24px}
-    .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid #e8edf5;white-space:nowrap}th{color:#69778d;font-weight:650}.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.controls select,.controls button{border:1px solid #d5deeb;border-radius:8px;background:#fff;padding:8px 10px;color:#172033}.controls button{cursor:pointer}.empty{color:#7a879b;padding:16px 0}
-    @media(max-width:680px){body{padding:18px 12px 36px}.hero{padding:24px 20px}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.card{padding:18px}}
+    :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#172033;background:#f3f7fd;color-scheme:light}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;padding:0 18px 56px;background:radial-gradient(ellipse at 80% 0%,#dbeafe 0,transparent 34%),#f3f7fd}.wrap{max-width:1200px;margin:auto}
+    .topbar{position:sticky;top:0;z-index:20;margin:0 -18px 26px;padding:0 24px;background:#ffffffed;border-bottom:1px solid #e3eaf5;backdrop-filter:blur(16px)}.topbar-inner{max-width:1200px;height:68px;margin:auto;display:flex;align-items:center;gap:26px}.brand{font-weight:800;font-size:17px;color:#10234b;white-space:nowrap}.nav{display:flex;align-items:center;gap:22px;margin:auto}.nav a{font-size:14px;font-weight:650;color:#526078}.nav a:hover,.nav a.active{color:#155eef;text-decoration:none}.nav a.active{border-bottom:2px solid #2563eb;padding:25px 0 23px}.menu-toggle{display:none;border:0;background:transparent;font-size:22px;color:#172033}
+    .hero{position:relative;overflow:hidden;padding:30px 36px;border-radius:22px;background:linear-gradient(115deg,#eff6ff,#dbeafe);border:1px solid #dbeafe;color:#10234b;box-shadow:0 14px 40px #1d4ed80d}.hero:after{content:"";position:absolute;right:4%;bottom:-80px;width:380px;height:210px;background:repeating-linear-gradient(90deg,#60a5fa18 0 28px,transparent 28px 48px);transform:skewY(-8deg);pointer-events:none}.eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#2563eb}
+    h1{font-size:clamp(28px,4vw,42px);margin:10px 0}.hero p{line-height:1.8;color:#405575;max-width:720px;margin-bottom:0}.status-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:8px 12px;font-size:12px;background:#ffffffb8;border:1px solid #d8e5f8;color:#405575}.dot{width:8px;height:8px;border-radius:50%;background:#22c55e}.pill.error .dot{background:#ef4444}
+    .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}.metric-card{background:#fff;border:1px solid #e3eaf5;border-radius:15px;padding:17px 19px;box-shadow:0 5px 18px #17255408}.metric-label{font-size:13px;font-weight:700;color:#596981}.metric{font-size:30px;font-weight:800;letter-spacing:-.04em;color:#10234b;margin:8px 0 2px}.metric-note{font-size:12px;color:#8491a5}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}.card{min-width:0;background:white;border:1px solid #e3eaf5;border-radius:16px;padding:21px;box-shadow:0 5px 18px #17255408;scroll-margin-top:88px}
+    h2{font-size:18px;margin:0 0 12px;color:#15233d}h3{font-size:14px;margin:18px 0 8px;color:#243754}p,li{line-height:1.75;color:#536178;font-size:14px}.muted{font-size:12px;color:#7a879b}
+    code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}code{background:#f0f4fa;padding:2px 5px;border-radius:5px;color:#244a8f;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#101827;color:#e5edf9;border-radius:10px;padding:14px;font-size:12px;line-height:1.65}
+    a{color:#1d4ed8;text-decoration:none}a:hover{text-decoration:underline}.links{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}.wide{grid-column:1/-1}.foot{text-align:center;color:#8a95a8;font-size:12px;padding-top:24px}
+    .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid #e8edf5;white-space:nowrap}th{color:#69778d;font-weight:650}.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.controls select,.controls button,.field{border:1px solid #d5deeb;border-radius:9px;background:#fff;padding:10px 12px;color:#172033;font:inherit}.controls button,.action{cursor:pointer}.action{border:0;border-radius:9px;padding:11px 16px;background:#1765e9;color:#fff;font-weight:700}.field{width:100%;min-width:0}.input-row{display:flex;gap:8px}.input-row .field{flex:1}.result-box{margin-top:14px;padding:14px;border-radius:12px;background:#f6f9ff;border:1px solid #e2eaf8}.result-line{display:flex;align-items:center;gap:8px;min-width:0}.result-line code{flex:1;min-width:0;overflow-wrap:anywhere}.copy{border:1px solid #d7e1f0;border-radius:8px;background:#fff;padding:8px 10px;color:#244a8f;cursor:pointer}.icon-preview{width:42px;height:42px;object-fit:contain;border-radius:10px;background:#fff;border:1px solid #e4eaf3;padding:5px}.package-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #edf1f7}.package-row:last-child{border:0}.package-row img{width:30px;height:30px}.package-row strong{display:block;color:#172033;font-size:14px}.package-row small{color:#75839a}
+    @media(max-width:900px){.topbar-inner{gap:12px}.nav{gap:14px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:680px){body{padding:0 12px 34px}.topbar{margin:0 -12px 16px;padding:0 14px}.topbar-inner{height:58px}.brand{font-size:15px}.menu-toggle{display:block;margin-left:auto}.nav{display:none;position:absolute;top:57px;left:0;right:0;padding:12px 16px 16px;background:#fff;border-bottom:1px solid #e3eaf5;box-shadow:0 12px 24px #17255412;grid-template-columns:repeat(2,1fr);gap:0}.nav.open{display:grid}.nav a{padding:12px 8px}.nav a.active{border:0;padding:12px 8px}.hero{padding:23px 20px;border-radius:17px}.hero:after{opacity:.35}.status-row{gap:7px}.pill{font-size:11px;padding:7px 9px}.metrics{gap:9px;margin-top:12px}.metric-card{padding:13px}.metric{font-size:25px}.metric-label{font-size:12px}.grid{grid-template-columns:1fr;gap:12px;margin-top:12px}.wide{grid-column:auto}.card{padding:17px;border-radius:14px}.input-row{flex-wrap:wrap}.input-row .action{width:100%}.table-wrap{margin-right:-5px}.table-wrap table{font-size:12px}.foot{padding-top:20px}}
   </style>
 </head>
 <body>
   <main class="wrap">
+    <header class="topbar"><div class="topbar-inner"><a class="brand" href="#top">⬡ Release Download Stats</a><button class="menu-toggle" id="menu-toggle" aria-label="打开导航" aria-expanded="false">☰</button><nav class="nav" id="main-nav"><a class="active" href="#top">概览</a><a href="#download-stats">下载统计</a><a href="#npm-stats">NPM</a><a href="#virustotal">VirusTotal</a><a href="#icon-generator">图标生成</a><a href="#api-docs">API 文档</a></nav><span class="pill"><span class="dot"></span>服务状态</span></div></header>
+    <div id="top"></div>
     ${captchaEnabled ? '<section class="card wide" id="esa-captcha-gate"><h2>请先完成人机验证</h2><p>每次打开首页都需要重新验证；验签成功后才会显示首页内容。</p>' + captchaMarkup + '</section><div id="homepage-content" hidden></div><template id="homepage-template">' : '<div id="homepage-content">'}
     <section class="hero">
       <div class="eyebrow">Release Download Stats</div>
@@ -166,9 +166,11 @@ export function renderHomePage(options: HomePageOptions): string {
       </div>
     </section>
 
+    <section class="metrics" aria-label="服务概览指标"><article class="metric-card"><div class="metric-label">累计请求</div><div class="metric">${total}</div><div class="metric-note">GET 中转请求</div></article><article class="metric-card"><div class="metric-label">统计仓库</div><div class="metric" id="repository-count">—</div><div class="metric-note">已产生请求的仓库</div></article><article class="metric-card"><div class="metric-label">NPM 包</div><div class="metric">2</div><div class="metric-note">支持 NPM 统计</div></article><article class="metric-card"><div class="metric-label">存储状态</div><div class="metric" style="color:${options.storageOk ? "#16a34a" : "#dc2626"}">${options.storageOk ? "正常" : "异常"}</div><div class="metric-note">${statusText}</div></article></section>
+
     <section class="grid">
-      <article class="card">
-        <h2>服务状态</h2>
+      <article class="card" id="download-stats">
+        <h2>下载统计 · 服务状态</h2>
         <div class="metric">${total}</div>
         <p>已记录的中转 GET 请求总数。新部署且尚未有下载请求时显示 0 是正常的。</p>
         <div class="links">
@@ -229,8 +231,23 @@ export function renderHomePage(options: HomePageOptions): string {
         </div>
         <p class="muted">示例路径中的 owner/repo 需要替换成实际仓库；未出现过的仓库会返回 0。</p>
       </article>
+      <article class="card" id="npm-stats">
+        <h2>NPM 包下载量</h2>
+        <p>通过 NPM 官方 Downloads API 获取公开包下载量，与 Release 中转请求统计相互独立。</p>
+        <div id="npm-package-list"><div class="package-row"><strong>正在加载 NPM 统计…</strong></div></div>
+        <p class="muted">数据范围：NPM 可查询历史累计（自 2015-01-10 起）。</p>
+      </article>
+      <article class="card wide" id="icon-generator">
+        <h2>图标生成器</h2>
+        <p>输入网站域名，生成可直接用于 README、HTML 或其他项目的图标地址。支持第三方图标服务和本站图标代理。</p>
+        <div class="controls"><label for="icon-domain">网站域名</label></div>
+        <div class="input-row"><input class="field" id="icon-domain" type="text" inputmode="url" autocomplete="url" placeholder="例如 github.com"><button class="action" id="icon-generate" type="button">生成图标地址</button></div>
+        <div class="controls"><label for="icon-provider">图标来源</label><select id="icon-provider"><option value="self">本站服务（推荐）</option><option value="google">Google Favicon</option><option value="duckduckgo">DuckDuckGo</option></select><label for="icon-size">尺寸</label><select id="icon-size"><option value="16">16 × 16</option><option value="32">32 × 32</option><option value="64">64 × 64</option><option value="128" selected>128 × 128</option><option value="256">256 × 256</option></select></div>
+        <div class="result-box" id="icon-result" hidden><div class="result-line"><img class="icon-preview" id="icon-preview" alt="网站图标预览"><div style="min-width:0;flex:1"><strong>图标地址</strong><div class="muted">可复制并在项目中直接引用</div></div></div><div class="result-line" style="margin-top:12px"><code id="icon-url"></code><button class="copy" type="button" data-copy="icon-url">复制</button></div><p>HTML 引用</p><div class="result-line"><code id="icon-html"></code><button class="copy" type="button" data-copy="icon-html">复制</button></div><p>Markdown 引用</p><div class="result-line"><code id="icon-markdown"></code><button class="copy" type="button" data-copy="icon-markdown">复制</button></div></div>
+        <p class="muted" id="icon-status" role="status" aria-live="polite">本站代理会通过 Google Favicon 获取图标，并由当前服务域名返回；第三方模式会直接返回第三方 URL。</p>
+      </article>
       <article class="card wide">
-        <h2>VirusTotal SHA256 扫描徽章</h2>
+        <h2 id="virustotal">VirusTotal SHA256 扫描徽章</h2>
         <p>通过 CSSNR 的 VirusTotal SVG 徽章服务按 SHA256 获取扫描统计，无需 VirusTotal API Key。接口会缓存成功结果 24 小时；上游暂时不可用时，可回退使用 7 天内的成功缓存。</p>
         <p>JSON 接口：</p>
         <pre>${base}/vt/&lt;sha256&gt;.json</pre>
@@ -240,8 +257,8 @@ export function renderHomePage(options: HomePageOptions): string {
       </article>
       ${requestExplorer}
 
-      <article class="card wide">
-        <h2>统计规则与存储状态</h2>
+      <article class="card wide" id="api-docs">
+        <h2>统计规则与 API 文档</h2>
         <ul>
           <li>只统计经过本服务中转地址的 GET 请求，每次请求计数一次。</li>
           <li>HEAD 请求不会累计；直接访问 GitHub/CNB 等源站不会计入。</li>
@@ -289,6 +306,80 @@ export function renderHomePage(options: HomePageOptions): string {
     initStats();
   </script>
   ${captchaScripts}
+  <script>
+    (function () {
+      function initHomepageTools() {
+        const nav = document.getElementById("main-nav");
+        const toggle = document.getElementById("menu-toggle");
+        if (toggle && !toggle.dataset.bound) {
+          toggle.dataset.bound = "1";
+          toggle.addEventListener("click", function () {
+            const open = nav.classList.toggle("open");
+            toggle.setAttribute("aria-expanded", String(open));
+          });
+          nav.querySelectorAll("a").forEach(function (link) {
+            link.addEventListener("click", function () { nav.classList.remove("open"); toggle.setAttribute("aria-expanded", "false"); });
+          });
+        }
+        const npmList = document.getElementById("npm-package-list");
+        if (npmList && !npmList.dataset.loaded) {
+          npmList.dataset.loaded = "1";
+          Promise.all(["@dtapp/ci-templates", "@dtapp/dsh-git-guard"].map(async function (name) {
+            const path = name.split("/").map(encodeURIComponent).join("/");
+            const response = await fetch("/npm/" + path + "?format=json", {cache:"no-store"});
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            return {name:name,data:await response.json()};
+          })).then(function (items) {
+            npmList.innerHTML = items.map(function (item) {
+              const count = Number(item.data.downloads ?? item.data.total ?? item.data.value ?? 0);
+              return '<div class="package-row"><img src="https://www.google.com/s2/favicons?domain=npmjs.com&sz=64" alt=""><div style="flex:1;min-width:0"><strong>' + item.name + '</strong><small>' + new Intl.NumberFormat().format(count) + ' 次 · 历史累计</small></div><a href="https://www.npmjs.com/package/' + encodeURIComponent(item.name).replace(/%2F/g,"/") + '" target="_blank" rel="noopener">查看 ↗</a></div>';
+            }).join("");
+          }).catch(function () { npmList.innerHTML = '<p class="muted">NPM 统计暂时无法加载，请稍后重试或直接访问 <a href="/npm/@dtapp/ci-templates?format=json">JSON 接口</a>。</p>'; });
+        }
+        const generate = document.getElementById("icon-generate");
+        if (generate && !generate.dataset.bound) {
+          generate.dataset.bound = "1";
+          generate.addEventListener("click", function () {
+            const raw = document.getElementById("icon-domain").value.trim();
+            const domain = raw.replace(/^https?:\/\//i, "").split(/[/?#]/)[0].toLowerCase();
+            const status = document.getElementById("icon-status");
+            if (!/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(domain)) {
+              status.textContent = "请输入有效域名，例如 github.com（不要填写路径或 IP 地址）。";
+              return;
+            }
+            const size = document.getElementById("icon-size").value;
+            const provider = document.getElementById("icon-provider").value;
+            const url = provider === "google" ? "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(domain) + "&sz=" + size
+              : provider === "duckduckgo" ? "https://icons.duckduckgo.com/ip3/" + encodeURIComponent(domain) + ".ico"
+              : location.origin + "/favicon/" + encodeURIComponent(domain) + "?size=" + size;
+            const result = document.getElementById("icon-result");
+            const preview = document.getElementById("icon-preview");
+            const html = '<img src="' + url + '" alt="' + domain + '">';
+            const markdown = '![' + domain + '](' + url + ')';
+            preview.src = url;
+            preview.onerror = function () { status.textContent = "图标加载失败，请检查域名或尝试其他来源。"; };
+            document.getElementById("icon-url").textContent = url;
+            document.getElementById("icon-html").textContent = html;
+            document.getElementById("icon-markdown").textContent = markdown;
+            result.hidden = false;
+            status.textContent = "已生成图标地址。";
+          });
+        }
+        document.querySelectorAll("[data-copy]").forEach(function (button) {
+          if (button.dataset.bound) return;
+          button.dataset.bound = "1";
+          button.addEventListener("click", async function () {
+            const target = document.getElementById(button.dataset.copy);
+            try { await navigator.clipboard.writeText(target.textContent); button.textContent = "已复制"; setTimeout(function(){button.textContent="复制";},1500); }
+            catch { button.textContent = "复制失败"; }
+          });
+        });
+      }
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initHomepageTools);
+      else initHomepageTools();
+      document.addEventListener("homepage-unlocked", initHomepageTools);
+    })();
+  </script>
 </body>
 </html>`;
 }
