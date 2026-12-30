@@ -1,4 +1,4 @@
-const DOMAIN_PATTERN = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/i;
+const DOMAIN_PATTERN = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
 const ALLOWED_SIZES = new Set([16, 32, 64, 128, 256]);
 
 function json(data, status, method) {
@@ -17,7 +17,7 @@ export async function handleFaviconRequest(request) {
 
   let domain;
   try {
-    domain = decodeURIComponent(url.pathname.slice("/favicon/".length)).trim().toLowerCase().replace(/\\.$/, "");
+    domain = decodeURIComponent(url.pathname.slice("/favicon/".length)).trim().toLowerCase().replace(/\.$/, "");
   } catch {
     return json({ error: "Invalid domain" }, 400, request.method);
   }
