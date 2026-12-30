@@ -1,3 +1,4 @@
+import { handleFaviconRequest } from "../src/favicon.js";
 import { getStore } from "@edgeone/pages-blob";
 import { formatCount, renderBadge } from "../src/badge";
 import { renderHomePage } from "../src/homepage";
@@ -125,6 +126,8 @@ function parseBadgePath(pathname: string): { platform: string; repository: strin
 export async function onRequest(context: { request: Request; env?: Record<string, string | undefined> }): Promise<Response> {
   const request = context.request;
   const url = new URL(request.url);
+  const faviconResponse = await handleFaviconRequest(request);
+  if (faviconResponse) return faviconResponse;
   if (url.pathname.startsWith("/npm/")) {
     try {
       const response = await handleNpmRequest(request, {
