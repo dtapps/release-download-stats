@@ -98,11 +98,16 @@ async function packageExists(store, packageName, packageHash) {
     return cached.exists;
   }
 
-  const result = await fetchJson(REGISTRY_BASE + "/" + encodeURIComponent(packageName));
-  if (result.notFound) {
+  const response = await fetch(REGISTRY_BASE + "/" + encodeURIComponent(packageName), {
+    headers: { accept: "application/vnd.npm.install-v1+json" },
+  });
+  if (response.status === 404) {
+    await response.body?.cancel();
     await writeCache(store, key, { exists: false, fetchedAt: new Date(now).toISOString() });
     return false;
   }
+  if (!response.ok) throw new Error("NPM registry returned HTTP " + response.status);
+  await response.body?.cancel();
   await writeCache(store, key, { exists: true, fetchedAt: new Date(now).toISOString() });
   return true;
 }
