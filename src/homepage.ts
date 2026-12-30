@@ -134,20 +134,146 @@ export function renderHomePage(options: HomePageOptions): string {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>Release Download Stats</title>
+
   <style>
-    :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#172033;background:#f3f7fd;color-scheme:light}
-    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;padding:0 18px 56px;background:radial-gradient(ellipse at 80% 0%,#dbeafe 0,transparent 34%),#f3f7fd}.wrap{max-width:1200px;margin:auto}
-    .topbar{position:sticky;top:0;z-index:20;margin:0 -18px 26px;padding:0 24px;background:#ffffffed;border-bottom:1px solid #e3eaf5;backdrop-filter:blur(16px)}.topbar-inner{max-width:1200px;height:68px;margin:auto;display:flex;align-items:center;gap:26px}.brand{font-weight:800;font-size:17px;color:#10234b;white-space:nowrap}.nav{display:flex;align-items:center;gap:22px;margin:auto}.nav a{font-size:14px;font-weight:650;color:#526078}.nav a:hover,.nav a.active{color:#155eef;text-decoration:none}.nav a.active{border-bottom:2px solid #2563eb;padding:25px 0 23px}.menu-toggle{display:none;border:0;background:transparent;font-size:22px;color:#172033}
-    .hero{position:relative;overflow:hidden;padding:30px 36px;border-radius:22px;background:linear-gradient(115deg,#eff6ff,#dbeafe);border:1px solid #dbeafe;color:#10234b;box-shadow:0 14px 40px #1d4ed80d}.hero:after{content:"";position:absolute;right:4%;bottom:-80px;width:380px;height:210px;background:repeating-linear-gradient(90deg,#60a5fa18 0 28px,transparent 28px 48px);transform:skewY(-8deg);pointer-events:none}.eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#2563eb}
-    h1{font-size:clamp(28px,4vw,42px);margin:10px 0}.hero p{line-height:1.8;color:#405575;max-width:720px;margin-bottom:0}.status-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:8px 12px;font-size:12px;background:#ffffffb8;border:1px solid #d8e5f8;color:#405575}.dot{width:8px;height:8px;border-radius:50%;background:#22c55e}.pill.error .dot{background:#ef4444}
-    .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}.metric-card{background:#fff;border:1px solid #e3eaf5;border-radius:15px;padding:17px 19px;box-shadow:0 5px 18px #17255408}.metric-label{font-size:13px;font-weight:700;color:#596981}.metric{font-size:30px;font-weight:800;letter-spacing:-.04em;color:#10234b;margin:8px 0 2px}.metric-note{font-size:12px;color:#8491a5}
-    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}.card{min-width:0;background:white;border:1px solid #e3eaf5;border-radius:16px;padding:21px;box-shadow:0 5px 18px #17255408;scroll-margin-top:88px}
-    h2{font-size:18px;margin:0 0 12px;color:#15233d}h3{font-size:14px;margin:18px 0 8px;color:#243754}p,li{line-height:1.75;color:#536178;font-size:14px}.muted{font-size:12px;color:#7a879b}
-    code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}code{background:#f0f4fa;padding:2px 5px;border-radius:5px;color:#244a8f;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#101827;color:#e5edf9;border-radius:10px;padding:14px;font-size:12px;line-height:1.65}
-    a{color:#1d4ed8;text-decoration:none}a:hover{text-decoration:underline}.links{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}.wide{grid-column:1/-1}.foot{text-align:center;color:#8a95a8;font-size:12px;padding-top:24px}
-    .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid #e8edf5;white-space:nowrap}th{color:#69778d;font-weight:650}.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.controls select,.controls button,.field{border:1px solid #d5deeb;border-radius:9px;background:#fff;padding:10px 12px;color:#172033;font:inherit}.controls button,.action{cursor:pointer}.action{border:0;border-radius:9px;padding:11px 16px;background:#1765e9;color:#fff;font-weight:700}.field{width:100%;min-width:0}.input-row{display:flex;gap:8px}.input-row .field{flex:1}.result-box{margin-top:14px;padding:14px;border-radius:12px;background:#f6f9ff;border:1px solid #e2eaf8}.result-line{display:flex;align-items:center;gap:8px;min-width:0}.result-line code{flex:1;min-width:0;overflow-wrap:anywhere}.copy{border:1px solid #d7e1f0;border-radius:8px;background:#fff;padding:8px 10px;color:#244a8f;cursor:pointer}.icon-preview{width:42px;height:42px;object-fit:contain;border-radius:10px;background:#fff;border:1px solid #e4eaf3;padding:5px}.package-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #edf1f7}.package-row:last-child{border:0}.package-row img{width:30px;height:30px}.package-row strong{display:block;color:#172033;font-size:14px}.package-row small{color:#75839a}
-    @media(max-width:900px){.topbar-inner{gap:12px}.nav{gap:14px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media(max-width:680px){body{padding:0 12px 34px}.topbar{margin:0 -12px 16px;padding:0 14px}.topbar-inner{height:58px}.brand{font-size:15px}.menu-toggle{display:block;margin-left:auto}.nav{display:none;position:absolute;top:57px;left:0;right:0;padding:12px 16px 16px;background:#fff;border-bottom:1px solid #e3eaf5;box-shadow:0 12px 24px #17255412;grid-template-columns:repeat(2,1fr);gap:0}.nav.open{display:grid}.nav a{padding:12px 8px}.nav a.active{border:0;padding:12px 8px}.hero{padding:23px 20px;border-radius:17px}.hero:after{opacity:.35}.status-row{gap:7px}.pill{font-size:11px;padding:7px 9px}.metrics{gap:9px;margin-top:12px}.metric-card{padding:13px}.metric{font-size:25px}.metric-label{font-size:12px}.grid{grid-template-columns:1fr;gap:12px;margin-top:12px}.wide{grid-column:auto}.card{padding:17px;border-radius:14px}.input-row{flex-wrap:wrap}.input-row .action{width:100%}.table-wrap{margin-right:-5px}.table-wrap table{font-size:12px}.foot{padding-top:20px}}
+    :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#18243a;background:#f5f7fb;color-scheme:light;font-synthesis:none;text-rendering:optimizeLegibility}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:92px}
+    body{margin:0;padding:0 24px 56px;background:linear-gradient(180deg,#eef4ff 0,#f7f9fc 420px,#f7f9fc 100%);min-height:100vh}
+    button,input,select{font:inherit}
+    button,a{-webkit-tap-highlight-color:transparent}
+    a{color:#315fce;text-decoration:none}a:hover{color:#1746b0;text-decoration:underline}
+    .wrap{max-width:1240px;margin:0 auto}
+    .topbar{position:sticky;top:0;z-index:30;margin:0 -24px 28px;padding:0 24px;background:rgba(255,255,255,.88);border-bottom:1px solid #e6ebf3;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+    .topbar-inner{max-width:1240px;height:72px;margin:auto;display:flex;align-items:center;gap:28px}
+    .brand{display:inline-flex;align-items:center;gap:10px;font-size:16px;font-weight:800;letter-spacing:-.035em;color:#172b4d;white-space:nowrap}
+    .brand:hover{text-decoration:none;color:#172b4d}
+    .brand:before{content:"";display:block;width:30px;height:30px;border-radius:10px;background:linear-gradient(145deg,#3678f6,#1748b9);box-shadow:0 5px 12px #2563eb35}
+    .nav{display:flex;align-items:center;gap:25px;margin:0 auto}
+    .nav a{position:relative;padding:27px 0 25px;color:#69778d;font-size:13px;font-weight:650;white-space:nowrap}
+    .nav a:hover,.nav a.active{color:#245bd2;text-decoration:none}
+    .nav a.active:after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:#3974ed}
+    .menu-toggle{display:none;border:1px solid #e3e9f2;background:#fff;border-radius:10px;padding:8px 11px;color:#30415d;font-size:18px}
+    .pill{display:inline-flex;align-items:center;gap:8px;border:1px solid #e2e8f2;border-radius:999px;padding:8px 12px;background:#fff;color:#596981;font-size:11px;font-weight:650;white-space:nowrap}
+    .pill .dot{width:7px;height:7px;border-radius:50%;background:#22a06b;box-shadow:0 0 0 3px #22a06b18}
+    .pill.error .dot{background:#dc5656;box-shadow:0 0 0 3px #dc565618}
+    .hero{position:relative;isolation:isolate;overflow:hidden;padding:42px 46px;border:1px solid #dce7fa;border-radius:24px;background:linear-gradient(112deg,#fff 0%,#f1f6ff 58%,#e5efff 100%);box-shadow:0 16px 42px #294b8510}
+    .hero:before{content:"";position:absolute;z-index:-1;width:360px;height:360px;right:4%;top:-205px;border:1px solid #8bb2f52b;border-radius:50%;box-shadow:0 0 0 34px #8bb2f512,0 0 0 70px #8bb2f50b}
+    .hero:after{content:"";position:absolute;z-index:-1;width:270px;height:160px;right:7%;bottom:-95px;transform:rotate(-18deg);background:repeating-linear-gradient(90deg,#4e85e910 0 2px,transparent 2px 17px)}
+    .eyebrow{display:flex;align-items:center;gap:9px;color:#3970d8;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+    .eyebrow:before{content:"";width:22px;height:2px;background:#4b80e8;border-radius:2px}
+    h1{margin:14px 0 12px;color:#172b4d;font-size:clamp(30px,4vw,44px);font-weight:800;letter-spacing:-.055em;line-height:1.15}
+    .hero>p{max-width:690px;margin:0;color:#65748b;font-size:14px;line-height:1.9}
+    .status-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+    .status-row .pill{background:#ffffffc9;border-color:#e0e9f8}
+    .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:16px 0 0}
+    .metric-card{position:relative;overflow:hidden;min-width:0;padding:20px 21px;border:1px solid #e7ecf3;border-radius:16px;background:#fff;box-shadow:0 5px 18px #1c31500a}
+    .metric-card:after{content:"";position:absolute;right:17px;top:17px;width:7px;height:7px;border-radius:50%;background:#9bb8ed}
+    .metric-label{color:#6b7890;font-size:12px;font-weight:700}
+    .metric{margin:10px 0 4px;color:#172b4d;font-size:31px;font-weight:800;letter-spacing:-.055em;line-height:1.1;font-variant-numeric:tabular-nums}
+    .metric-note{color:#9aa5b5;font-size:11px}
+    .shortcuts{margin-top:16px;padding:20px 22px}
+    .section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+    .section-heading h2{margin:0}
+    .shortcut-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+    .shortcut-grid a{display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:10px;padding:12px;border:1px solid #edf0f5;border-radius:12px;background:#fbfcfe;transition:border-color .18s,background .18s,transform .18s}
+    .shortcut-grid a:hover{border-color:#cbdaf5;background:#f5f8ff;text-decoration:none;transform:translateY(-1px)}
+    .shortcut-grid a>span{grid-row:1/3;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#eaf1ff;color:#3268d5;font-size:17px;font-weight:800}
+    .shortcut-grid strong{color:#273852;font-size:12px;font-weight:750}
+    .shortcut-grid small{margin-top:3px;color:#929daf;font-size:10px}
+    .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:15px;margin-top:16px;align-items:stretch}
+    .card{grid-column:span 6;position:relative;min-width:0;padding:22px 23px;border:1px solid #e6ebf2;border-radius:17px;background:#fff;box-shadow:0 5px 20px #1b315009;scroll-margin-top:92px}
+    .card:focus-within{border-color:#c8d8f5}
+    .grid>.card:nth-child(1){grid-column:span 4}
+    .grid>.card:nth-child(2){grid-column:span 8}
+    .grid>.card:nth-child(7){grid-column:span 5}
+    .grid>.card:nth-child(8){grid-column:span 7}
+    .card.wide{grid-column:1/-1}
+    #icon-generator{grid-column:span 7}
+    #virustotal-card{grid-column:span 5}
+    h2{display:flex;align-items:center;gap:10px;margin:0 0 13px;color:#1e304d;font-size:16px;font-weight:780;letter-spacing:-.025em}
+    h2:before{content:"";flex:0 0 4px;width:4px;height:17px;border-radius:4px;background:#4b7fe5}
+    h3{margin:19px 0 9px;color:#344762;font-size:13px;font-weight:750}
+    p,li{color:#64738a;font-size:13px;line-height:1.8}
+    p{margin:9px 0}
+    .muted{color:#929daf;font-size:11px;line-height:1.7}
+    ul{padding-left:19px}
+    code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+    code{padding:3px 6px;border:1px solid #e8edf5;border-radius:6px;background:#f5f7fb;color:#355b9e;font-size:.9em;overflow-wrap:anywhere}
+    pre{overflow:auto;margin:10px 0;padding:14px 15px;border:1px solid #26354c;border-radius:11px;background:#17243a;color:#dbe7fa;font-size:11px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+    .links{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:14px}
+    .links a{font-size:12px;font-weight:700}
+    .table-wrap{overflow-x:auto;border:1px solid #edf0f5;border-radius:10px}
+    table{width:100%;border-collapse:collapse;font-size:12px}
+    th,td{padding:10px 11px;border-bottom:1px solid #edf0f5;text-align:left;white-space:nowrap}
+    th{background:#f8fafd;color:#748198;font-size:11px;font-weight:700}
+    td{color:#4e5f78}
+    tr:last-child td{border-bottom:0}
+    .controls{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:12px 0}
+    .controls label{color:#65748b;font-size:12px;font-weight:650}
+    .controls select,.controls button,.field{min-height:40px;border:1px solid #dce3ed;border-radius:9px;background:#fff;padding:9px 12px;color:#34445e;font-size:12px}
+    .controls button,.action{cursor:pointer}
+    .controls button:hover,.copy:hover{border-color:#a9c2ed;background:#f5f8ff}
+    .action{min-height:42px;border:0;border-radius:9px;padding:10px 17px;background:linear-gradient(135deg,#3979ed,#2459c5);box-shadow:0 5px 12px #2861ce25;color:#fff;font-size:12px;font-weight:750}
+    .action:hover{background:linear-gradient(135deg,#2e6fe3,#1e4eaf)}
+    .field{width:100%;min-width:0}
+    .field:focus,.controls select:focus{outline:3px solid #3979ed20;border-color:#75a0ed}
+    .input-row{display:flex;gap:9px}
+    .input-row .field{flex:1}
+    .result-box{margin-top:14px;padding:15px;border:1px solid #e3eaf5;border-radius:12px;background:#f8faff}
+    .result-line{display:flex;align-items:center;gap:9px;min-width:0}
+    .result-line code{flex:1;min-width:0;overflow-wrap:anywhere}
+    .copy{flex:0 0 auto;border:1px solid #dce4ef;border-radius:8px;background:#fff;padding:8px 10px;color:#355b9e;font-size:11px;cursor:pointer}
+    .icon-preview{width:42px;height:42px;object-fit:contain;border:1px solid #e5eaf2;border-radius:10px;background:#fff;padding:5px}
+    .package-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #edf0f5}
+    .package-row:last-child{border:0}
+    .package-row img{width:30px;height:30px;border-radius:8px}
+    .package-row strong{display:block;color:#273852;font-size:12px}
+    .package-row small{color:#8a97aa;font-size:10px}
+    .foot{padding:26px 0 4px;color:#a0aaba;font-size:11px;text-align:center}
+    a:focus-visible,button:focus-visible{outline:3px solid #3979ed55;outline-offset:2px}
+    @media(max-width:1000px){.topbar-inner{gap:16px}.nav{gap:15px}.nav a{font-size:12px}.shortcut-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.grid>.card:nth-child(1),.grid>.card:nth-child(2),.grid>.card:nth-child(7),.grid>.card:nth-child(8),#icon-generator,#virustotal-card{grid-column:span 6}}
+    @media(max-width:700px){
+      body{padding:0 13px 34px;background:linear-gradient(180deg,#eef4ff 0,#f7f9fc 300px,#f7f9fc 100%)}
+      .topbar{margin:0 -13px 15px;padding:0 14px}
+      .topbar-inner{height:60px;gap:10px}
+      .brand{font-size:14px}
+      .brand:before{width:27px;height:27px;border-radius:9px}
+      .menu-toggle{display:block;margin-left:auto}
+      .topbar-inner>.pill{padding:7px 9px;font-size:10px}
+      .nav{display:none;position:absolute;top:59px;left:0;right:0;margin:0;padding:9px 14px 13px;background:#fff;border-bottom:1px solid #e6ebf3;box-shadow:0 12px 24px #172b4d15;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+      .nav.open{display:grid}
+      .nav a{padding:11px 8px;text-align:center;font-size:12px}
+      .nav a.active:after{left:20%;right:20%;bottom:4px}
+      .hero{padding:26px 21px;border-radius:18px}
+      .hero:before{right:-140px;opacity:.65}
+      .hero:after{right:-40px;opacity:.5}
+      h1{font-size:30px}
+      .hero>p{font-size:13px}
+      .status-row{gap:7px;margin-top:17px}
+      .pill{padding:7px 9px;font-size:10px}
+      .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:11px}
+      .metric-card{padding:15px 14px;border-radius:13px}
+      .metric{font-size:26px;margin:8px 0 3px}
+      .metric-label{font-size:11px}
+      .metric-note{font-size:10px}
+      .shortcuts{padding:16px;margin-top:11px}
+      .shortcut-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+      .shortcut-grid a{padding:10px;grid-template-columns:30px 1fr;column-gap:8px}
+      .shortcut-grid a>span{width:30px;height:30px}
+      .section-heading{align-items:flex-start}
+      .grid{grid-template-columns:minmax(0,1fr);gap:11px;margin-top:11px}
+      .card,.grid>.card:nth-child(1),.grid>.card:nth-child(2),.grid>.card:nth-child(7),.grid>.card:nth-child(8),.card.wide,#icon-generator,#virustotal-card{grid-column:1/-1;padding:18px 17px;border-radius:14px}
+      h2{font-size:15px}
+      .input-row{flex-wrap:wrap}
+      .input-row .action{width:100%}
+      .table-wrap{margin-right:-2px}
+      th,td{padding:9px 8px;font-size:11px}
+      .result-line{align-items:flex-start}
+      .result-line code{font-size:10px}
+      .foot{padding-top:20px}
+    }
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
   </style>
 </head>
 <body>
@@ -156,9 +282,9 @@ export function renderHomePage(options: HomePageOptions): string {
     <div id="top"></div>
     ${captchaEnabled ? '<section class="card wide" id="esa-captcha-gate"><h2>请先完成人机验证</h2><p>每次打开首页都需要重新验证；验签成功后才会显示首页内容。</p>' + captchaMarkup + '</section><div id="homepage-content" hidden></div><template id="homepage-template">' : '<div id="homepage-content">'}
     <section class="hero">
-      <div class="eyebrow">Release Download Stats</div>
-      <h1>下载请求自统计服务</h1>
-      <p>通过下载中转地址统计 GET 请求次数，并提供徽章和 JSON 数据接口。这里显示的是本服务自己的统计结果，不是 GitHub 或 CNB 官方下载量。</p>
+      <div class="eyebrow">DOWNLOAD INTELLIGENCE · RELEASE DOWNLOAD STATS</div>
+      <h1>让每一次下载请求<br>都有迹可循。</h1>
+      <p>下载请求自统计服务，通过下载中转地址统计 GET 请求次数，并提供徽章和 JSON 数据接口。这里显示的是本服务自己的统计结果，不是 GitHub 或 CNB 官方下载量。</p>
       <div class="status-row">
         <span class="pill ${statusClass}"><span class="dot"></span>${statusText}</span>
         <span class="pill">运行平台：${platform}</span>
@@ -172,7 +298,7 @@ export function renderHomePage(options: HomePageOptions): string {
 
     <section class="grid">
       <article class="card" id="download-stats">
-        <h2>下载统计 · 服务状态</h2>
+        <h2>下载统计概览</h2>
         <div class="metric">${total}</div>
         <p>已记录的中转 GET 请求总数。新部署且尚未有下载请求时显示 0 是正常的。</p>
         <div class="links">
@@ -239,8 +365,8 @@ export function renderHomePage(options: HomePageOptions): string {
         <div id="npm-package-list"><div class="package-row"><strong>正在加载 NPM 统计…</strong></div></div>
         <p class="muted">数据范围：NPM 可查询历史累计（自 2015-01-10 起）。</p>
       </article>
-      <article class="card wide" id="icon-generator">
-        <h2>图标生成器</h2>
+      <article class="card" id="icon-generator">
+        <h2>网站图标生成器</h2>
         <p>输入网站域名，生成可直接用于 README、HTML 或其他项目的图标地址。支持第三方图标服务和本站图标代理。</p>
         <div class="controls"><label for="icon-domain">网站域名</label></div>
         <div class="input-row"><input class="field" id="icon-domain" type="text" inputmode="url" autocomplete="url" placeholder="例如 github.com"><button class="action" id="icon-generate" type="button">生成图标地址</button></div>
@@ -248,8 +374,8 @@ export function renderHomePage(options: HomePageOptions): string {
         <div class="result-box" id="icon-result" hidden><div class="result-line"><img class="icon-preview" id="icon-preview" alt="网站图标预览"><div style="min-width:0;flex:1"><strong>图标地址</strong><div class="muted">可复制并在项目中直接引用</div></div></div><div class="result-line" style="margin-top:12px"><code id="icon-url"></code><button class="copy" type="button" data-copy="icon-url">复制</button></div><p>HTML 引用</p><div class="result-line"><code id="icon-html"></code><button class="copy" type="button" data-copy="icon-html">复制</button></div><p>Markdown 引用</p><div class="result-line"><code id="icon-markdown"></code><button class="copy" type="button" data-copy="icon-markdown">复制</button></div></div>
         <p class="muted" id="icon-status" role="status" aria-live="polite">本站代理会通过 Google Favicon 获取图标，并由当前服务域名返回；第三方模式会直接返回第三方 URL。</p>
       </article>
-      <article class="card wide">
-        <h2 id="virustotal">VirusTotal SHA256 扫描徽章</h2>
+      <article class="card" id="virustotal-card">
+        <h2 id="virustotal">VirusTotal 安全查询</h2>
         <p>通过 CSSNR 的 VirusTotal SVG 徽章服务按 SHA256 获取扫描统计，无需 VirusTotal API Key。接口会缓存成功结果 24 小时；上游暂时不可用时，可回退使用 7 天内的成功缓存。</p>
         <p>JSON 接口：</p>
         <pre>${base}/vt/&lt;sha256&gt;.json</pre>
