@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { handleNpmRequest } from "../src/npm-downloads.js";
 
 const cache = new Map();
@@ -14,6 +14,10 @@ function pointResponse(url) {
   const [start, end] = period.split(":");
   return { downloads: 5, start, end, package: packageName };
 }
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 beforeEach(() => {
   cache.clear();
@@ -42,6 +46,7 @@ const renderer = {
 
 describe("NPM download statistics", () => {
   it("renders a scoped package total badge and caches historical chunks", async () => {
+    vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-12-31T12:00:00.000Z"));
     const request = new Request("https://stats.example.com/npm/@dtapps/kai-swiftbridge");
     const first = await handleNpmRequest(request, store, renderer);
@@ -53,7 +58,6 @@ describe("NPM download statistics", () => {
     const second = await handleNpmRequest(request, store, renderer);
     expect(second.status).toBe(200);
     expect(fetch).toHaveBeenCalledTimes(callsAfterFirst);
-    vi.useRealTimers();
   });
 
   it("returns JSON for a requested 18-month range using a custom date range", async () => {
