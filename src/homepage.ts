@@ -168,6 +168,8 @@ export function renderHomePage(options: HomePageOptions): string {
 
     <section class="metrics" aria-label="服务概览指标"><article class="metric-card"><div class="metric-label">累计请求</div><div class="metric">${total}</div><div class="metric-note">GET 中转请求</div></article><article class="metric-card"><div class="metric-label">统计仓库</div><div class="metric" id="repository-count">—</div><div class="metric-note">已产生请求的仓库</div></article><article class="metric-card"><div class="metric-label">NPM 包</div><div class="metric">2</div><div class="metric-note">支持 NPM 统计</div></article><article class="metric-card"><div class="metric-label">存储状态</div><div class="metric" style="color:${options.storageOk ? "#16a34a" : "#dc2626"}">${options.storageOk ? "正常" : "异常"}</div><div class="metric-note">${statusText}</div></article></section>
 
+    <section class="card shortcuts" aria-label="功能导航"><div class="section-heading"><h2>功能导航</h2><span class="muted">快速访问服务功能</span></div><div class="shortcut-grid"><a href="#download-stats"><span>⬇</span><strong>下载统计</strong><small>查看仓库请求量</small></a><a href="#npm-stats"><span>▣</span><strong>NPM 下载量</strong><small>统计 NPM 包下载量</small></a><a href="#virustotal"><span>✓</span><strong>VirusTotal</strong><small>查询文件安全信息</small></a><a href="#icon-generator"><span>✦</span><strong>图标生成</strong><small>生成网站图标地址</small></a><a href="#leaderboard-body"><span>♜</span><strong>请求排行</strong><small>查看下载排行榜</small></a><a href="#api-docs"><span>⌘</span><strong>API 文档</strong><small>查看接口用法</small></a></div></section>
+
     <section class="grid">
       <article class="card" id="download-stats">
         <h2>下载统计 · 服务状态</h2>
@@ -320,6 +322,16 @@ export function renderHomePage(options: HomePageOptions): string {
           nav.querySelectorAll("a").forEach(function (link) {
             link.addEventListener("click", function () { nav.classList.remove("open"); toggle.setAttribute("aria-expanded", "false"); });
           });
+        }
+        const repositoryCount = document.getElementById("repository-count");
+        if (repositoryCount && !repositoryCount.dataset.loaded) {
+          repositoryCount.dataset.loaded = "1";
+          fetch("/leaderboard?period=all&limit=100", {cache:"no-store"}).then(function (response) {
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            return response.json();
+          }).then(function (data) {
+            repositoryCount.textContent = new Intl.NumberFormat().format(Array.isArray(data.items) ? data.items.length : 0);
+          }).catch(function () { repositoryCount.textContent = "—"; });
         }
         const npmList = document.getElementById("npm-package-list");
         if (npmList && !npmList.dataset.loaded) {
