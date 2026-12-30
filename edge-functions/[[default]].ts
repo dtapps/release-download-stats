@@ -2,6 +2,7 @@ import { getStore } from "@edgeone/pages-blob";
 import { formatCount, renderBadge } from "../src/badge";
 import { renderHomePage } from "../src/homepage";
 import { handleVirusTotalRequest } from "../src/virustotal.js";
+import { handleNpmRequest } from "../src/npm-downloads.js";
 
 const blob = getStore("release-download-stats");
 const ALLOWED_HOSTS = new Set([
@@ -124,6 +125,21 @@ function parseBadgePath(pathname: string): { platform: string; repository: strin
 export async function onRequest(context: { request: Request; env?: Record<string, string | undefined> }): Promise<Response> {
   const request = context.request;
   const url = new URL(request.url);
+  if (url.pathname.startsWith("/npm/")) {
+    try {
+      const response = await handleNpmRequest(request, {
+        get: async (key: string) => {
+          const value = await blob.get(key, { type: "text", consistency: "strong" });
+          return typeof value === "string" ? value : null;
+        },
+        put: async (key: string, value: string) => { await blob.set(key, value); },
+      }, { renderBadge, formatCount });
+      if (response) return response;
+    } catch (error) {
+      console.error("NPM downloads endpoint failed", error);
+      return json({ error: "NPM statistics storage unavailable" }, 503);
+    }
+  }
   if (url.pathname.startsWith("/vt/")) {
     const response = await handleVirusTotalRequest(request, {
       get: async (key: string) => {
