@@ -80,6 +80,28 @@ describe("VirusTotal display list", () => {
   });
 });
 
+describe("homepage statistics row presentation", () => {
+  it("renders VirusTotal and download leaderboard rows with local logos and the NPM row layout", () => {
+    const html = renderHomePage({
+      ...baseOptions,
+      platform: "Cloudflare Workers + D1",
+      requestExplorer: true,
+    });
+
+    expect(html).toContain('id="leaderboard-list"');
+    expect(html).toContain('/assets/platform-github.svg');
+    expect(html).toContain('/assets/platform-cnb.svg');
+    expect(html).toContain('/assets/platform-gitea.svg');
+    expect(html).toContain('/assets/platform-gitlab.svg');
+    expect(html).toContain('/assets/platform-gitee.svg');
+    expect(html).toContain('/assets/platform-gitcode.svg');
+    expect(html).toContain('/assets/virustotal.svg');
+    expect(html).toContain("hash.slice(0, 12)");
+    expect(html).toContain('title="' + "' + escapeCell(hash) + '"');
+    expect(html).not.toContain('id="leaderboard-body"');
+  });
+});
+
 describe("homepage visitor IP information", () => {
   it("does not render visitor information or configure a fetch when no endpoint is set", () => {
     const html = renderHomePage({
@@ -161,6 +183,9 @@ describe("README badge generator", () => {
     expect(html.indexOf('href="#virustotal"><span>◉</span>安全</a>')).toBeLessThan(html.indexOf('href="#badge-generator"><span>◇</span>徽章</a>'));
     expect(html).toContain('id="badge-generator"');
     expect(html).toContain('id="badge-type"');
+    expect(html).toContain('id="badge-provider"');
+    expect(html).toContain('<option value="native">本站原生</option>');
+    expect(html).toContain('<option value="shields">Shields.io</option>');
     expect(html).toContain('<option value="downloads">下载统计（支持的仓库平台中转请求）</option>');
     expect(html).toContain('<option value="npm">NPM 包下载量</option>');
     expect(html).toContain('<option value="virustotal">VirusTotal 文件安全</option>');
@@ -181,6 +206,9 @@ describe("README badge generator", () => {
     });
 
     expect(html).toContain('origin + "/badge/" + host + "/" + encodedRepo');
+    expect(html).toContain('https://img.shields.io/npm/');
+    expect(html).toContain('const shieldsRange = {"total":"dt","7d":"dw","30d":"dm"}[range]');
+    expect(html).toContain('origin + "/shields.json?platform="');
     expect(html).toContain('origin + "/npm/" + packagePath + "?range="');
     expect(html).toContain('origin + "/vt/" + hash + ".json"');
     expect(html).toContain("https://img.shields.io/endpoint?url=");
