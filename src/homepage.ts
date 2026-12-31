@@ -177,7 +177,6 @@ export function renderHomePage(options: HomePageOptions): string {
     .nav a{position:relative;padding:27px 0 25px;color:#69778d;font-size:13px;font-weight:650;white-space:nowrap}
     .nav a:hover,.nav a.active{color:#245bd2;text-decoration:none}
     .nav a.active:after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:#3974ed}
-    .menu-toggle{display:none;border:1px solid #e3e9f2;background:#fff;border-radius:10px;padding:8px 11px;color:#30415d;font-size:18px}
     .pill{display:inline-flex;align-items:center;gap:8px;border:1px solid #e2e8f2;border-radius:999px;padding:8px 12px;background:#fff;color:#596981;font-size:11px;font-weight:650;white-space:nowrap}
     .pill .dot{width:7px;height:7px;border-radius:50%;background:#22a06b;box-shadow:0 0 0 3px #22a06b18}
     .pill.error .dot{background:#dc5656;box-shadow:0 0 0 3px #dc565618}
@@ -277,10 +276,8 @@ export function renderHomePage(options: HomePageOptions): string {
       .topbar-inner{height:60px;gap:10px}
       .brand{font-size:14px}
       .brand-icon{width:28px;height:28px;flex-basis:28px}
-      .menu-toggle{display:block;margin-left:auto}
       .topbar-inner>.pill{padding:7px 9px;font-size:10px}
       .nav{display:none;position:absolute;top:59px;left:0;right:0;margin:0;padding:9px 14px 13px;background:#fff;border-bottom:1px solid #e6ebf3;box-shadow:0 12px 24px #172b4d15;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
-      .nav.open{display:grid}
       .nav a{padding:11px 8px;text-align:center;font-size:12px}
       .nav a.active:after{left:20%;right:20%;bottom:4px}
       .hero{padding:26px 21px;border-radius:18px}
@@ -400,7 +397,7 @@ export function renderHomePage(options: HomePageOptions): string {
       .mobile-dock{position:fixed;z-index:50;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px;border:1px solid #e5eaf2;border-radius:16px;background:rgba(255,255,255,.96);box-shadow:0 8px 30px rgba(20,42,78,.14);backdrop-filter:blur(16px)}
       .mobile-dock a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px;color:#718098;font-size:10px;font-weight:650;text-decoration:none}
       .mobile-dock a span{font-size:17px;line-height:1.2}
-      .mobile-dock a:active,.mobile-dock a:focus{color:#2866d7}
+      .mobile-dock a.active,.mobile-dock a:active,.mobile-dock a:focus{color:#2866d7}
       .foot{padding-top:20px}
     }
     @media(max-width:700px){.visitor-info{align-items:flex-start;flex-direction:column;gap:12px;padding:14px 15px}.visitor-details{justify-content:flex-start;gap:9px 16px}}
@@ -410,7 +407,7 @@ export function renderHomePage(options: HomePageOptions): string {
 </head>
 <body>
   <main class="wrap">
-    <header class="topbar"><div class="topbar-inner"><a class="brand" href="#top"><img class="brand-icon" src="/assets/stats-logo.svg" alt="" width="36" height="36">Stats</a><button class="menu-toggle" id="menu-toggle" aria-label="打开导航" aria-expanded="false">☰</button><nav class="nav" id="main-nav"><a class="active" href="#top">概览</a><a href="#download-stats">下载统计</a><a href="#npm-stats">NPM</a><a href="#virustotal">VirusTotal</a><a href="#icon-generator">图标生成</a><a href="#api-docs">API 文档</a></nav><span class="pill ${statusClass}"><span class="dot"></span>${options.storageOk ? "服务正常" : "存储异常"}</span></div></header>
+    <header class="topbar"><div class="topbar-inner"><a class="brand" href="#top"><img class="brand-icon" src="/assets/stats-logo.svg" alt="" width="36" height="36">Stats</a><nav class="nav" id="main-nav"><a class="active" href="#top">概览</a><a href="#download-stats">下载统计</a><a href="#npm-stats">NPM</a><a href="#virustotal">VirusTotal</a><a href="#icon-generator">图标生成</a><a href="#api-docs">API 文档</a></nav><span class="pill ${statusClass}"><span class="dot"></span>${options.storageOk ? "服务正常" : "存储异常"}</span></div></header>
     <div id="top"></div>
     ${captchaEnabled ? '<section class="card wide" id="esa-captcha-gate"><h2>请先完成人机验证</h2><p>每次打开首页都需要重新验证；验签成功后才会显示首页内容。</p>' + captchaMarkup + '</section><div id="homepage-content" hidden></div><template id="homepage-template">' : '<div id="homepage-content">'}
     <section class="hero">
@@ -623,17 +620,43 @@ export function renderHomePage(options: HomePageOptions): string {
   <script>
     (function () {
       function initHomepageTools() {
-        const nav = document.getElementById("main-nav");
-        const toggle = document.getElementById("menu-toggle");
-        if (toggle && !toggle.dataset.bound) {
-          toggle.dataset.bound = "1";
-          toggle.addEventListener("click", function () {
-            const open = nav.classList.toggle("open");
-            toggle.setAttribute("aria-expanded", String(open));
+        const navigationLinks = Array.from(document.querySelectorAll("#main-nav a, .mobile-dock a"));
+        function setActiveNavigation(href) {
+          navigationLinks.forEach(function (link) {
+            const active = link.getAttribute("href") === href;
+            link.classList.toggle("active", active);
+            if (active) link.setAttribute("aria-current", "page");
+            else link.removeAttribute("aria-current");
           });
-          nav.querySelectorAll("a").forEach(function (link) {
-            link.addEventListener("click", function () { nav.classList.remove("open"); toggle.setAttribute("aria-expanded", "false"); });
+        }
+        const navigationTargets = Array.from(new Set(navigationLinks.map(function (link) {
+          return link.getAttribute("href");
+        }))).map(function (href) {
+          return { href: href, section: href && href.charAt(0) === "#" ? document.getElementById(href.slice(1)) : null };
+        }).filter(function (target) {
+          return target.section;
+        }).sort(function (a, b) {
+          return a.section.offsetTop - b.section.offsetTop;
+        });
+        function updateActiveNavigation() {
+          let currentHref = "#top";
+          const marker = window.scrollY + 140;
+          navigationTargets.forEach(function (target) {
+            if (target.section.getBoundingClientRect().top + window.scrollY <= marker) currentHref = target.href;
           });
+          setActiveNavigation(currentHref);
+        }
+        if (navigationLinks.length && !document.documentElement.dataset.navigationBound) {
+          document.documentElement.dataset.navigationBound = "1";
+          navigationLinks.forEach(function (link) {
+            link.addEventListener("click", function () {
+              if (link.hash) setActiveNavigation(link.hash);
+            });
+          });
+          window.addEventListener("scroll", updateActiveNavigation, { passive: true });
+          window.addEventListener("hashchange", updateActiveNavigation);
+          window.addEventListener("resize", updateActiveNavigation);
+          updateActiveNavigation();
         }
         const repositoryCount = document.getElementById("repository-count");
         if (repositoryCount && !repositoryCount.dataset.loaded) {
