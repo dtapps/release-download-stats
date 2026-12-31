@@ -89,13 +89,8 @@ describe("homepage statistics row presentation", () => {
     });
 
     expect(html).toContain('id="leaderboard-list"');
-    expect(html).toContain('/assets/platform-github.svg');
-    expect(html).toContain('/assets/platform-cnb.svg');
-    expect(html).toContain('/assets/platform-gitea.svg');
-    expect(html).toContain('/assets/platform-gitlab.svg');
-    expect(html).toContain('/assets/platform-gitee.svg');
-    expect(html).toContain('/assets/platform-gitcode.svg');
     expect(html).toContain('/assets/virustotal.svg');
+    expect(html).toContain("'/assets/platform-' + platformNames[platform].toLowerCase() + '.svg'");
     expect(html).toContain("hash.slice(0, 12)");
     expect(html).toContain("title=\"' + escapeCell(hash) + '\"");
     expect(html).not.toContain('id="leaderboard-body"');
