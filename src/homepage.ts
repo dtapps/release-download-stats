@@ -553,7 +553,7 @@ export function renderHomePage(options: HomePageOptions): string {
     </section>
     ${visitorInfoMarkup}
     <footer class="foot">Stats · 自统计下载中转服务</footer>
-    <nav class="mobile-dock" aria-label="快捷导航"><a href="#top"><span>⌂</span>概览</a><a href="#download-stats"><span>↧</span>统计</a><a href="#npm-stats"><span>▣</span>NPM</a><a href="#badge-generator"><span>◇</span>徽章</a><a href="#api-docs"><span>⌘</span>文档</a></nav>
+    <nav class="mobile-dock" aria-label="快捷导航"><a href="#top"><span>⌂</span>概览</a><a href="#download-stats"><span>↧</span>统计</a><a href="#npm-stats"><span>▣</span>NPM</a><a href="#virustotal"><span>◉</span>安全</a><a href="#badge-generator"><span>◇</span>徽章</a><a href="#api-docs"><span>⌘</span>文档</a></nav>
     ${captchaEnabled ? '</template>' : '</div>'}
   </main>
   <script>
