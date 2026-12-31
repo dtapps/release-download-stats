@@ -1,10 +1,11 @@
 import { handleFaviconRequest } from "../../src/favicon.js";
 import { formatCount, renderBadge } from "../../src/badge";
 import { renderHomePage } from "../../src/homepage";
-import { ensureStatsSchema, ensureVirusTotalSchema, ensureNpmSchema } from "../../src/cloudflare-schema";
+import { ensureStatsSchema, ensureVirusTotalSchema, ensureNpmSchema, ensureServiceUsageSchema } from "../../src/cloudflare-schema";
 import downloadProxy from "./download-proxy/worker";
 import { handleVirusTotalRequest } from "../../src/virustotal.js";
 import { handleNpmRequest } from "../../src/npm-downloads.js";
+import { handleServiceUsageRequest, trackServiceResponse } from "../../src/service-usage.js";
 
 interface Env {
   DB: D1Database;
@@ -32,6 +33,31 @@ function badge(svg: string, method: string): Response {
   });
 }
 
+async function serviceUsageStore(db: D1Database) {
+  await ensureServiceUsageSchema(db);
+  return {
+    async get(key: string) {
+      const row = await db.prepare("SELECT value FROM service_usage_store WHERE usage_key = ?")
+        .bind(key).first<{ value: string }>();
+      return row?.value ?? null;
+    },
+    async put(key: string, value: string) {
+      await db.prepare(
+        "INSERT INTO service_usage_store (usage_key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(usage_key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",
+      ).bind(key, value, new Date().toISOString()).run();
+    },
+  };
+}
+
+async function safelyTrackUsage(db: D1Database, service: "npm" | "virustotal", identifier: string, method: string, response: Response) {
+  try {
+    return await trackServiceResponse(await serviceUsageStore(db), service, identifier, method, response);
+  } catch (error) {
+    console.error("Service usage tracking unavailable", error);
+    return response;
+  }
+}
+
 function parseRepositoryBadge(pathname: string): { platform: string; repository: string; json: boolean } | null {
   const match = pathname.match(/^\/(?:badge|stats)\/(github\.com|cnb\.cool|gitea\.com|gitlab\.com|gitee\.com|gitcode\.com)\/([^/]+)\/([^/]+?)(\.json)?\/?$/);
   if (!match) return null;
@@ -53,6 +79,15 @@ export default {
     const url = new URL(request.url);
     const faviconResponse = await handleFaviconRequest(request);
     if (faviconResponse) return faviconResponse;
+    if (url.pathname === "/service-stats.json") {
+      try {
+        const response = await handleServiceUsageRequest(request, await serviceUsageStore(env.DB));
+        if (response) return response;
+      } catch (error) {
+        console.error("Service usage statistics endpoint failed", error);
+        return json({ error: "Service usage statistics unavailable" }, 503);
+      }
+    }
     if (url.pathname.startsWith("/npm/")) {
       try {
         await ensureNpmSchema(env.DB);
@@ -68,7 +103,7 @@ export default {
             ).bind(key, value, new Date().toISOString()).run();
           },
         }, { renderBadge, formatCount });
-        if (response) return response;
+        if (response) return await safelyTrackUsage(env.DB, "npm", decodeURIComponent(url.pathname.slice("/npm/".length).replace(/\\.json$/i, "")), request.method, response);
       } catch (error) {
         console.error("NPM downloads endpoint failed", error);
         return json({ error: "NPM statistics storage unavailable" }, 503);
@@ -94,7 +129,7 @@ export default {
           cacheTtlHours: env.VT_CACHE_TTL_HOURS,
           staleTtlHours: env.VT_STALE_TTL_HOURS,
         });
-        if (response) return response;
+        if (response) return await safelyTrackUsage(env.DB, "virustotal", url.pathname.match(/^\\/vt\\/([a-f\\d]{64})\\.json$/i)?.[1]?.toLowerCase() ?? "", request.method, response);
       } catch (error) {
         console.error("VirusTotal endpoint failed", error);
         return json({ error: "VirusTotal storage unavailable" }, 503);
