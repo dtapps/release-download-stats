@@ -406,8 +406,8 @@ export function renderHomePage(options: HomePageOptions): string {
     ${captchaEnabled ? '<section class="card wide" id="esa-captcha-gate"><h2>请先完成人机验证</h2><p>每次打开首页都需要重新验证；验签成功后才会显示首页内容。</p>' + captchaMarkup + '</section><div id="homepage-content" hidden></div><template id="homepage-template">' : '<div id="homepage-content">'}
     <section class="hero">
       <div class="eyebrow">STATS</div>
-      <h1>让每一次下载请求<br>都有迹可循。</h1>
-      <p>下载请求自统计服务，通过下载中转地址统计 GET 请求次数，并提供徽章和 JSON 数据接口。这里显示的是本服务自己的统计结果，不是 GitHub 或 CNB 官方下载量。</p>
+      <h1>下载数据与文件安全<br>一站掌握。</h1>
+      <p>提供多维度下载与安全信息服务：统计 GitHub、CNB 等仓库的下载中转请求，查询 NPM 包下载量，并通过 VirusTotal 查看文件安全检测结果；同时提供徽章和 JSON API，方便在项目与文档中集成。</p>
       <div class="status-row">
         <span class="pill ${statusClass}"><span class="dot"></span>${statusText}</span>
         <span class="pill">运行平台：${platform}</span>
