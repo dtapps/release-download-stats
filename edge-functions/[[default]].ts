@@ -178,7 +178,7 @@ export async function onRequest(context: { request: Request; env?: Record<string
       cacheTtlHours: context.env?.VT_CACHE_TTL_HOURS,
       staleTtlHours: context.env?.VT_STALE_TTL_HOURS,
     });
-    if (response) return await safelyTrackUsage("virustotal", url.pathname.match(/^\\/vt\\/([a-f\\d]{64})\\.json$/i)?.[1]?.toLowerCase() ?? "", request.method, response);
+    if (response) return await safelyTrackUsage("virustotal", url.pathname.match(/^\/vt\/([a-f\d]{64})\.json$/i)?.[1]?.toLowerCase() ?? "", request.method, response);
   }
 
   if (url.pathname === "/leaderboard" || url.pathname === "/history") {
