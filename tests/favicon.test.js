@@ -6,6 +6,23 @@ afterEach(() => {
 });
 
 describe("favicon endpoint", () => {
+  it.each([
+    ["/favicon.svg", "Stats"],
+    ["/assets/npm.svg", "#cb3837"],
+  ])("serves the local static asset %s", async (path, expected) => {
+    const response = await handleFaviconRequest(new Request("https://example.test" + path));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toContain("image/svg+xml");
+    expect(response.headers.get("cache-control")).toContain("s-maxage=604800");
+    expect(await response.text()).toContain(expected);
+  });
+
+  it("supports HEAD for local static assets without returning a body", async () => {
+    const response = await handleFaviconRequest(new Request("https://example.test/favicon.svg", { method: "HEAD" }));
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe("");
+  });
+
   it("returns a cached image response for a valid public hostname", async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(new Uint8Array([1, 2, 3]), {
       status: 200,
