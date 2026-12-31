@@ -778,7 +778,7 @@ export function renderHomePage(options: HomePageOptions): string {
           if (badgeFormat.value === "html") {
             code = '<a href="' + target + '"><img src="' + image + '" alt="' + alt + '"></a>';
           } else if (badgeFormat.value === "rst") {
-            code = '.. image:: ' + image + '\n   :target: ' + target + '\n   :alt: ' + alt;
+            code = '.. image:: ' + image + '\\n   :target: ' + target + '\\n   :alt: ' + alt;
           } else if (badgeFormat.value === "asciidoc") {
             code = 'image:' + image + '[' + alt + ',link=' + target + ']';
           } else {
@@ -805,7 +805,7 @@ export function renderHomePage(options: HomePageOptions): string {
             target = "https://www.virustotal.com/gui/file/" + hash;
             alt = "VirusTotal";
           } else if (type === "npm") {
-            const validPackage = /^(?:@[a-z0-9][a-z0-9._~-]*\/)?[a-z0-9][a-z0-9._~-]*$/i.test(value) && value.length <= 214 && !value.includes("..");
+            const validPackage = /^(?:@[a-z0-9][a-z0-9._~-]*\\/)?[a-z0-9][a-z0-9._~-]*$/i.test(value) && value.length <= 214 && !value.includes("..");
             if (!validPackage || (value.startsWith("@") && value.split("/").length !== 2)) {
               document.getElementById("badge-status").textContent = "请输入有效的 NPM 包名，例如 vue 或 @scope/package。";
               badgeResult.hidden = true;
@@ -817,7 +817,7 @@ export function renderHomePage(options: HomePageOptions): string {
             alt = "NPM downloads";
           } else {
             const provider = badgeProvider.value;
-            const parts = value.replace(/^\/+|\/+$/g, "").split("/");
+            const parts = value.replace(/^\\/+|\\/+$/g, "").split("/");
             const validRepo = parts.length >= 2 && parts.every(part => /^[A-Za-z0-9._-]+$/.test(part) && part !== "." && part !== "..") && (provider !== "github" || parts.length === 2);
             if (!validRepo) {
               document.getElementById("badge-status").textContent = provider === "github" ? "GitHub 仓库请使用 owner/repo 格式。" : "CNB 仓库请使用 namespace/repo 格式。";
