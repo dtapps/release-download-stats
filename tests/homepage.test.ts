@@ -7,6 +7,34 @@ const baseOptions = {
   totalDownloads: 0,
 };
 
+describe("homepage branding and request history", () => {
+  it("uses the locally hosted site and npm icons", () => {
+    const html = renderHomePage({
+      ...baseOptions,
+      platform: "Cloudflare Workers + D1",
+      requestExplorer: true,
+    });
+
+    expect(html).toContain('<link rel="icon" type="image/svg+xml" href="/favicon.svg">');
+    expect(html).toContain('<img class="brand-icon" src="/favicon.svg" alt="">');
+    expect(html).toContain("src=\"/assets/npm.svg\"");
+    expect(html).not.toContain("www.google.com/s2/favicons?domain=npmjs.com");
+  });
+
+  it("collapses recent requests by default and loads them only when expanded", () => {
+    const html = renderHomePage({
+      ...baseOptions,
+      platform: "Cloudflare Workers + D1",
+      requestExplorer: true,
+    });
+
+    expect(html).toContain('<details class="history-details" id="history-details">');
+    expect(html).toContain('if (historyDetails.open && !historyLoaded) loadHistory();');
+    expect(html).toContain('if (details && details.open) tasks.push(loadHistory());');
+    expect(html).not.toContain('<details class="history-details" id="history-details" open>');
+  });
+});
+
 describe("homepage visitor IP information", () => {
   it("does not render visitor information or configure a fetch when no endpoint is set", () => {
     const html = renderHomePage({
