@@ -7,10 +7,6 @@ function json(data, method = "GET") {
   });
 }
 
-function dayKey(date = new Date()) {
-  return date.toISOString().slice(0, 10);
-}
-
 function emptyCounter() {
   return { requests: 0, successful: 0, failed: 0, uniqueItems: 0, malicious: 0, suspicious: 0, undetected: 0 };
 }
@@ -48,14 +44,13 @@ function shard() {
 export async function recordServiceUsage(store, service, identifier, status, scan = null) {
   if (!["npm", "virustotal"].includes(service)) return;
   const now = new Date();
-  const day = dayKey(now);
   const index = shard();
   const delta = emptyCounter();
   delta.requests = 1;
   if (status >= 200 && status < 400) delta.successful = 1;
   else delta.failed = 1;
 
-  if (identifier) {
+  if (identifier && (service === "virustotal" || (status >= 200 && status < 400))) {
     const idKey = PREFIX + "unique:" + service + ":" + identifier;
     const created = store.putIfAbsent
       ? await store.putIfAbsent(idKey, now.toISOString())
@@ -84,29 +79,21 @@ export async function recordServiceUsage(store, service, identifier, status, sca
   }
 
   const totalKey = PREFIX + "total:" + service + ":" + index;
-  const dailyKey = PREFIX + "day:" + service + ":" + day + ":" + index;
   if (store.increment) {
-    await Promise.all([
-      store.increment(totalKey, delta),
-      store.increment(dailyKey, delta),
-    ]);
+    await store.increment(totalKey, delta);
     return;
   }
   const total = (await read(store, totalKey)) || emptyCounter();
-  const daily = (await read(store, dailyKey)) || emptyCounter();
   for (const field of Object.keys(delta)) {
     total[field] = (total[field] || 0) + delta[field];
-    daily[field] = (daily[field] || 0) + delta[field];
   }
-  await Promise.all([write(store, totalKey, total), write(store, dailyKey, daily)]);
+  await write(store, totalKey, total);
 }
 
-async function aggregate(store, service, date = null) {
+async function aggregate(store, service) {
   const result = emptyCounter();
   const keys = Array.from({ length: SHARDS }, (_, index) =>
-    date === null
-      ? PREFIX + "total:" + service + ":" + index
-      : PREFIX + "day:" + service + ":" + date + ":" + index);
+    PREFIX + "total:" + service + ":" + index);
   const values = await Promise.all(keys.map(key => read(store, key)));
   for (const value of values) if (value) add(result, value);
   return result;
@@ -121,7 +108,7 @@ export async function getServiceUsageStats(store) {
     schemaVersion: 1,
     generatedAt: new Date().toISOString(),
     trackingStartedAt: "When this version is first deployed; previous requests cannot be reconstructed.",
-    note: "KV-backed counters are sharded to reduce concurrent write collisions. Their storage APIs do not provide atomic increments, so totals may be approximate during concurrent bursts.",
+    note: "D1 uses atomic increments. EdgeOne Blob and ESA EdgeKV use sharded read/write counters because their storage APIs do not provide atomic increments; totals may be approximate during concurrent bursts.",
     npm,
     virustotal,
   };
