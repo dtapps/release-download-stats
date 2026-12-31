@@ -2,7 +2,7 @@ import { handleFaviconRequest } from "../src/favicon.js";
 import { renderHomePage } from "../src/homepage.js";
 import { handleVirusTotalRequest } from "../src/virustotal.js";
 import { handleNpmRequest } from "../src/npm-downloads.js";
-import { handleServiceUsageRequest, trackServiceResponse } from "../src/service-usage.js";
+import { handleServiceUsageRequest, trackServiceResponse, npmIdentifierFromPath } from "../src/service-usage.js";
 
 const NAMESPACE = "release-download-stats";
 const ALLOWED_HOSTS = new Set([
@@ -206,7 +206,7 @@ async function handleRequest(request, env) {
         renderBadge: renderBadgeSvg,
         formatCount: formatCount,
       });
-      if (response) return await safelyTrackUsage(kv, "npm", url.pathname.slice("/npm/".length).replace(/\\.json$/i, "").toLowerCase(), method, response);
+      if (response) return await safelyTrackUsage(kv, "npm", npmIdentifierFromPath(url.pathname), method, response);
     } catch (error) {
       console.error("NPM downloads endpoint failed", error);
       return json({ error: "NPM statistics storage unavailable" }, 503, method);
