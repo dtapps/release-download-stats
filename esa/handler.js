@@ -227,7 +227,7 @@ async function handleRequest(request, env) {
       cacheTtlHours: env && env.VT_CACHE_TTL_HOURS,
       staleTtlHours: env && env.VT_STALE_TTL_HOURS,
     });
-    if (response) return await safelyTrackUsage(kv, "virustotal", url.pathname.match(/^\\/vt\\/([a-f\\d]{64})\\.json$/i)?.[1]?.toLowerCase() || "", method, response);
+    if (response) return await safelyTrackUsage(kv, "virustotal", url.pathname.match(/^\/vt\/([a-f\d]{64})\.json$/i)?.[1]?.toLowerCase() || "", method, response);
   }
   if (url.pathname === "/leaderboard" || url.pathname === "/history") {
     try { return await requestApi(kv, url, method); } catch (error) { console.error("ESA request explorer query failed", error); return json({ error: "Stats query failed" }, 500, method); }
