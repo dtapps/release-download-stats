@@ -7,6 +7,32 @@ const baseOptions = {
   totalDownloads: 0,
 };
 
+describe("homepage navigation", () => {
+  it("uses the bottom dock on mobile without a redundant hamburger button", () => {
+    const html = renderHomePage({
+      ...baseOptions,
+      platform: "Cloudflare Workers + D1",
+    });
+
+    expect(html).toContain('<nav class="mobile-dock" aria-label="快捷导航">');
+    expect(html).not.toContain('id="menu-toggle"');
+    expect(html).not.toContain('class="menu-toggle"');
+  });
+
+  it("updates the active navigation item when a section is clicked or scrolled into view", () => {
+    const html = renderHomePage({
+      ...baseOptions,
+      platform: "Cloudflare Workers + D1",
+    });
+
+    expect(html).toContain('document.querySelectorAll("#main-nav a, .mobile-dock a")');
+    expect(html).toContain('link.classList.toggle("active", active)');
+    expect(html).toContain('link.setAttribute("aria-current", "page")');
+    expect(html).toContain('window.addEventListener("scroll", updateActiveNavigation, { passive: true })');
+    expect(html).toContain('window.addEventListener("hashchange", updateActiveNavigation)');
+  });
+});
+
 describe("homepage branding and request history", () => {
   it("uses the first-party logo and keeps recent request history collapsed by default", () => {
     const html = renderHomePage({
