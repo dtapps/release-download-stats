@@ -46,6 +46,21 @@ async function serviceUsageStore(db: D1Database) {
         "INSERT INTO service_usage_store (usage_key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(usage_key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",
       ).bind(key, value, new Date().toISOString()).run();
     },
+    async putIfAbsent(key: string, value: string) {
+      const result = await db.prepare(
+        "INSERT OR IGNORE INTO service_usage_store (usage_key, value, updated_at) VALUES (?, ?, ?)",
+      ).bind(key, value, new Date().toISOString()).run();
+      return Number(result.meta?.changes ?? 0) > 0;
+    },
+    async increment(key: string, delta: Record<string, number>) {
+      const now = new Date().toISOString();
+      await db.prepare(
+        "INSERT OR IGNORE INTO service_usage_store (usage_key, value, updated_at) VALUES (?, '{}', ?)",
+      ).bind(key, now).run();
+      await db.prepare(
+        "UPDATE service_usage_store SET value = json_set(value, '$.requests', COALESCE(json_extract(value, '$.requests'), 0) + ?, '$.successful', COALESCE(json_extract(value, '$.successful'), 0) + ?, '$.failed', COALESCE(json_extract(value, '$.failed'), 0) + ?, '$.uniqueItems', COALESCE(json_extract(value, '$.uniqueItems'), 0) + ?, '$.malicious', COALESCE(json_extract(value, '$.malicious'), 0) + ?, '$.suspicious', COALESCE(json_extract(value, '$.suspicious'), 0) + ?, '$.undetected', COALESCE(json_extract(value, '$.undetected'), 0) + ?), updated_at = ? WHERE usage_key = ?",
+      ).bind(delta.requests, delta.successful, delta.failed, delta.uniqueItems, delta.malicious, delta.suspicious, delta.undetected, now, key).run();
+    },
   };
 }
 
