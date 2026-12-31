@@ -212,7 +212,6 @@ export function renderHomePage(options: HomePageOptions): string {
     .grid>.card:nth-child(7){grid-column:span 5}
     .grid>.card:nth-child(8){grid-column:span 7}
     .card.wide{grid-column:1/-1}
-    #icon-generator{grid-column:span 7}
     #virustotal-card{grid-column:span 5}
     h2{display:flex;align-items:center;gap:10px;margin:0 0 13px;color:#1e304d;font-size:16px;font-weight:780;letter-spacing:-.025em}
     h2:before{content:"";flex:0 0 4px;width:4px;height:17px;border-radius:4px;background:#4b7fe5}
@@ -253,7 +252,6 @@ export function renderHomePage(options: HomePageOptions): string {
     .result-line{display:flex;align-items:center;gap:9px;min-width:0}
     .result-line code{flex:1;min-width:0;overflow-wrap:anywhere}
     .copy{flex:0 0 auto;border:1px solid #dce4ef;border-radius:8px;background:#fff;padding:8px 10px;color:#355b9e;font-size:11px;cursor:pointer}
-    .icon-preview{width:42px;height:42px;object-fit:contain;border:1px solid #e5eaf2;border-radius:10px;background:#fff;padding:5px}
     .badge-preview{display:flex;align-items:center;justify-content:flex-start;min-height:48px;margin-bottom:14px;padding:12px;border:1px dashed #d7e1f0;border-radius:10px;background:#fff}.badge-preview img{max-width:100%;height:20px;object-fit:contain}.badge-preview a{display:inline-flex;align-items:center}
     .package-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #edf0f5}
     .package-row:last-child{border:0}
@@ -270,7 +268,7 @@ export function renderHomePage(options: HomePageOptions): string {
     .visitor-details code{font-size:11px}
     .foot{padding:18px 0 4px;color:#a0aaba;font-size:11px;text-align:center}
     a:focus-visible,button:focus-visible{outline:3px solid #3979ed55;outline-offset:2px}
-    @media(max-width:1000px){.topbar-inner{gap:16px}.nav{gap:15px}.nav a{font-size:12px}.shortcut-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.grid>.card:nth-child(1),.grid>.card:nth-child(2),.grid>.card:nth-child(7),.grid>.card:nth-child(8),#icon-generator,#virustotal-card{grid-column:span 6}}
+    @media(max-width:1000px){.topbar-inner{gap:16px}.nav{gap:15px}.nav a{font-size:12px}.shortcut-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.grid>.card:nth-child(1),.grid>.card:nth-child(2),.grid>.card:nth-child(7),.grid>.card:nth-child(8),#virustotal-card{grid-column:span 6}}
     @media(max-width:700px){
       body{padding:0 13px 34px;background:linear-gradient(180deg,#eef4ff 0,#f7f9fc 300px,#f7f9fc 100%)}
       .topbar{margin:0 -13px 15px;padding:0 14px}
@@ -299,7 +297,7 @@ export function renderHomePage(options: HomePageOptions): string {
       .shortcut-grid a>span{width:30px;height:30px}
       .section-heading{align-items:flex-start}
       .grid{grid-template-columns:minmax(0,1fr);gap:11px;margin-top:11px}
-      .card,.grid>.card:nth-child(1),.grid>.card:nth-child(2),.grid>.card:nth-child(7),.grid>.card:nth-child(8),.card.wide,#icon-generator,#virustotal-card{grid-column:1/-1;padding:18px 17px;border-radius:14px}
+      .card,.grid>.card:nth-child(1),.grid>.card:nth-child(2),.grid>.card:nth-child(7),.grid>.card:nth-child(8),.card.wide,#virustotal-card{grid-column:1/-1;padding:18px 17px;border-radius:14px}
       h2{font-size:15px}
       .input-row{flex-wrap:wrap}
       .input-row .action{width:100%}
@@ -345,7 +343,6 @@ export function renderHomePage(options: HomePageOptions): string {
     .grid>.card:nth-child(1){grid-column:span 5}
     .grid>.card:nth-child(2){grid-column:span 7}
     .grid>.card:nth-child(3),.grid>.card:nth-child(4),.grid>.card:nth-child(5),.grid>.card:nth-child(6),.grid>.card:nth-child(7){grid-column:span 6}
-    #icon-generator{grid-column:span 7}
     #virustotal-card{grid-column:span 5}
     h2{font-size:16px;margin-bottom:16px;gap:11px}
     h2:before{height:18px;background:#3978e8}
@@ -365,7 +362,7 @@ export function renderHomePage(options: HomePageOptions): string {
       .shortcut-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
       .grid>.card:nth-child(n){grid-column:span 6}
       .grid>.card.wide{grid-column:1/-1}
-      #icon-generator,#virustotal-card{grid-column:span 6}
+      #virustotal-card{grid-column:span 6}
     }
     @media(max-width:700px){
       body{padding:0 14px 92px;background:#f5f7fb}
@@ -390,7 +387,7 @@ export function renderHomePage(options: HomePageOptions): string {
       .shortcut-grid a{padding:10px;border-radius:10px;grid-template-columns:30px 1fr;column-gap:8px}
       .shortcut-grid a>span{width:30px;height:30px;font-size:15px}
       .grid{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:10px}
-      .grid>.card:nth-child(n),.grid>.card.wide,#icon-generator,#virustotal-card{grid-column:1/-1;padding:18px 17px;border-radius:13px}
+      .grid>.card:nth-child(n),.grid>.card.wide,#virustotal-card{grid-column:1/-1;padding:18px 17px;border-radius:13px}
       h2{font-size:14px;margin-bottom:12px}
       h3{margin:17px 0 8px}
       p,li{font-size:12px}
@@ -408,7 +405,7 @@ export function renderHomePage(options: HomePageOptions): string {
 </head>
 <body>
   <main class="wrap">
-    <header class="topbar"><div class="topbar-inner"><a class="brand" href="#top"><img class="brand-icon" src="/assets/stats-logo.svg" alt="" width="36" height="36">Stats</a><nav class="nav" id="main-nav"><a class="active" href="#top">概览</a><a href="#download-stats">下载统计</a><a href="#npm-stats">NPM</a><a href="#badge-generator">徽章生成</a><a href="#virustotal">VirusTotal</a><a href="#icon-generator">图标生成</a><a href="#api-docs">API 文档</a></nav><span class="pill ${statusClass}"><span class="dot"></span>${options.storageOk ? "服务正常" : "存储异常"}</span></div></header>
+    <header class="topbar"><div class="topbar-inner"><a class="brand" href="#top"><img class="brand-icon" src="/assets/stats-logo.svg" alt="" width="36" height="36">Stats</a><nav class="nav" id="main-nav"><a class="active" href="#top">概览</a><a href="#download-stats">下载统计</a><a href="#npm-stats">NPM</a><a href="#badge-generator">徽章生成</a><a href="#virustotal">VirusTotal</a><a href="#api-docs">API 文档</a></nav><span class="pill ${statusClass}"><span class="dot"></span>${options.storageOk ? "服务正常" : "存储异常"}</span></div></header>
     <div id="top"></div>
     ${captchaEnabled ? '<section class="card wide" id="esa-captcha-gate"><h2>请先完成人机验证</h2><p>每次打开首页都需要重新验证；验签成功后才会显示首页内容。</p>' + captchaMarkup + '</section><div id="homepage-content" hidden></div><template id="homepage-template">' : '<div id="homepage-content">'}
     <section class="hero">
@@ -424,7 +421,7 @@ export function renderHomePage(options: HomePageOptions): string {
 
     <section class="metrics" aria-label="服务概览指标"><article class="metric-card"><div class="metric-label">累计请求</div><div class="metric">${total}</div><div class="metric-note">GET 中转请求</div></article><article class="metric-card"><div class="metric-label">统计仓库</div><div class="metric" id="repository-count">—</div><div class="metric-note">已产生请求的仓库</div></article><article class="metric-card"><div class="metric-label">NPM 包</div><div class="metric">2</div><div class="metric-note">支持 NPM 统计</div></article><article class="metric-card"><div class="metric-label">存储状态</div><div class="metric" style="color:${options.storageOk ? "#16a34a" : "#dc2626"}">${options.storageOk ? "正常" : "异常"}</div><div class="metric-note">${statusText}</div></article></section>
 
-    <section class="card shortcuts" aria-label="功能导航"><div class="section-heading"><h2>功能导航</h2><span class="muted">快速访问服务功能</span></div><div class="shortcut-grid"><a href="#download-stats"><span>⬇</span><strong>下载统计</strong><small>查看仓库请求量</small></a><a href="#npm-stats"><span>▣</span><strong>NPM 下载量</strong><small>统计 NPM 包下载量</small></a><a href="#badge-generator"><span>◇</span><strong>徽章生成</strong><small>生成 README 引用代码</small></a><a href="#virustotal"><span>✓</span><strong>VirusTotal</strong><small>查询文件安全信息</small></a><a href="#icon-generator"><span>✦</span><strong>图标生成</strong><small>生成网站图标地址</small></a><a href="#leaderboard-body"><span>♜</span><strong>请求排行</strong><small>查看下载排行榜</small></a><a href="#api-docs"><span>⌘</span><strong>API 文档</strong><small>查看接口用法</small></a></div></section>
+    <section class="card shortcuts" aria-label="功能导航"><div class="section-heading"><h2>功能导航</h2><span class="muted">快速访问服务功能</span></div><div class="shortcut-grid"><a href="#download-stats"><span>⬇</span><strong>下载统计</strong><small>查看仓库请求量</small></a><a href="#npm-stats"><span>▣</span><strong>NPM 下载量</strong><small>统计 NPM 包下载量</small></a><a href="#badge-generator"><span>◇</span><strong>徽章生成</strong><small>生成 README 引用代码</small></a><a href="#virustotal"><span>✓</span><strong>VirusTotal</strong><small>查询文件安全信息</small></a><a href="#leaderboard-body"><span>♜</span><strong>请求排行</strong><small>查看下载排行榜</small></a><a href="#api-docs"><span>⌘</span><strong>API 文档</strong><small>查看接口用法</small></a></div></section>
 
     <section class="grid">
       <article class="card" id="download-stats">
@@ -535,15 +532,6 @@ export function renderHomePage(options: HomePageOptions): string {
         </div>
         <p class="muted">说明：本站下载统计记录的是经过本站中转的 GET 请求，不等于 GitHub/CNB 官方 Release 下载量。VirusTotal 使用 SHA256 查询结果；NPM 支持历史累计及时间范围。</p>
       </article>
-      <article class="card" id="icon-generator">
-        <h2>网站图标生成器</h2>
-        <p>输入网站域名，生成可直接用于 README、HTML 或其他项目的图标地址。支持第三方图标服务和本站图标代理。</p>
-        <div class="controls"><label for="icon-domain">网站域名</label></div>
-        <div class="input-row"><input class="field" id="icon-domain" type="text" inputmode="url" autocomplete="url" placeholder="例如 github.com"><button class="action" id="icon-generate" type="button">生成图标地址</button></div>
-        <div class="controls"><label for="icon-provider">图标来源</label><select id="icon-provider"><option value="self">本站服务（推荐）</option><option value="google">Google Favicon</option><option value="duckduckgo">DuckDuckGo</option></select><label for="icon-size">尺寸</label><select id="icon-size"><option value="16">16 × 16</option><option value="32">32 × 32</option><option value="64">64 × 64</option><option value="128" selected>128 × 128</option><option value="256">256 × 256</option></select></div>
-        <div class="result-box" id="icon-result" hidden><div class="result-line"><img class="icon-preview" id="icon-preview" alt="网站图标预览"><div style="min-width:0;flex:1"><strong>图标地址</strong><div class="muted">可复制并在项目中直接引用</div></div></div><div class="result-line" style="margin-top:12px"><code id="icon-url"></code><button class="copy" type="button" data-copy="icon-url">复制</button></div><p>HTML 引用</p><div class="result-line"><code id="icon-html"></code><button class="copy" type="button" data-copy="icon-html">复制</button></div><p>Markdown 引用</p><div class="result-line"><code id="icon-markdown"></code><button class="copy" type="button" data-copy="icon-markdown">复制</button></div></div>
-        <p class="muted" id="icon-status" role="status" aria-live="polite">本站代理会通过当前服务域名获取网站图标；NPM 标识使用本站托管的离线 SVG，不依赖 Google。第三方模式会直接返回第三方 URL。</p>
-      </article>
       <article class="card" id="virustotal-card">
         <h2 id="virustotal">VirusTotal 安全查询</h2>
         <p>通过 CSSNR 的 VirusTotal SVG 徽章服务按 SHA256 获取扫描统计，无需 VirusTotal API Key。接口会缓存成功结果 24 小时；上游暂时不可用时，可回退使用 7 天内的成功缓存。</p>
@@ -568,7 +556,7 @@ export function renderHomePage(options: HomePageOptions): string {
     </section>
     ${visitorInfoMarkup}
     <footer class="foot">Stats · 自统计下载中转服务</footer>
-    <nav class="mobile-dock" aria-label="快捷导航"><a href="#top"><span>⌂</span>概览</a><a href="#download-stats"><span>↧</span>统计</a><a href="#npm-stats"><span>▣</span>NPM</a><a href="#badge-generator"><span>◇</span>徽章</a><a href="#icon-generator"><span>✦</span>更多</a></nav>
+    <nav class="mobile-dock" aria-label="快捷导航"><a href="#top"><span>⌂</span>概览</a><a href="#download-stats"><span>↧</span>统计</a><a href="#npm-stats"><span>▣</span>NPM</a><a href="#badge-generator"><span>◇</span>徽章</a><a href="#api-docs"><span>⌘</span>文档</a></nav>
     ${captchaEnabled ? '</template>' : '</div>'}
   </main>
   <script>
@@ -847,35 +835,6 @@ export function renderHomePage(options: HomePageOptions): string {
           document.getElementById("badge-generate").addEventListener("click", generateBadge);
           badgeValue.addEventListener("keydown", function (event) { if (event.key === "Enter") generateBadge(); });
           updateBadgeFields();
-        }
-        const generate = document.getElementById("icon-generate");
-        if (generate && !generate.dataset.bound) {
-          generate.dataset.bound = "1";
-          generate.addEventListener("click", function () {
-            const raw = document.getElementById("icon-domain").value.trim();
-            const domain = raw.replace(/^https?:\\/\\//i, "").split(/[/?#]/)[0].toLowerCase();
-            const status = document.getElementById("icon-status");
-            if (!/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/.test(domain)) {
-              status.textContent = "请输入有效域名，例如 github.com（不要填写路径或 IP 地址）。";
-              return;
-            }
-            const size = document.getElementById("icon-size").value;
-            const provider = document.getElementById("icon-provider").value;
-            const url = provider === "google" ? "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(domain) + "&sz=" + size
-              : provider === "duckduckgo" ? "https://icons.duckduckgo.com/ip3/" + encodeURIComponent(domain) + ".ico"
-              : location.origin + "/favicon/" + encodeURIComponent(domain) + "?size=" + size;
-            const result = document.getElementById("icon-result");
-            const preview = document.getElementById("icon-preview");
-            const html = '<img src="' + url + '" alt="' + domain + '">';
-            const markdown = '![' + domain + '](' + url + ')';
-            preview.src = url;
-            preview.onerror = function () { status.textContent = "图标加载失败，请检查域名或尝试其他来源。"; };
-            document.getElementById("icon-url").textContent = url;
-            document.getElementById("icon-html").textContent = html;
-            document.getElementById("icon-markdown").textContent = markdown;
-            result.hidden = false;
-            status.textContent = "已生成图标地址。";
-          });
         }
         document.querySelectorAll("[data-copy]").forEach(function (button) {
           if (button.dataset.bound) return;
