@@ -227,7 +227,13 @@ export function renderHomePage(options: HomePageOptions): string {
     pre{overflow:auto;margin:10px 0;padding:14px 15px;border:1px solid #26354c;border-radius:11px;background:#17243a;color:#dbe7fa;font-size:11px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
     .links{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:14px}
     .links a{font-size:12px;font-weight:700}
-    .table-wrap{overflow-x:auto;border:1px solid #edf0f5;border-radius:10px}\n    .history-details{margin-top:18px;border:1px solid #e8edf5;border-radius:11px;background:#fbfcfe}\n    .history-details summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;color:#344762;font-size:12px;font-weight:750;cursor:pointer;list-style:none}\n    .history-details summary::-webkit-details-marker{display:none}\n    .history-details summary:after{content:"＋";color:#5278bb;font-size:16px}\n    .history-details[open] summary:after{content:"－"}\n    .history-details .table-wrap{margin:0 10px 10px}
+    .table-wrap{overflow-x:auto;border:1px solid #edf0f5;border-radius:10px}
+    .history-details{margin-top:18px;border:1px solid #e8edf5;border-radius:11px;background:#fbfcfe}
+    .history-details summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;color:#344762;font-size:12px;font-weight:750;cursor:pointer;list-style:none}
+    .history-details summary::-webkit-details-marker{display:none}
+    .history-details summary:after{content:"＋";color:#5278bb;font-size:16px}
+    .history-details[open] summary:after{content:"－"}
+    .history-details .table-wrap{margin:0 10px 10px}
     table{width:100%;border-collapse:collapse;font-size:12px}
     th,td{padding:10px 11px;border-bottom:1px solid #edf0f5;text-align:left;white-space:nowrap}
     th{background:#f8fafd;color:#748198;font-size:11px;font-weight:700}
@@ -600,7 +606,14 @@ export function renderHomePage(options: HomePageOptions): string {
     }
     function initStats() {
       if (!document.getElementById("leaderboard-period")) return;
-      document.getElementById("leaderboard-period").addEventListener("change", loadLeaderboard);\n      document.getElementById("refresh-stats").addEventListener("click", refreshStats);\n      const history = document.getElementById("history-details");\n      if (history && !history.dataset.bound) {\n        history.dataset.bound = "1";\n        history.addEventListener("toggle", function () { if (history.open) loadHistory(); });\n      }\n      refreshStats();
+      document.getElementById("leaderboard-period").addEventListener("change", loadLeaderboard);
+      document.getElementById("refresh-stats").addEventListener("click", refreshStats);
+      const history = document.getElementById("history-details");
+      if (history && !history.dataset.bound) {
+        history.dataset.bound = "1";
+        history.addEventListener("toggle", function () { if (history.open) loadHistory(); });
+      }
+      refreshStats();
     }
     document.addEventListener("homepage-unlocked", initStats);
     document.addEventListener("homepage-unlocked", loadVisitorInfo);
