@@ -139,7 +139,7 @@ export default {
     const url = new URL(request.url);
     const assetResponse = handleAssetRequest(request);
     if (assetResponse) return assetResponse;
-    if (url.pathname === "/service-stats.json" || url.pathname === "/virustotal-display.json") {
+    if (url.pathname === "/service-stats.json" || url.pathname === "/virustotal-display.json" || url.pathname === "/npm-packages.json") {
       try {
         const response = await handleServiceUsageRequest(request, await serviceUsageStore(env.DB));
         if (response) return response;

@@ -288,7 +288,7 @@ async function handleRequest(request, env, context) {
 
   const kv = store();
   const metricsStore = await usageStore(kv);
-  if (url.pathname === "/service-stats.json" || url.pathname === "/virustotal-display.json") {
+  if (url.pathname === "/service-stats.json" || url.pathname === "/virustotal-display.json" || url.pathname === "/npm-packages.json") {
     const response = await handleServiceUsageRequest(request, metricsStore);
     if (response) return response;
   }

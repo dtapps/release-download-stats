@@ -71,6 +71,28 @@ describe("homepage branding and request history", () => {
   });
 });
 
+describe("homepage NPM package list", () => {
+  it("renders a time-range selector and links to the dynamic package JSON endpoint", () => {
+    const html = renderHomePage({
+      ...baseOptions,
+      platform: "Cloudflare Workers + D1",
+    });
+
+    expect(html).toContain('id="npm-package-count"');
+    expect(html).toContain('id="npm-period"');
+    expect(html).toContain('<option value="total">累计</option>');
+    expect(html).toContain('<option value="1d">近 1 天</option>');
+    expect(html).toContain('<option value="7d">近 7 天</option>');
+    expect(html).toContain('<option value="30d">近 30 天</option>');
+    expect(html).toContain('<option value="1y">近 1 年</option>');
+    expect(html).toContain('<option value="18m">近 18 个月</option>');
+    expect(html).toContain('href="https://stats.example.com/npm-packages.json"');
+    expect(html).toContain('fetch("/npm-packages.json?limit=50"');
+    expect(html).toContain('fetch("/npm/" + path + "?format=json&range="');
+    expect(html).not.toContain('Promise.all(["@dtapp/ci-templates", "@dtapp/dsh-git-guard"]');
+  });
+});
+
 describe("VirusTotal display list", () => {
   it("renders a VT display list with official VirusTotal links and keeps the NPM download list intact", () => {
     const html = renderHomePage({

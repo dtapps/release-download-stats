@@ -2,6 +2,65 @@ const SHARDS = 16;
 const SERVICE_HISTORY_SHARDS = 3;
 const PREFIX = "service-usage:v1:";
 
+const NPM_PACKAGE_INDEX_SHARDS = 64;
+const NPM_PACKAGE_INDEX_LIMIT = 200;
+const DEFAULT_NPM_PACKAGES = ["@dtapp/ci-templates", "@dtapp/dsh-git-guard"];
+
+function npmPackageIndexShard(name) {
+  let hash = 2166136261;
+  for (let index = 0; index < name.length; index++) {
+    hash ^= name.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0) % NPM_PACKAGE_INDEX_SHARDS;
+}
+
+async function registerNpmPackage(store, packageName, firstSeenAt) {
+  const key = PREFIX + "npm-packages:" + npmPackageIndexShard(packageName);
+  const packages = (await read(store, key)) || {};
+  if (packages[packageName]) return false;
+  packages[packageName] = firstSeenAt;
+  const retained = Object.entries(packages)
+    .sort((a, b) => String(b[1]).localeCompare(String(a[1])))
+    .slice(0, NPM_PACKAGE_INDEX_LIMIT);
+  await write(store, key, Object.fromEntries(retained));
+  return true;
+}
+
+async function getNpmPackageNames(store) {
+  const keys = Array.from({ length: NPM_PACKAGE_INDEX_SHARDS }, (_, index) =>
+    PREFIX + "npm-packages:" + index);
+  const values = await Promise.all(keys.map(key => read(store, key)));
+  const discovered = new Map();
+  for (const value of values) {
+    for (const [name, firstSeenAt] of Object.entries(value || {})) {
+      if (typeof name === "string" && name && typeof firstSeenAt === "string") {
+        discovered.set(name, firstSeenAt);
+      }
+    }
+  }
+  const names = [...DEFAULT_NPM_PACKAGES];
+  const defaults = new Set(names);
+  const dynamic = [...discovered.entries()]
+    .filter(([name]) => !defaults.has(name))
+    .sort((a, b) => b[1].localeCompare(a[1]) || a[0].localeCompare(b[0]))
+    .map(([name]) => name);
+  return names.concat(dynamic);
+}
+
+export async function getNpmPackageList(store, limit = 50) {
+  const names = await getNpmPackageNames(store);
+  const safeLimit = Math.max(1, Math.min(100, Number.isSafeInteger(limit) ? limit : 50));
+  return {
+    schemaVersion: 1,
+    generatedAt: new Date().toISOString(),
+    total: names.length,
+    limit: safeLimit,
+    packages: names.slice(0, safeLimit),
+    note: "仅包含通过本站 NPM 统计接口成功查询并记录的包。",
+  };
+}
+
 function json(data, method = "GET") {
   return new Response(method === "HEAD" ? null : JSON.stringify(data, null, 2), {
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "access-control-allow-origin": "*" },
@@ -79,7 +138,13 @@ export async function recordServiceUsage(store, service, identifier, status, sca
   if (status >= 200 && status < 400) delta.successful = 1;
   else delta.failed = 1;
 
-  if (identifier && (service === "virustotal" || (status >= 200 && status < 400))) {
+  if (identifier && service === "npm" && status >= 200 && status < 400) {
+    try {
+      if (await registerNpmPackage(store, identifier, now.toISOString())) delta.uniqueItems = 1;
+    } catch (error) {
+      console.error("NPM package index update failed", error);
+    }
+  } else if (identifier && service === "virustotal") {
     const idKey = PREFIX + "unique:" + service + ":" + identifier;
     const created = store.putIfAbsent
       ? await store.putIfAbsent(idKey, now.toISOString())
@@ -177,13 +242,15 @@ async function aggregatePackage(store, packageName) {
 }
 
 export async function getServiceUsageStats(store) {
+  const packageNames = await getNpmPackageNames(store);
   const [npm, virustotal, npmPackages, virustotalItems] = await Promise.all([
     aggregate(store, "npm"),
     aggregate(store, "virustotal"),
-    Promise.all(["@dtapp/ci-templates", "@dtapp/dsh-git-guard"].map(name => aggregatePackage(store, name))),
+    Promise.all(packageNames.slice(0, 50).map(name => aggregatePackage(store, name))),
     aggregateVirusTotalDisplay(store),
   ]);
   npm.packages = npmPackages;
+  npm.totalPackages = packageNames.length;
   virustotal.items = virustotalItems;
   return {
     schemaVersion: 1,
@@ -250,14 +317,16 @@ export async function getVirusTotalDisplayStats(store) {
 
 export async function handleServiceUsageRequest(request, store) {
   const url = new URL(request.url);
-  if (url.pathname !== "/service-stats.json" && url.pathname !== "/virustotal-display.json") return null;
+  if (url.pathname !== "/service-stats.json" && url.pathname !== "/virustotal-display.json" && url.pathname !== "/npm-packages.json") return null;
   if (request.method !== "GET" && request.method !== "HEAD") {
     return new Response("Method not allowed", { status: 405, headers: { allow: "GET, HEAD" } });
   }
   try {
     const data = url.pathname === "/virustotal-display.json"
       ? await getVirusTotalDisplayStats(store)
-      : await getServiceUsageStats(store);
+      : url.pathname === "/npm-packages.json"
+        ? await getNpmPackageList(store, Number.parseInt(url.searchParams.get("limit") || "50", 10))
+        : await getServiceUsageStats(store);
     return json(data, request.method);
   } catch (error) {
     console.error("Service usage statistics query failed", error);
