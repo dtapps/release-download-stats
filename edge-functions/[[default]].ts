@@ -19,13 +19,14 @@ const usageStore = {
 
 
 function logVisitorIpConfig(platform: string, value: string | undefined): void {
-  const configured = Boolean(value?.trim());
+  const normalizedValue = value?.trim() ?? "";
+  const configured = normalizedValue.length > 0;
   let valid = false;
   let hostname: string | null = null;
 
   if (configured) {
     try {
-      const endpoint = new URL(value!.trim());
+      const endpoint = new URL(normalizedValue);
       valid = endpoint.protocol === "http:" || endpoint.protocol === "https:";
       if (valid) hostname = endpoint.hostname;
     } catch {
