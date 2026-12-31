@@ -144,3 +144,44 @@ export async function getServiceUsageStats(store) {
   };
 }
 
+
+
+export async function trackServiceResponse(store, service, identifier, method, response) {
+  if (!response || !["GET", "HEAD"].includes(method)) return response;
+  let scan = null;
+  if (service === "virustotal" && response.status >= 200 && response.status < 300) {
+    try {
+      const body = await response.clone().json();
+      if (body && Number.isSafeInteger(body.malicious) &&
+          Number.isSafeInteger(body.suspicious) && Number.isSafeInteger(body.undetected)) {
+        scan = body;
+      }
+    } catch {
+      // Error or non-JSON response: count the request without scan totals.
+    }
+  }
+  try {
+    await recordServiceUsage(store, service, identifier, response.status, scan);
+  } catch (error) {
+    // Usage metrics must never make an otherwise successful badge/API request fail.
+    console.error("Service usage tracking failed", error);
+  }
+  return response;
+}
+
+export async function handleServiceUsageRequest(request, store) {
+  const url = new URL(request.url);
+  if (url.pathname !== "/service-stats.json") return null;
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return new Response("Method not allowed", { status: 405, headers: { allow: "GET, HEAD" } });
+  }
+  try {
+    return json(await getServiceUsageStats(store), request.method);
+  } catch (error) {
+    console.error("Service usage statistics query failed", error);
+    return new Response(JSON.stringify({ error: "Service usage statistics unavailable" }), {
+      status: 503,
+      headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+    });
+  }
+}
