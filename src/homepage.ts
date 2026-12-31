@@ -230,7 +230,15 @@ export function renderHomePage(options: HomePageOptions): string {
     .package-row img{width:30px;height:30px;border-radius:8px}
     .package-row strong{display:block;color:#273852;font-size:12px}
     .package-row small{color:#8a97aa;font-size:10px}
-    .foot{padding:26px 0 4px;color:#a0aaba;font-size:11px;text-align:center}
+    .visitor-info{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:24px;padding:16px 20px;border:1px solid #e4eaf3;border-radius:14px;background:#fff;box-shadow:0 5px 18px #1b315009}
+    .visitor-heading{display:flex;flex-direction:column;gap:4px;min-width:120px}
+    .visitor-heading strong{color:#344762;font-size:12px}
+    .visitor-heading>span{color:#929daf;font-size:10px}
+    .visitor-details{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px 24px}
+    .visitor-details>span{display:flex;align-items:center;gap:7px;color:#65748b;font-size:11px}
+    .visitor-details b{color:#929daf;font-size:10px;font-weight:650}
+    .visitor-details code{font-size:11px}
+    .foot{padding:18px 0 4px;color:#a0aaba;font-size:11px;text-align:center}
     a:focus-visible,button:focus-visible{outline:3px solid #3979ed55;outline-offset:2px}
     @media(max-width:1000px){.topbar-inner{gap:16px}.nav{gap:15px}.nav a{font-size:12px}.shortcut-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.grid>.card:nth-child(1),.grid>.card:nth-child(2),.grid>.card:nth-child(7),.grid>.card:nth-child(8),#icon-generator,#virustotal-card{grid-column:span 6}}
     @media(max-width:700px){
@@ -365,6 +373,7 @@ export function renderHomePage(options: HomePageOptions): string {
       .mobile-dock a:active,.mobile-dock a:focus{color:#2866d7}
       .foot{padding-top:20px}
     }
+    @media(max-width:700px){.visitor-info{align-items:flex-start;flex-direction:column;gap:12px;padding:14px 15px}.visitor-details{justify-content:flex-start;gap:9px 16px}}
     @media(prefers-reduced-motion:reduce){.shortcut-grid a{transition:none}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
   </style>
@@ -525,6 +534,7 @@ export function renderHomePage(options: HomePageOptions): string {
       refreshStats();
     }
     document.addEventListener("homepage-unlocked", initStats);
+    document.addEventListener("homepage-unlocked", loadVisitorInfo);
     initStats();
   </script>
   ${captchaScripts}
