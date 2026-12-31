@@ -738,7 +738,7 @@ export function renderHomePage(options: HomePageOptions): string {
               target = "https://www.npmjs.com/package/" + packagePath; alt = "NPM downloads";
               nativeBadge = {image:origin + "/npm/" + packagePath + "?range=" + encodeURIComponent(range),target,alt};
               const npmJsonUrl = origin + "/npm/" + packagePath + "?format=json&range=" + encodeURIComponent(range);
-              shieldsBadge = {image:"https://img.shields.io/endpoint?url=" + encodeURIComponent(npmJsonUrl) + "&query=" + encodeURIComponent("$.downloads"),target,alt};
+              shieldsBadge = {image:"https://img.shields.io/badge/dynamic/json?url=" + encodeURIComponent(npmJsonUrl) + "&query=" + encodeURIComponent("$.downloads") + "&label=" + encodeURIComponent("NPM downloads"),target,alt};
             } else {
               const supportedHosts = new Set(["github.com", "cnb.cool", "gitea.com", "gitlab.com", "gitee.com", "gitcode.com"]);
               let repositoryUrl;
