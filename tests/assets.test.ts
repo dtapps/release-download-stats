@@ -47,7 +47,7 @@ describe("first-party SVG assets", () => {
     expect(svg).toContain('<svg role="img" viewBox="0 0 24 24"');
     expect(svg).toContain("<title>" + brand + "</title>");
     expect(svg).toContain('fill="' + color + '"');
-    expect(svg).not.toMatch(/<text\\b/);
+    expect(svg).not.toMatch(/<text\b/);
   });
 
   it("supports HEAD without returning an SVG body", async () => {
