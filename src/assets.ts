@@ -1,4 +1,5 @@
-// Platform marks use the corresponding Simple Icons brand glyphs; CNB uses its official hosted symbol.\nconst ASSETS: Record<string, string> = {
+// Platform marks use the corresponding Simple Icons brand glyphs; CNB uses its official hosted symbol.
+const ASSETS: Record<string, string> = {
   "/assets/stats-logo.svg": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs><linearGradient id="g" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse"><stop stop-color="#4b8cff"/><stop offset="1" stop-color="#1748b9"/></linearGradient></defs>
   <rect width="64" height="64" rx="18" fill="url(#g)"/>
