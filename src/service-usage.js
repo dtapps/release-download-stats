@@ -78,6 +78,20 @@ export async function recordServiceUsage(store, service, identifier, status, sca
     await write(store, resultKey, next);
   }
 
+  if (service === "npm" && identifier) {
+    const packageKey = PREFIX + "package:" + identifier + ":" + index;
+    const packageDelta = { requests: delta.requests, successful: delta.successful, failed: delta.failed };
+    if (store.increment) {
+      await store.increment(packageKey, packageDelta);
+    } else {
+      const packageCounter = (await read(store, packageKey)) || { requests: 0, successful: 0, failed: 0 };
+      packageCounter.requests += packageDelta.requests;
+      packageCounter.successful += packageDelta.successful;
+      packageCounter.failed += packageDelta.failed;
+      await write(store, packageKey, packageCounter);
+    }
+  }
+
   const totalKey = PREFIX + "total:" + service + ":" + index;
   if (store.increment) {
     await store.increment(totalKey, delta);
@@ -99,11 +113,27 @@ async function aggregate(store, service) {
   return result;
 }
 
+async function aggregatePackage(store, packageName) {
+  const result = { package: packageName, requests: 0, successful: 0, failed: 0 };
+  const keys = Array.from({ length: SHARDS }, (_, index) =>
+    PREFIX + "package:" + packageName + ":" + index);
+  const values = await Promise.all(keys.map(key => read(store, key)));
+  for (const value of values) {
+    if (!value) continue;
+    result.requests += Number.isSafeInteger(value.requests) ? value.requests : 0;
+    result.successful += Number.isSafeInteger(value.successful) ? value.successful : 0;
+    result.failed += Number.isSafeInteger(value.failed) ? value.failed : 0;
+  }
+  return result;
+}
+
 export async function getServiceUsageStats(store) {
-  const [npm, virustotal] = await Promise.all([
+  const [npm, virustotal, npmPackages] = await Promise.all([
     aggregate(store, "npm"),
     aggregate(store, "virustotal"),
+    Promise.all(["@dtapp/ci-templates", "@dtapp/dsh-git-guard"].map(name => aggregatePackage(store, name))),
   ]);
+  npm.packages = npmPackages;
   return {
     schemaVersion: 1,
     generatedAt: new Date().toISOString(),
