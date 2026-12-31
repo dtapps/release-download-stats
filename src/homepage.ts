@@ -142,8 +142,10 @@ export function renderHomePage(options: HomePageOptions): string {
         </div>
         <h3>请求排行榜 Top 10</h3>
         <div class="table-wrap"><table><thead><tr><th>#</th><th>平台</th><th>仓库</th><th>请求数</th><th>最近请求</th></tr></thead><tbody id="leaderboard-body"><tr><td colspan="5">正在加载…</td></tr></tbody></table></div>
-        <h3>最近 50 条请求</h3>
-        <div class="table-wrap"><table><thead><tr><th>时间</th><th>平台</th><th>仓库</th><th>文件路径</th><th>方法</th><th>状态</th></tr></thead><tbody id="history-body"><tr><td colspan="6">正在加载…</td></tr></tbody></table></div>
+        <details class="history-details" id="history-details">
+          <summary>最近 50 条请求 <span class="muted">点击展开</span></summary>
+          <div class="table-wrap"><table><thead><tr><th>时间</th><th>平台</th><th>仓库</th><th>文件路径</th><th>方法</th><th>状态</th></tr></thead><tbody id="history-body"><tr><td colspan="6">展开后加载记录…</td></tr></tbody></table></div>
+        </details>
         <p class="muted">历史记录当前仅记录 GET 中转请求；不保存 IP、Cookie 或请求头。数据由新版本开始累积，旧的累计数据不会补生成历史记录。</p>
         <p>JSON 接口：<a href="${base}/leaderboard?period=all&limit=10">/leaderboard</a> · <a href="${base}/history?limit=50">/history</a></p>
       </article>` : "";
@@ -155,6 +157,7 @@ export function renderHomePage(options: HomePageOptions): string {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>Stats</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/stats-logo.svg">
 
   <style>
     :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#18243a;background:#f5f7fb;color-scheme:light;font-synthesis:none;text-rendering:optimizeLegibility}
@@ -169,7 +172,7 @@ export function renderHomePage(options: HomePageOptions): string {
     .topbar-inner{max-width:1240px;height:72px;margin:auto;display:flex;align-items:center;gap:28px}
     .brand{display:inline-flex;align-items:center;gap:10px;font-size:16px;font-weight:800;letter-spacing:-.035em;color:#172b4d;white-space:nowrap}
     .brand:hover{text-decoration:none;color:#172b4d}
-    .brand:before{content:"";display:block;width:30px;height:30px;border-radius:10px;background:linear-gradient(145deg,#3678f6,#1748b9);box-shadow:0 5px 12px #2563eb35}
+    .brand-icon{display:block;width:34px;height:34px;flex:0 0 34px}
     .nav{display:flex;align-items:center;gap:25px;margin:0 auto}
     .nav a{position:relative;padding:27px 0 25px;color:#69778d;font-size:13px;font-weight:650;white-space:nowrap}
     .nav a:hover,.nav a.active{color:#245bd2;text-decoration:none}
@@ -224,7 +227,7 @@ export function renderHomePage(options: HomePageOptions): string {
     pre{overflow:auto;margin:10px 0;padding:14px 15px;border:1px solid #26354c;border-radius:11px;background:#17243a;color:#dbe7fa;font-size:11px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
     .links{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:14px}
     .links a{font-size:12px;font-weight:700}
-    .table-wrap{overflow-x:auto;border:1px solid #edf0f5;border-radius:10px}
+    .table-wrap{overflow-x:auto;border:1px solid #edf0f5;border-radius:10px}\n    .history-details{margin-top:18px;border:1px solid #e8edf5;border-radius:11px;background:#fbfcfe}\n    .history-details summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;color:#344762;font-size:12px;font-weight:750;cursor:pointer;list-style:none}\n    .history-details summary::-webkit-details-marker{display:none}\n    .history-details summary:after{content:"＋";color:#5278bb;font-size:16px}\n    .history-details[open] summary:after{content:"－"}\n    .history-details .table-wrap{margin:0 10px 10px}
     table{width:100%;border-collapse:collapse;font-size:12px}
     th,td{padding:10px 11px;border-bottom:1px solid #edf0f5;text-align:left;white-space:nowrap}
     th{background:#f8fafd;color:#748198;font-size:11px;font-weight:700}
@@ -267,7 +270,7 @@ export function renderHomePage(options: HomePageOptions): string {
       .topbar{margin:0 -13px 15px;padding:0 14px}
       .topbar-inner{height:60px;gap:10px}
       .brand{font-size:14px}
-      .brand:before{width:27px;height:27px;border-radius:9px}
+      .brand-icon{width:28px;height:28px;flex-basis:28px}
       .menu-toggle{display:block;margin-left:auto}
       .topbar-inner>.pill{padding:7px 9px;font-size:10px}
       .nav{display:none;position:absolute;top:59px;left:0;right:0;margin:0;padding:9px 14px 13px;background:#fff;border-bottom:1px solid #e6ebf3;box-shadow:0 12px 24px #172b4d15;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
@@ -309,7 +312,7 @@ export function renderHomePage(options: HomePageOptions): string {
     .topbar{margin:0 -28px 30px;padding:0 28px;background:rgba(255,255,255,.94);border-bottom-color:#e9eef6}
     .topbar-inner{max-width:1320px;height:76px;gap:34px}
     .brand{font-size:17px;letter-spacing:-.045em}
-    .brand:before{width:34px;height:34px;border-radius:11px}
+    .brand-icon{width:36px;height:36px;flex-basis:36px}
     .nav{gap:29px}
     .nav a{font-size:13px;padding:29px 0 27px}
     .hero{min-height:260px;padding:48px 54px;border:1px solid #dce6f5;border-radius:22px;background:linear-gradient(112deg,#fff 0%,#f7faff 52%,#eaf2ff 100%);box-shadow:0 12px 34px rgba(32,66,120,.055)}
@@ -365,7 +368,7 @@ export function renderHomePage(options: HomePageOptions): string {
       .topbar{margin:0 -14px 15px;padding:0 15px}
       .topbar-inner{height:60px;gap:10px}
       .brand{font-size:14px}
-      .brand:before{width:28px;height:28px}
+      .brand-icon{width:28px;height:28px;flex-basis:28px}
       .hero{min-height:0;padding:28px 22px 25px;border-radius:17px}
       .hero:before{width:280px;height:280px;right:-150px;top:-170px}
       .hero:after{right:-80px;bottom:-110px}
@@ -401,7 +404,7 @@ export function renderHomePage(options: HomePageOptions): string {
 </head>
 <body>
   <main class="wrap">
-    <header class="topbar"><div class="topbar-inner"><a class="brand" href="#top">⬡ Stats</a><button class="menu-toggle" id="menu-toggle" aria-label="打开导航" aria-expanded="false">☰</button><nav class="nav" id="main-nav"><a class="active" href="#top">概览</a><a href="#download-stats">下载统计</a><a href="#npm-stats">NPM</a><a href="#virustotal">VirusTotal</a><a href="#icon-generator">图标生成</a><a href="#api-docs">API 文档</a></nav><span class="pill ${statusClass}"><span class="dot"></span>${options.storageOk ? "服务正常" : "存储异常"}</span></div></header>
+    <header class="topbar"><div class="topbar-inner"><a class="brand" href="#top"><img class="brand-icon" src="/assets/stats-logo.svg" alt="" width="36" height="36">Stats</a><button class="menu-toggle" id="menu-toggle" aria-label="打开导航" aria-expanded="false">☰</button><nav class="nav" id="main-nav"><a class="active" href="#top">概览</a><a href="#download-stats">下载统计</a><a href="#npm-stats">NPM</a><a href="#virustotal">VirusTotal</a><a href="#icon-generator">图标生成</a><a href="#api-docs">API 文档</a></nav><span class="pill ${statusClass}"><span class="dot"></span>${options.storageOk ? "服务正常" : "存储异常"}</span></div></header>
     <div id="top"></div>
     ${captchaEnabled ? '<section class="card wide" id="esa-captcha-gate"><h2>请先完成人机验证</h2><p>每次打开首页都需要重新验证；验签成功后才会显示首页内容。</p>' + captchaMarkup + '</section><div id="homepage-content" hidden></div><template id="homepage-template">' : '<div id="homepage-content">'}
     <section class="hero">
@@ -495,7 +498,7 @@ export function renderHomePage(options: HomePageOptions): string {
         <div class="input-row"><input class="field" id="icon-domain" type="text" inputmode="url" autocomplete="url" placeholder="例如 github.com"><button class="action" id="icon-generate" type="button">生成图标地址</button></div>
         <div class="controls"><label for="icon-provider">图标来源</label><select id="icon-provider"><option value="self">本站服务（推荐）</option><option value="google">Google Favicon</option><option value="duckduckgo">DuckDuckGo</option></select><label for="icon-size">尺寸</label><select id="icon-size"><option value="16">16 × 16</option><option value="32">32 × 32</option><option value="64">64 × 64</option><option value="128" selected>128 × 128</option><option value="256">256 × 256</option></select></div>
         <div class="result-box" id="icon-result" hidden><div class="result-line"><img class="icon-preview" id="icon-preview" alt="网站图标预览"><div style="min-width:0;flex:1"><strong>图标地址</strong><div class="muted">可复制并在项目中直接引用</div></div></div><div class="result-line" style="margin-top:12px"><code id="icon-url"></code><button class="copy" type="button" data-copy="icon-url">复制</button></div><p>HTML 引用</p><div class="result-line"><code id="icon-html"></code><button class="copy" type="button" data-copy="icon-html">复制</button></div><p>Markdown 引用</p><div class="result-line"><code id="icon-markdown"></code><button class="copy" type="button" data-copy="icon-markdown">复制</button></div></div>
-        <p class="muted" id="icon-status" role="status" aria-live="polite">本站代理会通过 Google Favicon 获取图标，并由当前服务域名返回；第三方模式会直接返回第三方 URL。</p>
+        <p class="muted" id="icon-status" role="status" aria-live="polite">本站代理会通过当前服务域名获取网站图标；NPM 标识使用本站托管的离线 SVG，不依赖 Google。第三方模式会直接返回第三方 URL。</p>
       </article>
       <article class="card" id="virustotal-card">
         <h2 id="virustotal">VirusTotal 安全查询</h2>
@@ -589,12 +592,10 @@ export function renderHomePage(options: HomePageOptions): string {
         body.innerHTML = data.items.length ? data.items.map(item => '<tr><td>'+escapeCell(formatTime(item.time))+'</td><td>'+escapeCell(item.platform)+'</td><td>'+escapeCell(item.repository)+'</td><td title="'+escapeCell(item.file)+'">'+escapeCell(item.file)+'</td><td>'+escapeCell(item.method)+'</td><td>'+escapeCell(item.status)+'</td></tr>').join("") : '<tr><td colspan="6" class="empty">暂无请求记录（新版本部署后才开始记录）</td></tr>';
       } catch (error) { body.innerHTML = '<tr><td colspan="6">加载失败：'+escapeCell(error.message)+'</td></tr>'; }
     }
-    async function refreshStats() { await Promise.all([loadLeaderboard(), loadHistory()]); }
+    async function refreshStats() {\n      const tasks = [loadLeaderboard()];\n      const history = document.getElementById("history-details");\n      if (history && history.open) tasks.push(loadHistory());\n      await Promise.all(tasks);\n    }
     function initStats() {
       if (!document.getElementById("leaderboard-period")) return;
-      document.getElementById("leaderboard-period").addEventListener("change", loadLeaderboard);
-      document.getElementById("refresh-stats").addEventListener("click", refreshStats);
-      refreshStats();
+      document.getElementById("leaderboard-period").addEventListener("change", loadLeaderboard);\n      document.getElementById("refresh-stats").addEventListener("click", refreshStats);\n      const history = document.getElementById("history-details");\n      if (history && !history.dataset.bound) {\n        history.dataset.bound = "1";\n        history.addEventListener("toggle", function () { if (history.open) loadHistory(); });\n      }\n      refreshStats();
     }
     document.addEventListener("homepage-unlocked", initStats);
     document.addEventListener("homepage-unlocked", loadVisitorInfo);
@@ -637,7 +638,7 @@ export function renderHomePage(options: HomePageOptions): string {
           })).then(function (items) {
             npmList.innerHTML = items.map(function (item) {
               const count = Number(item.data.downloads ?? item.data.total ?? item.data.value ?? 0);
-              return '<div class="package-row"><img src="https://www.google.com/s2/favicons?domain=npmjs.com&sz=64" alt=""><div style="flex:1;min-width:0"><strong>' + item.name + '</strong><small>' + new Intl.NumberFormat().format(count) + ' 次 · 历史累计</small></div><a href="https://www.npmjs.com/package/' + encodeURIComponent(item.name).replace(/%2F/g,"/") + '" target="_blank" rel="noopener">查看 ↗</a></div>';
+              return '<div class="package-row"><img src="/assets/npm.svg" alt="NPM" width="30" height="30" loading="lazy"><div style="flex:1;min-width:0"><strong>' + item.name + '</strong><small>' + new Intl.NumberFormat().format(count) + ' 次 · 历史累计</small></div><a href="https://www.npmjs.com/package/' + encodeURIComponent(item.name).replace(/%2F/g,"/") + '" target="_blank" rel="noopener">查看 ↗</a></div>';
             }).join("");
           }).catch(function () { npmList.innerHTML = '<p class="muted">NPM 统计暂时无法加载，请稍后重试或直接访问 <a href="/npm/@dtapp/ci-templates?format=json">JSON 接口</a>。</p>'; });
         }
