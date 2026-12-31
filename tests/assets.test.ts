@@ -1,0 +1,29 @@
+import { describe, expect, it } from "vitest";
+import { handleAssetRequest } from "../src/assets";
+
+describe("first-party SVG assets", () => {
+  it.each([
+    ["/assets/stats-logo.svg", "Stats logo"],
+    ["/assets/npm.svg", "NPM logo"],
+  ])("serves %s from the site without an upstream request", async (path, label) => {
+    const response = handleAssetRequest(new Request("https://stats.example.com" + path));
+
+    expect(response).not.toBeNull();
+    expect(response?.status).toBe(200);
+    expect(response?.headers.get("content-type")).toBe("image/svg+xml; charset=utf-8");
+    expect(response?.headers.get("cache-control")).toContain("s-maxage=604800");
+    expect(await response?.text()).toContain("<svg");
+    expect(await response?.text()).not.toContain("google.com");
+  });
+
+  it("supports HEAD without returning an SVG body", async () => {
+    const response = handleAssetRequest(new Request("https://stats.example.com/assets/npm.svg", { method: "HEAD" }));
+
+    expect(response?.status).toBe(200);
+    expect(await response?.text()).toBe("");
+  });
+
+  it("does not handle unknown assets", () => {
+    expect(handleAssetRequest(new Request("https://stats.example.com/assets/unknown.svg"))).toBeNull();
+  });
+});
