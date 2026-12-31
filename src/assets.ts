@@ -10,6 +10,13 @@ const ASSETS: Record<string, string> = {
   <rect width="64" height="64" rx="12" fill="#cb3837"/>
   <path fill="#fff" d="M8 19h48v26H32v5H20v-5H8zm12 7v12h5V31h5v7h5V26zm18 0v12h5V31h5v7h5V26z"/>
 </svg>`,
+  "/assets/virustotal.svg": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="13" fill="#3949ab"/><text x="32" y="41" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#fff">virustotal</text></svg>`,
+  "/assets/platform-github.svg": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="13" fill="#24292f"/><text x="32" y="41" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#fff">platform-github</text></svg>`,
+  "/assets/platform-cnb.svg": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="13" fill="#1478e8"/><text x="32" y="41" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#fff">platform-cnb</text></svg>`,
+  "/assets/platform-gitea.svg": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="13" fill="#609926"/><text x="32" y="41" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#fff">platform-gitea</text></svg>`,
+  "/assets/platform-gitlab.svg": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="13" fill="#fc6d26"/><text x="32" y="41" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#fff">platform-gitlab</text></svg>`,
+  "/assets/platform-gitee.svg": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="13" fill="#c71d23"/><text x="32" y="41" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#fff">platform-gitee</text></svg>`,
+  "/assets/platform-gitcode.svg": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="13" fill="#202a44"/><text x="32" y="41" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#fff">platform-gitcode</text></svg>`,
 };
 
 export function handleAssetRequest(request: Request): Response | null {
