@@ -128,6 +128,22 @@ https://你的域名/npm/@dtapps/kai-swiftbridge?range=total&format=json
 
 官方文档：[NPM Downloads API](https://github.com/npm/registry/blob/main/docs/download-counts.md)。
 
+### NPM / VirusTotal 服务访问统计
+
+部署启用本功能后，可通过以下只读接口查看 NPM 与 VirusTotal 端点的累计访问统计：
+
+```text
+GET https://你的域名/service-stats.json
+```
+
+- `npm.requests`：本站 NPM 统计端点累计请求次数；`successful` / `failed` 分别表示成功和失败请求。
+- `npm.uniqueItems`：成功查询过的不同包数量；`npm.packages` 提供当前首页维护的两个 NPM 包各自的请求次数。
+- `virustotal.requests`：本站 VT JSON 端点累计查询次数，缓存命中也会计数。
+- `virustotal.uniqueItems`：查询过的不同 SHA256 数量。
+- `virustotal.malicious`、`suspicious`、`undetected`：已记录 SHA256 的最新成功扫描结果汇总；同一 SHA256 刷新结果时会更新汇总，而不是重复累加。
+
+这些数据从部署启用统计的版本开始累计，无法补回此前没有记录的请求。统计不会保存 IP、Cookie 或原始文件内容。Cloudflare D1 使用原子计数；EdgeOne Blob 与 ESA EdgeKV 使用分片计数以降低并发覆盖风险，但由于平台 KV 接口不提供原子递增，高并发时统计值可能存在少量误差。
+
 ### 单仓库 Shields.io 徽章
 
 在 `/shields.json` 上同时传入 `platform` 和 `repository`，即可只显示指定仓库的中转请求数。平台必须是 `github.com`、`cnb.cool`、`gitea.com`、`gitlab.com`、`gitee.com` 或 `gitcode.com`；仓库格式为 `/owner/repo`（CNB 等平台的 namespace/repo 同样适用）。
