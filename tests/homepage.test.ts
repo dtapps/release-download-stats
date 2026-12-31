@@ -171,30 +171,27 @@ describe("homepage visitor IP information", () => {
 });
 
 describe("README badge generator", () => {
-  it("provides download, NPM, and VirusTotal badge inputs with four documentation formats", () => {
+  it("pairs each statistics panel with its own README badge generator", () => {
     const html = renderHomePage({
       ...baseOptions,
       platform: "Cloudflare Workers + D1",
     });
 
-    const virusTotalSection = html.indexOf('id="virustotal-card"');
-    const badgeGeneratorSection = html.indexOf('id="badge-generator"');
-    expect(virusTotalSection).toBeGreaterThan(-1);
-    expect(badgeGeneratorSection).toBeGreaterThan(virusTotalSection);
-    expect(html.indexOf('href="#virustotal">VirusTotal</a>')).toBeLessThan(html.indexOf('href="#badge-generator">徽章生成</a>'));
-    expect(html.indexOf('href="#virustotal"><span>◉</span>安全</a>')).toBeLessThan(html.indexOf('href="#badge-generator"><span>◇</span>徽章</a>'));
+    expect(html).not.toContain('id="download-stats"');
+    expect(html).not.toContain("下载统计概览");
+    expect(html).toContain('id="download-leaderboard"');
+    expect(html).toContain('id="npm-stats"');
+    expect(html).toContain('id="virustotal-card"');
     expect(html).toContain('id="badge-generator"');
-    expect(html).toContain('id="badge-type"');
-    expect(html).not.toContain('id="badge-provider"');
-    expect(html).toContain('id="badge-native-output"');
-    expect(html).toContain('id="badge-shields-output"');
-    expect(html).toContain('<option value="downloads">下载统计（支持的仓库平台中转请求）</option>');
-    expect(html).toContain('<option value="npm">NPM 包下载量</option>');
-    expect(html).toContain('<option value="virustotal">VirusTotal 文件安全</option>');
-    expect(html).toContain('<option value="markdown">Markdown</option>');
-    expect(html).toContain('<option value="html">HTML</option>');
-    expect(html).toContain('<option value="rst">reStructuredText</option>');
-    expect(html).toContain('<option value="asciidoc">AsciiDoc</option>');
+    expect(html).toContain('id="badge-generator-npm"');
+    expect(html).toContain('id="badge-generator-virustotal"');
+    expect(html).toContain('data-badge-type="downloads"');
+    expect(html).toContain('data-badge-type="npm"');
+    expect(html).toContain('data-badge-type="virustotal"');
+    expect(html).toContain('data-badge-output="native"');
+    expect(html).toContain('data-badge-output="shields"');
+    expect(html).toContain('data-preview-image="native"');
+    expect(html).toContain('data-preview-image="shields"');
     expect(html).toContain('id="badge-native-image-url"');
     expect(html).toContain('id="badge-native-code"');
     expect(html).toContain('id="badge-shields-image-url"');
@@ -203,6 +200,13 @@ describe("README badge generator", () => {
     expect(html).toContain('data-copy="badge-native-code"');
     expect(html).toContain('data-copy="badge-shields-image-url"');
     expect(html).toContain('data-copy="badge-shields-code"');
+    expect(html).toContain('<option value="markdown">Markdown</option>');
+    expect(html).toContain('<option value="html">HTML</option>');
+    expect(html).toContain('<option value="rst">reStructuredText</option>');
+    expect(html).toContain('<option value="asciidoc">AsciiDoc</option>');
+    expect(html).toContain('href="' + baseOptions.baseUrl + '/health"');
+    expect(html).toContain('href="' + baseOptions.baseUrl + '/total"');
+    expect(html).toContain("统计规则与 API 文档");
   });
 
   it("generates badge URLs from the existing download, NPM, and VirusTotal endpoints", () => {
@@ -227,7 +231,7 @@ describe("README badge generator", () => {
     expect(html).toContain("https://img.shields.io/endpoint?url=");
     expect(html).toContain("https://www.virustotal.com/gui/file/");
     expect(html).toContain("SHA256 必须是 64 位十六进制字符串。");
-    expect(html).toContain('type="url" autocomplete="url"');
+    expect(html).toContain('type === "virustotal"');
     expect(html).toContain('new URL(value)');
     expect(html).toContain('new Set(["github.com", "cnb.cool", "gitea.com", "gitlab.com", "gitee.com", "gitcode.com"])');
     expect(html).toContain("请输入完整的 HTTPS 仓库地址。");
