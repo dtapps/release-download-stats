@@ -238,6 +238,7 @@ export function renderHomePage(options: HomePageOptions): string {
     td{color:#4e5f78}
     tr:last-child td{border-bottom:0}
     .controls{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:12px 0}
+    .controls[hidden]{display:none}
     .controls label{color:#65748b;font-size:12px;font-weight:650}
     .controls select,.controls button,.field{min-height:40px;border:1px solid #dce3ed;border-radius:9px;background:#fff;padding:9px 12px;color:#34445e;font-size:12px}
     .controls button,.action{cursor:pointer}
