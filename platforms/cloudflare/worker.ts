@@ -144,7 +144,7 @@ export default {
           cacheTtlHours: env.VT_CACHE_TTL_HOURS,
           staleTtlHours: env.VT_STALE_TTL_HOURS,
         });
-        if (response) return await safelyTrackUsage(env.DB, "virustotal", url.pathname.match(/^\\/vt\\/([a-f\\d]{64})\\.json$/i)?.[1]?.toLowerCase() ?? "", request.method, response);
+        if (response) return await safelyTrackUsage(env.DB, "virustotal", url.pathname.match(/^\/vt\/([a-f\d]{64})\.json$/i)?.[1]?.toLowerCase() ?? "", request.method, response);
       } catch (error) {
         console.error("VirusTotal endpoint failed", error);
         return json({ error: "VirusTotal storage unavailable" }, 503);
