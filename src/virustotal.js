@@ -62,6 +62,23 @@ export function parseVirusTotalSvg(svg) {
   return { malicious, suspicious, undetected, label: counts.slice(1).join("/"), color };
 }
 
+function svgBadge(value, status, method) {
+  const message = value.label;
+  const color = value.malicious > 0 ? "#e05d44" : value.suspicious > 0 ? "#dfb317" : "#4c1";
+  const leftWidth = 70;
+  const rightWidth = Math.max(42, message.length * 7 + 12);
+  const width = leftWidth + rightWidth;
+  const escape = text => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+  const label = escape("VirusTotal");
+  const safeMessage = escape(message);
+  const body = '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="20" role="img" aria-label="' + label + ': ' + safeMessage + '"><title>' + label + ': ' + safeMessage + '</title><clipPath id="r"><rect width="' + width + '" height="20" rx="3"/></clipPath><g clip-path="url(#r)"><rect width="' + leftWidth + '" height="20" fill="#555"/><rect x="' + leftWidth + '" width="' + rightWidth + '" height="20" fill="' + color + '"/></g><g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,sans-serif" font-size="11"><text x="' + leftWidth / 2 + '" y="14">' + label + '</text><text x="' + (leftWidth + rightWidth / 2) + '" y="14">' + safeMessage + '</text></g></svg>';
+  return new Response(method === "HEAD" ? null : body, { status, headers: { "content-type": "image/svg+xml; charset=utf-8", "cache-control": "public, max-age=300, s-maxage=300", "access-control-allow-origin": "*" } });
+}
+
+function respond(value, stale, isSvg, method) {
+  return isSvg ? svgBadge(value, 200, method) : json(toEndpoint(value, stale), 200, method);
+}
+
 function json(data, status, method) {
   return new Response(method === "HEAD" ? null : JSON.stringify(data, null, 2), {
     status,
@@ -111,13 +128,14 @@ async function refresh(store, hash) {
 
 export async function handleVirusTotalRequest(request, store, options = {}) {
   const url = new URL(request.url);
-  const match = url.pathname.match(/^\/vt\/([a-f\d]{64})\.json$/i);
+  const match = url.pathname.match(/^\/vt\/([a-f\d]{64})\.(json|svg)$/i);
   if (!match) return null;
   if (request.method !== "GET" && request.method !== "HEAD") {
     return new Response("Method not allowed", { status: 405, headers: { allow: "GET, HEAD" } });
   }
 
   const hash = match[1].toLowerCase();
+  const isSvg = match[2].toLowerCase() === "svg";
   const key = CACHE_PREFIX + hash;
   const ttls = cacheTtls(options);
   try {
@@ -125,16 +143,16 @@ export async function handleVirusTotalRequest(request, store, options = {}) {
     const now = Date.now();
     const fetchedAt = cached ? Date.parse(cached.fetchedAt) : NaN;
     if (cached && Number.isFinite(fetchedAt) && now - fetchedAt < ttls.fresh) {
-      return json(toEndpoint(cached, false), 200, request.method);
+      return respond(cached, false, isSvg, request.method);
     }
 
     try {
       const updated = await refresh(store, hash);
-      return json(toEndpoint(updated, false), 200, request.method);
+      return respond(updated, false, isSvg, request.method);
     } catch (error) {
       console.error("VirusTotal badge refresh failed", error);
       if (cached && Number.isFinite(fetchedAt) && now - fetchedAt <= ttls.fresh + ttls.stale) {
-        return json(toEndpoint(cached, true), 200, request.method);
+        return respond(cached, true, isSvg, request.method);
       }
       return json({ error: "VirusTotal data unavailable", detail: error instanceof Error ? error.message : String(error) }, 502, request.method);
     }

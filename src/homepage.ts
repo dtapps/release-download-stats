@@ -803,6 +803,7 @@ export function renderHomePage(options: HomePageOptions): string {
             const hash = value.toLowerCase();
             target = "https://www.virustotal.com/gui/file/" + hash;
             alt = "VirusTotal";
+            nativeBadge = {image:origin + "/vt/" + hash + ".svg",target,alt};
             shieldsBadge = {image:"https://img.shields.io/endpoint?url=" + encodeURIComponent(origin + "/vt/" + hash + ".json"),target,alt};
           } else if (type === "npm") {
             const validPackage = /^(?:@[a-z0-9][a-z0-9._~-]*\\/)?[a-z0-9][a-z0-9._~-]*$/i.test(value) && value.length <= 214 && !value.includes("..");
