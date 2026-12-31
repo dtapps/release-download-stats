@@ -156,6 +156,52 @@ function homepageCaptcha(env) {
   };
 }
 
+// Keep all logical NPM cache entries for one package in a single EdgeKV value.
+// ESA limits the number of KV fetch calls per function invocation, so reading
+// each historical chunk independently can exhaust the quota on cold requests.
+function npmPackageStore(kv, packageName) {
+  let loaded;
+  let dirty = false;
+  let entries = {};
+  const storageKeyPromise = hashKey("npm", "package-cache:" + packageName.toLowerCase())
+    .then(key => key.replace(/-/g, "_"));
+
+  async function load() {
+    if (!loaded) {
+      loaded = (async () => {
+        const storageKey = await storageKeyPromise;
+        const raw = await kv.get(storageKey, { type: "text" });
+        if (typeof raw !== "string") return;
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) entries = parsed;
+        } catch {
+          // Treat malformed cache data as an empty package cache.
+        }
+      })();
+    }
+    await loaded;
+  }
+
+  return {
+    async get(key) {
+      await load();
+      return typeof entries[key] === "string" ? entries[key] : null;
+    },
+    async put(key, value) {
+      await load();
+      entries[key] = value;
+      dirty = true;
+    },
+    async flush() {
+      if (!dirty) return;
+      const storageKey = await storageKeyPromise;
+      await kv.put(storageKey, JSON.stringify(entries));
+      dirty = false;
+    },
+  };
+}
+
 async function usageStore(kv) {
   return {
     async get(key) {
@@ -215,20 +261,12 @@ async function handleRequest(request, env, context) {
   }
   if (url.pathname.startsWith("/npm/")) {
     try {
-      const response = await handleNpmRequest(request, {
-        get: async function (key) {
-          const storageKey = (await hashKey("npm", key)).replace("-", "_");
-          const value = await kv.get(storageKey, { type: "text" });
-          return typeof value === "string" ? value : null;
-        },
-        put: async function (key, value) {
-          const storageKey = (await hashKey("npm", key)).replace("-", "_");
-          await kv.put(storageKey, value);
-        },
-      }, {
+      const npmStore = npmPackageStore(kv, npmIdentifierFromPath(url.pathname));
+      const response = await handleNpmRequest(request, npmStore, {
         renderBadge: renderBadgeSvg,
         formatCount: formatCount,
       });
+      await npmStore.flush();
       if (response) return safelyTrackUsage(kv, context, "npm", npmIdentifierFromPath(url.pathname), method, response);
     } catch (error) {
       console.error("NPM downloads endpoint failed", error);

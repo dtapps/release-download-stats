@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import handler from "../esa/handler.js";
 
 const values = new Map();
+let kvCalls = 0;
+let kvCallLimit = Infinity;
 
 class MockEdgeKV {
   constructor(options) {
@@ -9,16 +11,22 @@ class MockEdgeKV {
   }
 
   async get(key) {
+    kvCalls += 1;
+    if (kvCalls > kvCallLimit) throw new Error("The \"kv\" fetch call limit is exceeded");
     return values.has(key) ? values.get(key) : undefined;
   }
 
   async put(key, value) {
+    kvCalls += 1;
+    if (kvCalls > kvCallLimit) throw new Error("The \"kv\" fetch call limit is exceeded");
     values.set(key, value);
   }
 }
 
 beforeEach(() => {
   values.clear();
+  kvCalls = 0;
+  kvCallLimit = Infinity;
   vi.stubGlobal("EdgeKV", MockEdgeKV);
 });
 
@@ -158,6 +166,34 @@ describe("ESA download proxy", () => {
       undetected: 60,
     });
     expect(stats.npm.requests).toBe(0);
+  });
+
+  it("keeps a cold NPM total request within ESA's eight KV-call limit", async () => {
+    kvCallLimit = 8;
+    vi.stubGlobal("fetch", vi.fn(async input => {
+      const url = new URL(String(input));
+      if (url.hostname === "registry.npmjs.org") {
+        return new Response("{}", { status: 200, headers: { "content-type": "application/json" } });
+      }
+      const period = url.pathname.split("/")[3];
+      const start = period === "last-day" ? "2026-12-30" : period.split(":")[0];
+      const end = period === "last-day" ? "2026-12-30" : period.split(":")[1];
+      return new Response(JSON.stringify({ downloads: 10, start, end, package: "@dtapp/ci-templates" }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    }));
+
+    const backgroundTasks = [];
+    const context = { waitUntil(task) { backgroundTasks.push(task); } };
+    const response = await handler.fetch(
+      new Request("https://stats.example.com/npm/@dtapp/ci-templates"),
+      context,
+    );
+    expect(response.status).toBe(200);
+    expect(await response.text()).toContain("<svg ");
+    await Promise.all(backgroundTasks);
+    expect(kvCalls).toBeLessThanOrEqual(8);
   });
 
   it("rejects unsupported source hosts", async () => {
