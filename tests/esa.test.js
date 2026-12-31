@@ -132,8 +132,11 @@ describe("ESA download proxy", () => {
     })));
 
     const url = "https://stats.example.com/vt/" + hash + ".json";
-    expect((await handler.fetch(new Request(url))).status).toBe(200);
-    expect((await handler.fetch(new Request(url))).status).toBe(200);
+    const backgroundTasks = [];
+    const context = { waitUntil(task) { backgroundTasks.push(task); } };
+    expect((await handler.fetch(new Request(url), context)).status).toBe(200);
+    expect((await handler.fetch(new Request(url), context)).status).toBe(200);
+    await Promise.all(backgroundTasks);
 
     const statsResponse = await handler.fetch(new Request("https://stats.example.com/service-stats.json"));
     expect(statsResponse.status).toBe(200);
