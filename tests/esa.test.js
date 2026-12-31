@@ -191,7 +191,7 @@ describe("ESA download proxy", () => {
       context,
     );
     expect(response.status).toBe(200);
-    expect(await response.text()).toContain("<svg>");
+    expect(await response.text()).toContain("<svg ");
     await Promise.all(backgroundTasks);
     expect(kvCalls).toBeLessThanOrEqual(8);
   });
