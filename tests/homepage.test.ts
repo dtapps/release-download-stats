@@ -60,7 +60,7 @@ describe("homepage visitor IP information", () => {
       platform,
       visitorIpUrl,
     });
-    const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+    const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)]
       .map((match) => match[1])
       .filter((script) => script.trim().length > 0);
 
