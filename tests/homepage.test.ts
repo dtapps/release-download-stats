@@ -132,7 +132,7 @@ describe("README badge generator", () => {
 
     expect(html).toContain('id="badge-generator"');
     expect(html).toContain('id="badge-type"');
-    expect(html).toContain('<option value="downloads">下载统计（GitHub / CNB 中转请求）</option>');
+    expect(html).toContain('<option value="downloads">下载统计（支持的仓库平台中转请求）</option>');
     expect(html).toContain('<option value="npm">NPM 包下载量</option>');
     expect(html).toContain('<option value="virustotal">VirusTotal 文件安全</option>');
     expect(html).toContain('<option value="markdown">Markdown</option>');
