@@ -4,8 +4,28 @@ import { formatCount, renderBadge } from "../src/badge";
 import { renderHomePage } from "../src/homepage";
 import { handleVirusTotalRequest } from "../src/virustotal.js";
 import { handleNpmRequest } from "../src/npm-downloads.js";
+import { handleServiceUsageRequest, trackServiceResponse } from "../src/service-usage.js";
 
 const blob = getStore("release-download-stats");
+const usageStore = {
+  async get(key: string) {
+    const value = await blob.get(key, { type: "text", consistency: "strong" });
+    return typeof value === "string" ? value : null;
+  },
+  async put(key: string, value: string) {
+    await blob.set(key, value);
+  },
+};
+
+async function safelyTrackUsage(service: "npm" | "virustotal", identifier: string, method: string, response: Response) {
+  try {
+    return await trackServiceResponse(usageStore, service, identifier, method, response);
+  } catch (error) {
+    console.error("Service usage tracking unavailable", error);
+    return response;
+  }
+}
+
 const ALLOWED_HOSTS = new Set([
   "cnb.cool",
   "github.com",
@@ -128,6 +148,10 @@ export async function onRequest(context: { request: Request; env?: Record<string
   const url = new URL(request.url);
   const faviconResponse = await handleFaviconRequest(request);
   if (faviconResponse) return faviconResponse;
+  if (url.pathname === "/service-stats.json") {
+    const response = await handleServiceUsageRequest(request, usageStore);
+    if (response) return response;
+  }
   if (url.pathname.startsWith("/npm/")) {
     try {
       const response = await handleNpmRequest(request, {
@@ -137,7 +161,7 @@ export async function onRequest(context: { request: Request; env?: Record<string
         },
         put: async (key: string, value: string) => { await blob.set(key, value); },
       }, { renderBadge, formatCount });
-      if (response) return response;
+      if (response) return await safelyTrackUsage("npm", decodeURIComponent(url.pathname.slice("/npm/".length).replace(/\\.json$/i, "")), request.method, response);
     } catch (error) {
       console.error("NPM downloads endpoint failed", error);
       return json({ error: "NPM statistics storage unavailable" }, 503);
@@ -154,7 +178,7 @@ export async function onRequest(context: { request: Request; env?: Record<string
       cacheTtlHours: context.env?.VT_CACHE_TTL_HOURS,
       staleTtlHours: context.env?.VT_STALE_TTL_HOURS,
     });
-    if (response) return response;
+    if (response) return await safelyTrackUsage("virustotal", url.pathname.match(/^\\/vt\\/([a-f\\d]{64})\\.json$/i)?.[1]?.toLowerCase() ?? "", request.method, response);
   }
 
   if (url.pathname === "/leaderboard" || url.pathname === "/history") {
