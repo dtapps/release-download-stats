@@ -5,6 +5,13 @@ describe("first-party SVG assets", () => {
   it.each([
     ["/assets/stats-logo.svg", "Stats logo"],
     ["/assets/npm.svg", "NPM logo"],
+    ["/assets/virustotal.svg", "VirusTotal mark"],
+    ["/assets/platform-github.svg", "GitHub mark"],
+    ["/assets/platform-cnb.svg", "CNB mark"],
+    ["/assets/platform-gitea.svg", "Gitea mark"],
+    ["/assets/platform-gitlab.svg", "GitLab mark"],
+    ["/assets/platform-gitee.svg", "Gitee mark"],
+    ["/assets/platform-gitcode.svg", "GitCode mark"],
   ])("serves %s from the site without an upstream request", async (path, label) => {
     const response = handleAssetRequest(new Request("https://stats.example.com" + path));
 

@@ -141,7 +141,7 @@ export function renderHomePage(options: HomePageOptions): string {
           </label>
           <button type="button" id="refresh-stats">刷新数据</button>
         </div>
-        <div class="table-wrap"><table><thead><tr><th>#</th><th>平台</th><th>仓库</th><th>下载请求量</th><th>最近请求</th></tr></thead><tbody id="leaderboard-body"><tr><td colspan="5">正在加载…</td></tr></tbody></table></div>
+        <div id="leaderboard-list"><div class="package-row"><strong>正在加载下载排行榜…</strong></div></div>
         <p class="muted">排行榜只统计下载中转，不包含 NPM 和 VirusTotal 请求。</p>
         <p>JSON 接口：<a href="${base}/leaderboard?period=all&limit=10">/leaderboard</a></p>
       </article>
@@ -261,8 +261,9 @@ export function renderHomePage(options: HomePageOptions): string {
     .badge-preview{display:flex;align-items:center;justify-content:flex-start;min-height:48px;margin-bottom:14px;padding:12px;border:1px dashed #d7e1f0;border-radius:10px;background:#fff}.badge-preview img{max-width:100%;height:20px;object-fit:contain}.badge-preview a{display:inline-flex;align-items:center}
     .package-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #edf0f5}
     .package-row:last-child{border:0}
-    .package-row img{width:30px;height:30px;border-radius:8px}
-    .package-row strong{display:block;color:#273852;font-size:12px}
+    .package-row img{width:30px;height:30px;flex:0 0 30px;border-radius:8px;object-fit:contain}
+    .package-row .row-content{flex:1;min-width:0}
+    .package-row strong{display:block;color:#273852;font-size:12px;overflow-wrap:anywhere}
     .package-row small{color:#8a97aa;font-size:10px}
     .visitor-info{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:24px;padding:16px 20px;border:1px solid #e4eaf3;border-radius:14px;background:#fff;box-shadow:0 5px 18px #1b315009}
     .visitor-heading{display:flex;flex-direction:column;gap:4px;min-width:120px}
@@ -427,7 +428,7 @@ export function renderHomePage(options: HomePageOptions): string {
 
     <section class="metrics" aria-label="服务概览指标"><article class="metric-card"><div class="metric-label">累计请求</div><div class="metric">${total}</div><div class="metric-note">GET 中转请求</div></article><article class="metric-card"><div class="metric-label">统计仓库</div><div class="metric" id="repository-count">—</div><div class="metric-note">已产生请求的仓库</div></article><article class="metric-card"><div class="metric-label">NPM 包</div><div class="metric">2</div><div class="metric-note">支持 NPM 统计</div></article><article class="metric-card"><div class="metric-label">存储状态</div><div class="metric" style="color:${options.storageOk ? "#16a34a" : "#dc2626"}">${options.storageOk ? "正常" : "异常"}</div><div class="metric-note">${statusText}</div></article></section>
 
-    <section class="card shortcuts" aria-label="功能导航"><div class="section-heading"><h2>功能导航</h2><span class="muted">快速访问服务功能</span></div><div class="shortcut-grid"><a href="#download-stats"><span>⬇</span><strong>下载统计</strong><small>查看仓库请求量</small></a><a href="#npm-stats"><span>▣</span><strong>NPM 下载量</strong><small>统计 NPM 包下载量</small></a><a href="#badge-generator"><span>◇</span><strong>徽章生成</strong><small>生成 README 引用代码</small></a><a href="#virustotal"><span>✓</span><strong>VirusTotal</strong><small>查看文件安全信息</small></a><a href="#leaderboard-body"><span>♜</span><strong>请求排行</strong><small>查看下载排行榜</small></a><a href="#api-docs"><span>⌘</span><strong>API 文档</strong><small>查看接口用法</small></a></div></section>
+    <section class="card shortcuts" aria-label="功能导航"><div class="section-heading"><h2>功能导航</h2><span class="muted">快速访问服务功能</span></div><div class="shortcut-grid"><a href="#download-stats"><span>⬇</span><strong>下载统计</strong><small>查看仓库请求量</small></a><a href="#npm-stats"><span>▣</span><strong>NPM 下载量</strong><small>统计 NPM 包下载量</small></a><a href="#badge-generator"><span>◇</span><strong>徽章生成</strong><small>生成 README 引用代码</small></a><a href="#virustotal"><span>✓</span><strong>VirusTotal</strong><small>查看文件安全信息</small></a><a href="#download-leaderboard"><span>♜</span><strong>请求排行</strong><small>查看下载排行榜</small></a><a href="#api-docs"><span>⌘</span><strong>API 文档</strong><small>查看接口用法</small></a></div></section>
 
     <section class="grid">
       <article class="card" id="download-stats">
@@ -466,22 +467,7 @@ export function renderHomePage(options: HomePageOptions): string {
       </article>
       <article class="card">
         <h2>4. 使用 Shields.io 徽章</h2>
-        <p>如果想使用 Shields.io 的样式，可以使用 endpoint 徽章读取本服务的 <code>/shields.json</code>。</p>
-        <p>全站徽章预览：</p>
-        <p><a href="${escapeHtml(shieldsBadgeUrl)}"><img src="${escapeHtml(shieldsBadgeUrl)}" alt="全站下载请求数"></a></p>
-        <p>复制到 README：</p>
-        <pre>![下载请求数](${shieldsBadgeUrl})</pre>
-        <p>JSON 接口：<a href="${escapeHtml(shieldsJsonUrl)}">${escapeHtml(shieldsJsonUrl)} ↗</a></p>
-        <p>标签和颜色可通过 JSON 地址参数自定义，例如 <code>?label=Downloads&amp;color=brightgreen</code>；也支持中文标签和 <code>#409EFF</code> 颜色。</p>
-        <p>单仓库 Shields.io 徽章预览，对比 GitHub 与 CNB 的 <code>certflow</code> 仓库：</p>
-        <h3>GitHub：dtapps/certflow</h3>
-        <p><a href="https://img.shields.io/endpoint?url=${encodeURIComponent(rawBase + "/shields.json?platform=github.com&repository=/dtapps/certflow")}"><img src="https://img.shields.io/endpoint?url=${encodeURIComponent(rawBase + "/shields.json?platform=github.com&repository=/dtapps/certflow")}" alt="GitHub certflow Shields.io 下载请求数"></a></p>
-        <pre>![GitHub certflow 下载请求数](https://img.shields.io/endpoint?url=${encodeURIComponent(rawBase + "/shields.json?platform=github.com&repository=/dtapps/certflow")})</pre>
-        <p>JSON：<a href="${escapeHtml(rawBase + "/shields.json?platform=github.com&repository=%2Fdtapps%2Fcertflow")}">${escapeHtml(rawBase + "/shields.json?platform=github.com&repository=%2Fdtapps%2Fcertflow")} ↗</a></p>
-        <h3>CNB：dtapp/certflow</h3>
-        <p><a href="https://img.shields.io/endpoint?url=${encodeURIComponent(rawBase + "/shields.json?platform=cnb.cool&repository=/dtapp/certflow")}"><img src="https://img.shields.io/endpoint?url=${encodeURIComponent(rawBase + "/shields.json?platform=cnb.cool&repository=/dtapp/certflow")}" alt="CNB certflow Shields.io 下载请求数"></a></p>
-        <pre>![CNB certflow 下载请求数](https://img.shields.io/endpoint?url=${encodeURIComponent(rawBase + "/shields.json?platform=cnb.cool&repository=/dtapp/certflow")})</pre>
-        <p>JSON：<a href="${escapeHtml(rawBase + "/shields.json?platform=cnb.cool&repository=%2Fdtapp%2Fcertflow")}">${escapeHtml(rawBase + "/shields.json?platform=cnb.cool&repository=%2Fdtapp%2Fcertflow")} ↗</a></p>
+        <p>可在下方 README 徽章生成器中选择 Shields.io，生成对应的引用代码。</p>
       </article>
       <article class="card">
         <h2>4. 查看单仓库数据</h2>
@@ -503,8 +489,6 @@ export function renderHomePage(options: HomePageOptions): string {
         <p>通过 CSSNR 的 VirusTotal SVG 徽章服务按 SHA256 获取扫描统计，无需 VirusTotal API Key。接口会缓存成功结果 24 小时；上游暂时不可用时，可回退使用 7 天内的成功缓存。</p>
         <p>JSON 接口：</p>
         <pre>${base}/vt/&lt;sha256&gt;.json</pre>
-        <p>Shields.io 示例：</p>
-        <pre>![VirusTotal](https://img.shields.io/endpoint?url=${escapeHtml(encodeURIComponent(rawBase + "/vt/<sha256>.json"))})</pre>
         <p class="muted">返回恶意 / 可疑 / 未检测数量。上游 Error 404 等异常徽章不会被当成零检测结果。</p>
         <h3>VirusTotal 文件展示量</h3>
         <p class="muted">按 SHA256 统计本站 VT 文件展示请求次数，点击可查看 VirusTotal 官方详情。</p>
@@ -512,13 +496,18 @@ export function renderHomePage(options: HomePageOptions): string {
       </article>
       <article class="card wide" id="badge-generator">
         <h2>README 徽章生成器</h2>
-        <p>选择数据类型并填写标识，即可预览徽章并生成 Markdown、HTML、reStructuredText 或 AsciiDoc 代码。所有徽章均使用本站现有数据接口。</p>
+        <p>选择数据类型、徽章来源并填写标识，即可预览徽章并生成 Markdown、HTML、reStructuredText 或 AsciiDoc 代码。本站原生徽章使用本站接口；Shields.io 的 NPM 徽章直接读取 NPM 官方统计。</p>
         <div class="controls">
           <label for="badge-type">徽章类型</label>
           <select id="badge-type">
             <option value="downloads">下载统计（支持的仓库平台中转请求）</option>
             <option value="npm">NPM 包下载量</option>
             <option value="virustotal">VirusTotal 文件安全</option>
+          </select>
+          <label for="badge-provider">徽章来源</label>
+          <select id="badge-provider">
+            <option value="native">本站原生</option>
+            <option value="shields">Shields.io</option>
           </select>
           <label for="badge-format">代码格式</label>
           <select id="badge-format">
@@ -544,7 +533,7 @@ export function renderHomePage(options: HomePageOptions): string {
           <div class="result-line"><strong>引用代码</strong><button class="copy" type="button" data-copy="badge-code">复制代码</button></div>
           <pre id="badge-code"></pre>
         </div>
-        <p class="muted">说明：本站下载统计记录的是经过本站中转的 GET 请求，不等于 GitHub/CNB 官方 Release 下载量。VirusTotal 通过 SHA256 获取文件安全结果；NPM 支持历史累计及时间范围。</p>
+        <p class="muted">说明：本站下载统计记录的是经过本站中转的 GET 请求，不等于 GitHub/CNB 官方 Release 下载量。NPM 的 Shields.io 徽章支持累计、近 7 天和近 30 天；VirusTotal 数据通过 Shields.io endpoint 展示。</p>
       </article>
       ${requestExplorer}
 
@@ -610,23 +599,28 @@ export function renderHomePage(options: HomePageOptions): string {
     }
     loadVisitorInfo();
     async function loadLeaderboard() {
-      const body = document.getElementById("leaderboard-body");
-      body.innerHTML = '<tr><td colspan="5">正在加载…</td></tr>';
+      const body = document.getElementById("leaderboard-list");
+      if (!body) return;
+      body.innerHTML = '<div class="package-row"><strong>正在加载下载排行榜…</strong></div>';
       try {
         const period = document.getElementById("leaderboard-period").value;
         const response = await fetch("/leaderboard?period=" + encodeURIComponent(period) + "&limit=10", {cache:"no-store"});
         if (!response.ok) throw new Error("HTTP " + response.status);
         const data = await response.json();
         const allowedHosts = new Set(["github.com", "cnb.cool", "gitea.com", "gitlab.com", "gitee.com", "gitcode.com"]);
-        body.innerHTML = data.items.length ? data.items.map((item, i) => {
+        const platformNames = {"github.com":"GitHub","cnb.cool":"CNB","gitea.com":"Gitea","gitlab.com":"GitLab","gitee.com":"Gitee","gitcode.com":"GitCode"};
+        body.innerHTML = data.items.length ? data.items.map(item => {
           const repository = String(item.repository || "");
           const platform = String(item.platform || "").toLowerCase();
-          const target = allowedHosts.has(platform) && /^\\/[a-zA-Z0-9_.-]+\\/[a-zA-Z0-9_.-]+$/.test(repository)
-            ? '<a href="https://' + escapeCell(platform + repository) + '" target="_blank" rel="noopener">' + escapeCell(repository) + ' ↗</a>'
-            : escapeCell(repository);
-          return '<tr><td>'+(i+1)+'</td><td>'+escapeCell(platform)+'</td><td>'+target+'</td><td>'+escapeCell(item.request_count)+'</td><td>'+escapeCell(formatTime(item.last_requested_at))+'</td></tr>';
-        }).join("") : '<tr><td colspan="5" class="empty">暂无下载数据</td></tr>';
-      } catch (error) { body.innerHTML = '<tr><td colspan="5">加载失败：'+escapeCell(error.message)+'</td></tr>'; }
+          const validRepository = allowedHosts.has(platform) && /^\\/[a-zA-Z0-9_.-]+\\/[a-zA-Z0-9_.-]+$/.test(repository);
+          const safeRepository = escapeCell(repository);
+          const target = validRepository
+            ? '<a href="https://' + escapeCell(platform + repository) + '" target="_blank" rel="noopener">查看 ↗</a>'
+            : '<span class="muted">不可用</span>';
+          const logo = allowedHosts.has(platform) ? '/assets/platform-' + platformNames[platform].toLowerCase() + '.svg' : '/assets/stats-logo.svg';
+          return '<div class="package-row"><img src="' + logo + '" alt="' + escapeCell(platformNames[platform] || platform) + '" width="30" height="30" loading="lazy"><div class="row-content"><strong>' + safeRepository + '</strong><small>' + new Intl.NumberFormat().format(Number(item.request_count || 0)) + ' 次下载请求</small></div>' + target + '</div>';
+        }).join("") : '<p class="muted">暂无下载数据</p>';
+      } catch (error) { body.innerHTML = '<p class="muted">下载排行榜加载失败：'+escapeCell(error.message)+'</p>'; }
     }
     async function loadVirusTotalDisplay() {
       const list = document.getElementById("virustotal-display-list");
@@ -639,7 +633,7 @@ export function renderHomePage(options: HomePageOptions): string {
         list.innerHTML = items.length ? items.map(item => {
           const hash = String(item.sha256 || "");
           if (!/^[a-f0-9]{64}$/i.test(hash)) return "";
-          return '<div class="package-row"><div style="flex:1;min-width:0"><strong><code>' + escapeCell(hash) + '</code></strong><small>' + new Intl.NumberFormat().format(Number(item.displays || 0)) + ' 次展示</small></div><a href="https://www.virustotal.com/gui/file/' + encodeURIComponent(hash) + '" target="_blank" rel="noopener">查看 ↗</a></div>';
+          return '<div class="package-row"><img src="/assets/virustotal.svg" alt="VirusTotal" width="30" height="30" loading="lazy"><div class="row-content"><strong><code title="' + escapeCell(hash) + '">' + escapeCell(hash.slice(0, 12)) + '…</code></strong><small>' + new Intl.NumberFormat().format(Number(item.displays || 0)) + ' 次展示</small></div><a href="https://www.virustotal.com/gui/file/' + encodeURIComponent(hash) + '" target="_blank" rel="noopener">查看 ↗</a></div>';
         }).join("") || '<p class="muted">暂无 VT 展示记录</p>' : '<p class="muted">暂无 VT 展示记录</p>';
       } catch (error) {
         list.innerHTML = '<p class="muted">VT 展示量暂时无法加载：' + escapeCell(error.message) + '</p>';
@@ -777,6 +771,7 @@ export function renderHomePage(options: HomePageOptions): string {
         const badgeValue = document.getElementById("badge-value");
         const badgeRange = document.getElementById("badge-range");
         const badgeFormat = document.getElementById("badge-format");
+        const badgeProvider = document.getElementById("badge-provider");
         const badgeResult = document.getElementById("badge-result");
         let generatedBadge = null;
         function updateBadgeFields() {
@@ -784,12 +779,18 @@ export function renderHomePage(options: HomePageOptions): string {
           const type = badgeType.value;
           const isDownloads = type === "downloads";
           const isNpm = type === "npm";
+          const provider = badgeProvider ? badgeProvider.value : "native";
+          if (badgeProvider) badgeProvider.disabled = type === "virustotal";
+          if (badgeProvider && type === "virustotal") badgeProvider.value = "shields";
           document.getElementById("badge-range-label").hidden = !isNpm;
           badgeRange.hidden = !isNpm;
           document.getElementById("badge-value-label").textContent = isDownloads ? "仓库地址" : isNpm ? "NPM 包名" : "SHA256";
           badgeValue.placeholder = isDownloads ? "例如 https://github.com/dtapps/release-download-stats" : isNpm ? "例如 vue 或 @scope/package" : "输入 64 位 SHA256";
           badgeValue.inputMode = isNpm ? "text" : "text";
           if (generatedBadge) badgeResult.hidden = true;
+          const status = document.getElementById("badge-status");
+          if (status && type === "virustotal") status.textContent = "VirusTotal 使用 Shields.io endpoint 展示本站提供的 JSON 数据。";
+          else if (status) status.textContent = provider === "shields" && isNpm ? "Shields.io 的 NPM 徽章支持累计、近 7 天和近 30 天。" : "可选择本站原生徽章或 Shields.io 样式。";
         }
         function renderBadgeCode() {
           if (!generatedBadge || !badgeFormat) return;
@@ -813,6 +814,7 @@ export function renderHomePage(options: HomePageOptions): string {
           const type = badgeType.value;
           const value = badgeValue.value.trim();
           const origin = location.origin;
+          const provider = badgeProvider ? badgeProvider.value : "native";
           let image = "";
           let target = "";
           let alt = "";
@@ -834,7 +836,18 @@ export function renderHomePage(options: HomePageOptions): string {
               return;
             }
             const packagePath = value.split("/").map(encodeURIComponent).join("/");
-            image = origin + "/npm/" + packagePath + "?range=" + encodeURIComponent(badgeRange.value);
+            const range = badgeRange.value;
+            if (provider === "shields") {
+              const shieldsRange = {"total":"dt","7d":"dw","30d":"dm"}[range];
+              if (!shieldsRange) {
+                document.getElementById("badge-status").textContent = "Shields.io 的 NPM 徽章仅支持历史累计、近 7 天和近 30 天，请调整统计范围。";
+                badgeResult.hidden = true;
+                return;
+              }
+              image = "https://img.shields.io/npm/" + shieldsRange + "/" + packagePath;
+            } else {
+              image = origin + "/npm/" + packagePath + "?range=" + encodeURIComponent(range);
+            }
             target = "https://www.npmjs.com/package/" + value.split("/").map(encodeURIComponent).join("/");
             alt = "NPM downloads";
           } else {
@@ -865,7 +878,10 @@ export function renderHomePage(options: HomePageOptions): string {
               return;
             }
             const encodedRepo = [owner, name].map(encodeURIComponent).join("/");
-            image = origin + "/badge/" + host + "/" + encodedRepo;
+            const repositoryPath = "/" + encodedRepo;
+            image = provider === "shields"
+              ? "https://img.shields.io/endpoint?url=" + encodeURIComponent(origin + "/shields.json?platform=" + encodeURIComponent(host) + "&repository=" + encodeURIComponent(repositoryPath))
+              : origin + "/badge/" + host + "/" + encodedRepo;
             target = "https://" + host + "/" + encodedRepo;
             const platformNames = { "github.com": "GitHub", "cnb.cool": "CNB", "gitea.com": "Gitea", "gitlab.com": "GitLab", "gitee.com": "Gitee", "gitcode.com": "GitCode" };
             alt = platformNames[host] + " downloads";
@@ -883,6 +899,7 @@ export function renderHomePage(options: HomePageOptions): string {
           badgeType.dataset.bound = "1";
           badgeType.addEventListener("change", updateBadgeFields);
           badgeFormat.addEventListener("change", renderBadgeCode);
+          if (badgeProvider) badgeProvider.addEventListener("change", function () { updateBadgeFields(); });
           document.getElementById("badge-generate").addEventListener("click", generateBadge);
           badgeValue.addEventListener("keydown", function (event) { if (event.key === "Enter") generateBadge(); });
           updateBadgeFields();
