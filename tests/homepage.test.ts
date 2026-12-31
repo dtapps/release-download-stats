@@ -48,4 +48,26 @@ describe("homepage visitor IP information", () => {
     expect(html).toContain('%3C/script%3E');
     expect(html).not.toContain('<script>alert(1)</script>');
   });
+
+  it.each([
+    ["Cloudflare Workers + D1", undefined],
+    ["Cloudflare Workers + D1", "https://cf-ip.dtapp.net/"],
+    ["EdgeOne Pages + Blob", "https://eo-ip.dtapp.net/"],
+    ["Alibaba Cloud ESA + EdgeKV", "https://esa-ip.dtapp.net/"],
+  ] as const)("renders syntactically valid inline JavaScript for %s", (platform, visitorIpUrl) => {
+    const html = renderHomePage({
+      ...baseOptions,
+      platform,
+      visitorIpUrl,
+    });
+    const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+      .map((match) => match[1])
+      .filter((script) => script.trim().length > 0);
+
+    expect(scripts.length).toBeGreaterThan(0);
+    for (const script of scripts) {
+      expect(() => new Function(script)).not.toThrow();
+    }
+  });
+
 });
