@@ -24,6 +24,16 @@ describe("first-party SVG assets", () => {
     expect(svg).not.toContain("google.com");
   });
 
+  it("serves the official VirusTotal brand mark instead of a text placeholder", async () => {
+    const response = handleAssetRequest(new Request("https://stats.example.com/assets/virustotal.svg"));
+    const svg = await response?.text();
+
+    expect(svg).toContain('viewBox="0 0 24 24"');
+    expect(svg).toContain('fill="#394EFF"');
+    expect(svg).toContain('aria-labelledby="virustotal-title"');
+    expect(svg).not.toContain(">VT<");
+  });
+
   it("supports HEAD without returning an SVG body", async () => {
     const response = handleAssetRequest(new Request("https://stats.example.com/assets/npm.svg", { method: "HEAD" }));
 
