@@ -1,4 +1,4 @@
-const SHARDS = 32;
+const SHARDS = 16;
 const PREFIX = "service-usage:v1:";
 
 function json(data, method = "GET") {
