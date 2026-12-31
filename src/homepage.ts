@@ -440,44 +440,11 @@ export function renderHomePage(options: HomePageOptions): string {
           <a href="${base}/total">总计徽章 ↗</a>
         </div>
       </article>
-      <article class="card">
-        <h2>1. 接入下载中转</h2>
-        <p>把原始 HTTPS 下载链接放到服务域名后面，并在中间加一个斜杠：</p>
-        <pre>${base}/https://github.com/owner/repo/releases/download/v1.0.0/file.zip</pre>
-        <p>支持 GitHub、CNB、Gitea、GitLab、Gitee、GitCode。GET 请求会计数并跳转源站；HEAD 和直接访问源站不计数。</p>
-      </article>
-      <article class="card">
-        <h2>2. 在 README 中显示徽章</h2>
-        <p>将示例中的仓库路径替换为你的真实仓库：</p>
-        <pre>![下载请求数](${base}/badge/github.com/owner/repo)</pre>
-        <p>徽章显示经过此服务的中转请求数，不代表文件已完整下载。</p>
-      </article>
-      <article class="card">
-        <h2>3. 本服务原生徽章预览</h2>
-        <p>下面对比同名的 GitHub 与 CNB 仓库。徽章由本服务直接生成，不依赖 Shields.io。</p>
-        <h3>GitHub：dtapps/certflow</h3>
-        <p><a href="${base}/badge/github.com/dtapps/certflow"><img src="${base}/badge/github.com/dtapps/certflow" alt="GitHub certflow 下载请求数"></a></p>
-        <p>复制到 README：</p>
-        <pre>![GitHub certflow 下载请求数](${rawBase}/badge/github.com/dtapps/certflow)</pre>
-        <h3>CNB：dtapp/certflow</h3>
-        <p><a href="${base}/badge/cnb.cool/dtapp/certflow"><img src="${base}/badge/cnb.cool/dtapp/certflow" alt="CNB certflow 下载请求数"></a></p>
-        <p>复制到 README：</p>
-        <pre>![CNB certflow 下载请求数](${rawBase}/badge/cnb.cool/dtapp/certflow)</pre>
-        <p class="muted">两边分别统计经过当前服务中转的请求数，互不合并；没有中转请求时显示 0 属于正常情况。</p>
-      </article>
-      <article class="card">
-        <h2>4. 使用 Shields.io 徽章</h2>
-        <p>可在下方 README 徽章生成器中选择 Shields.io，生成对应的引用代码。</p>
-      </article>
-      <article class="card">
-        <h2>4. 查看单仓库数据</h2>
-        <p>JSON 接口可供脚本、仪表盘或其他程序读取：</p>
-        <pre>${base}/stats/github.com/owner/repo.json</pre>
-        <div class="links">
-          <a href="${base}/stats/github.com/owner/repo.json">查看示例接口 ↗</a>
-        </div>
-        <p class="muted">示例路径中的 owner/repo 需要替换成实际仓库；未出现过的仓库会返回 0。</p>
-      </article>
+
+
+
+
+
       <article class="card" id="npm-stats">
         <h2>NPM 包下载量</h2>
         <p>通过 NPM 官方 Downloads API 获取公开包下载量，与 Release 中转请求统计相互独立。</p>
@@ -485,14 +452,8 @@ export function renderHomePage(options: HomePageOptions): string {
         <p class="muted">数据范围：NPM 可查询历史累计（自 2015-01-10 起）。</p>
       </article>
       <article class="card" id="virustotal-card">
-        <h2 id="virustotal">VirusTotal 文件展示</h2>
-        <p>通过 CSSNR 的 VirusTotal SVG 徽章服务按 SHA256 获取扫描统计，无需 VirusTotal API Key。接口会缓存成功结果 24 小时；上游暂时不可用时，可回退使用 7 天内的成功缓存。</p>
-        <p>JSON 接口：</p>
-        <pre>${base}/vt/&lt;sha256&gt;.json</pre>
-        <p class="muted">返回恶意 / 可疑 / 未检测数量。上游 Error 404 等异常徽章不会被当成零检测结果。</p>
-        <h3>VirusTotal 文件展示量</h3>
-        <p class="muted">按 SHA256 统计本站 VT 文件展示请求次数，点击可查看 VirusTotal 官方详情。</p>
-        <div id="virustotal-display-list"><div class="package-row"><strong>正在加载 VT 展示量…</strong></div></div>
+        <h2 id="virustotal">VirusTotal 文件展示量</h2>
+        <div id="virustotal-display-list"><div class="package-row"><strong>正在加载…</strong></div></div>
       </article>
       <article class="card wide" id="badge-generator">
         <h2>README 徽章生成器</h2>
