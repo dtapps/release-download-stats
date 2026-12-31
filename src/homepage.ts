@@ -656,7 +656,8 @@ export function renderHomePage(options: HomePageOptions): string {
             window.clearTimeout(scrollEndTimer);
             scrollEndTimer = null;
           }
-          updateActiveNavigation();
+          // Keep the clicked item active after programmatic scrolling finishes.
+          // Recomputing here can immediately override the user's explicit selection.
         }
         if (navigationLinks.length && !document.documentElement.dataset.navigationBound) {
           document.documentElement.dataset.navigationBound = "1";
