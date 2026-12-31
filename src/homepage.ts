@@ -413,7 +413,6 @@ export function renderHomePage(options: HomePageOptions): string {
     .badge-generator-card .field{flex:1 1 220px;width:auto}
     .badge-generator-card .badge-output+.badge-output{margin-top:20px;padding-top:16px;border-top:1px solid #e8edf5}
     @media(max-width:900px){.feature-row{grid-template-columns:minmax(0,1fr)}}
-    .feature-row.virustotal-row{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
     @media(max-width:700px){
       .controls select,.controls button,.field,.action{min-height:36px;padding-top:7px;padding-bottom:7px}
       .copy{min-height:32px;padding:6px 9px}
