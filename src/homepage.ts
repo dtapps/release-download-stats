@@ -261,7 +261,7 @@ export function renderHomePage(options: HomePageOptions): string {
     .badge-preview{display:flex;align-items:center;justify-content:flex-start;min-height:48px;margin-bottom:14px;padding:12px;border:1px dashed #d7e1f0;border-radius:10px;background:#fff}.badge-preview img{max-width:100%;height:20px;object-fit:contain}.badge-preview a{display:inline-flex;align-items:center}
     .package-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #edf0f5}
     .package-row:last-child{border:0}
-    .package-row img{width:30px;height:30px;flex:0 0 30px;border-radius:8px;object-fit:contain}
+    .package-row img{width:30px;height:30px;flex:0 0 30px;padding:3px;border:1px solid #edf0f5;border-radius:8px;background:#fff;object-fit:contain}
     .package-row .row-content{flex:1;min-width:0}
     .package-row strong{display:block;color:#273852;font-size:12px;overflow-wrap:anywhere}
     .package-row small{color:#8a97aa;font-size:10px}
@@ -534,7 +534,7 @@ export function renderHomePage(options: HomePageOptions): string {
           const target = validRepository
             ? '<a href="https://' + escapeCell(platform + repository) + '" target="_blank" rel="noopener">查看 ↗</a>'
             : '<span class="muted">不可用</span>';
-          const logo = allowedHosts.has(platform) ? '/assets/platform-' + platformNames[platform].toLowerCase() + '.svg' : '/assets/stats-logo.svg';
+          const logo = platform === "cnb.cool" ? "https://docs.cnb.build/images/logo/svg/Symbol-Color.svg" : allowedHosts.has(platform) ? '/assets/platform-' + platformNames[platform].toLowerCase() + '.svg' : '/assets/stats-logo.svg';
           return '<div class="package-row"><img src="' + logo + '" alt="' + escapeCell(platformNames[platform] || platform) + '" width="30" height="30" loading="lazy"><div class="row-content"><strong>' + safeRepository + '</strong><small>' + new Intl.NumberFormat().format(Number(item.request_count || 0)) + ' 次下载请求</small></div>' + target + '</div>';
         }).join("") : '<p class="muted">暂无下载数据</p>';
       } catch (error) { body.innerHTML = '<p class="muted">下载排行榜加载失败：'+escapeCell(error.message)+'</p>'; }

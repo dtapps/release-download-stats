@@ -7,7 +7,6 @@ describe("first-party SVG assets", () => {
     ["/assets/npm.svg", "NPM logo"],
     ["/assets/virustotal.svg", "VirusTotal mark"],
     ["/assets/platform-github.svg", "GitHub mark"],
-    ["/assets/platform-cnb.svg", "CNB mark"],
     ["/assets/platform-gitea.svg", "Gitea mark"],
     ["/assets/platform-gitlab.svg", "GitLab mark"],
     ["/assets/platform-gitee.svg", "Gitee mark"],
@@ -32,6 +31,23 @@ describe("first-party SVG assets", () => {
     expect(svg).toContain('fill="#394EFF"');
     expect(svg).toContain('aria-labelledby="virustotal-title"');
     expect(svg).not.toContain(">VT<");
+  });
+
+
+  it.each([
+    ["/assets/platform-github.svg", "GitHub", "#181717"],
+    ["/assets/platform-gitea.svg", "Gitea", "#609926"],
+    ["/assets/platform-gitlab.svg", "GitLab", "#FC6D26"],
+    ["/assets/platform-gitee.svg", "Gitee", "#C71D23"],
+    ["/assets/platform-gitcode.svg", "GitCode", "#DA203E"],
+  ])("serves the %s brand glyph instead of an initials placeholder", async (path, brand, color) => {
+    const response = handleAssetRequest(new Request("https://stats.example.com" + path));
+    const svg = await response?.text();
+
+    expect(svg).toContain('<svg role="img" viewBox="0 0 24 24"');
+    expect(svg).toContain("<title>" + brand + "</title>");
+    expect(svg).toContain('fill="' + color + '"');
+    expect(svg).not.toMatch(/<text\b/);
   });
 
   it("supports HEAD without returning an SVG body", async () => {
