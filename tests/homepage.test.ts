@@ -157,6 +157,10 @@ describe("README badge generator", () => {
     expect(html).toContain("https://img.shields.io/endpoint?url=");
     expect(html).toContain("https://www.virustotal.com/gui/file/");
     expect(html).toContain("SHA256 必须是 64 位十六进制字符串。");
-    expect(html).toContain("GitHub 仓库请使用 owner/repo 格式。");
+    expect(html).toContain('type="url" autocomplete="url"');
+    expect(html).toContain('new URL(value)');
+    expect(html).toContain('new Set(["github.com", "cnb.cool", "gitea.com", "gitlab.com", "gitee.com", "gitcode.com"])');
+    expect(html).toContain("请输入完整的 HTTPS 仓库地址。");
+    expect(html).not.toContain("GitHub 仓库请使用 owner/repo 格式。");
   });
 });
