@@ -227,10 +227,11 @@ async function getHistoricalTotal(store, packageName, packageHash) {
 
     try {
       const point = await fetchPoint(chunk.start + ":" + chunk.end, packageName);
+      if (!point) return null;
       const value = {
         start: chunk.start,
         end: chunk.end,
-        downloads: point ? point.downloads : 0,
+        downloads: point.downloads,
         fetchedAt: new Date(now).toISOString(),
       };
       await writeCache(store, key, value);
