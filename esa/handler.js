@@ -1,4 +1,5 @@
 import { handleFaviconRequest } from "../src/favicon.js";
+import { handleAssetRequest } from "../src/assets.js";
 import { renderHomePage } from "../src/homepage.js";
 import { handleVirusTotalRequest } from "../src/virustotal.js";
 import { handleNpmRequest } from "../src/npm-downloads.js";
@@ -185,6 +186,8 @@ function safelyTrackUsage(kv, context, service, identifier, method, response) {
 async function handleRequest(request, env, context) {
   const url = new URL(request.url);
   const method = request.method;
+  const assetResponse = handleAssetRequest(request);
+  if (assetResponse) return assetResponse;
   const faviconResponse = await handleFaviconRequest(request);
   if (faviconResponse) return faviconResponse;
   // Keep the CAPTCHA verification request on the homepage URI so it matches an ESA rule protecting "/".
