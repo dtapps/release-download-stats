@@ -222,6 +222,8 @@ describe("README badge generator", () => {
     expect(html).toContain('origin + "/vt/" + hash + ".svg"');
     expect(html).toContain('origin + "/vt/" + hash + ".json"');
     expect(html).toContain('nativeBadge = {image:origin + "/vt/" + hash + ".svg",target,alt}');
+    expect(html).not.toContain('document.getElementById("badge-native-output").hidden = true');
+    expect(html).not.toContain("VirusTotal 目前通过 Shields.io endpoint 生成徽章。");
     expect(html).toContain("https://img.shields.io/endpoint?url=");
     expect(html).toContain("https://www.virustotal.com/gui/file/");
     expect(html).toContain("SHA256 必须是 64 位十六进制字符串。");

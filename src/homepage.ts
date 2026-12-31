@@ -750,7 +750,7 @@ export function renderHomePage(options: HomePageOptions): string {
           if (generatedBadges) badgeResult.hidden = true;
           const status = document.getElementById("badge-status");
           if (status) status.textContent = type === "virustotal"
-            ? "VirusTotal 目前通过 Shields.io endpoint 生成徽章。"
+            ? "点击生成后，同时输出本站原生和 Shields.io 两种徽章。"
             : "点击生成后，同时输出本站原生和 Shields.io 两种徽章。";
         }
         function formatBadgeCode(badge) {
@@ -863,11 +863,6 @@ export function renderHomePage(options: HomePageOptions): string {
           note.hidden = true;
           if (type === "npm" && !shieldsBadge) {
             note.textContent = "Shields.io 官方 NPM 徽章仅支持历史累计、近 7 天和近 30 天；当前范围仍可使用本站原生徽章。";
-            note.hidden = false;
-          }
-          if (type === "virustotal") {
-            document.getElementById("badge-native-output").hidden = true;
-            note.textContent = "VirusTotal 目前没有本站原生 SVG 徽章接口，因此提供 Shields.io endpoint 方式。";
             note.hidden = false;
           }
           badgeResult.hidden = false;
