@@ -254,6 +254,7 @@ export function renderHomePage(options: HomePageOptions): string {
     .result-line code{flex:1;min-width:0;overflow-wrap:anywhere}
     .copy{flex:0 0 auto;border:1px solid #dce4ef;border-radius:8px;background:#fff;padding:8px 10px;color:#355b9e;font-size:11px;cursor:pointer}
     .icon-preview{width:42px;height:42px;object-fit:contain;border:1px solid #e5eaf2;border-radius:10px;background:#fff;padding:5px}
+    .badge-preview{display:flex;align-items:center;justify-content:flex-start;min-height:48px;margin-bottom:14px;padding:12px;border:1px dashed #d7e1f0;border-radius:10px;background:#fff}.badge-preview img{max-width:100%;height:20px;object-fit:contain}.badge-preview a{display:inline-flex;align-items:center}
     .package-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #edf0f5}
     .package-row:last-child{border:0}
     .package-row img{width:30px;height:30px;border-radius:8px}
@@ -407,7 +408,7 @@ export function renderHomePage(options: HomePageOptions): string {
 </head>
 <body>
   <main class="wrap">
-    <header class="topbar"><div class="topbar-inner"><a class="brand" href="#top"><img class="brand-icon" src="/assets/stats-logo.svg" alt="" width="36" height="36">Stats</a><nav class="nav" id="main-nav"><a class="active" href="#top">概览</a><a href="#download-stats">下载统计</a><a href="#npm-stats">NPM</a><a href="#virustotal">VirusTotal</a><a href="#icon-generator">图标生成</a><a href="#api-docs">API 文档</a></nav><span class="pill ${statusClass}"><span class="dot"></span>${options.storageOk ? "服务正常" : "存储异常"}</span></div></header>
+    <header class="topbar"><div class="topbar-inner"><a class="brand" href="#top"><img class="brand-icon" src="/assets/stats-logo.svg" alt="" width="36" height="36">Stats</a><nav class="nav" id="main-nav"><a class="active" href="#top">概览</a><a href="#download-stats">下载统计</a><a href="#npm-stats">NPM</a><a href="#badge-generator">徽章生成</a><a href="#virustotal">VirusTotal</a><a href="#icon-generator">图标生成</a><a href="#api-docs">API 文档</a></nav><span class="pill ${statusClass}"><span class="dot"></span>${options.storageOk ? "服务正常" : "存储异常"}</span></div></header>
     <div id="top"></div>
     ${captchaEnabled ? '<section class="card wide" id="esa-captcha-gate"><h2>请先完成人机验证</h2><p>每次打开首页都需要重新验证；验签成功后才会显示首页内容。</p>' + captchaMarkup + '</section><div id="homepage-content" hidden></div><template id="homepage-template">' : '<div id="homepage-content">'}
     <section class="hero">
@@ -423,7 +424,7 @@ export function renderHomePage(options: HomePageOptions): string {
 
     <section class="metrics" aria-label="服务概览指标"><article class="metric-card"><div class="metric-label">累计请求</div><div class="metric">${total}</div><div class="metric-note">GET 中转请求</div></article><article class="metric-card"><div class="metric-label">统计仓库</div><div class="metric" id="repository-count">—</div><div class="metric-note">已产生请求的仓库</div></article><article class="metric-card"><div class="metric-label">NPM 包</div><div class="metric">2</div><div class="metric-note">支持 NPM 统计</div></article><article class="metric-card"><div class="metric-label">存储状态</div><div class="metric" style="color:${options.storageOk ? "#16a34a" : "#dc2626"}">${options.storageOk ? "正常" : "异常"}</div><div class="metric-note">${statusText}</div></article></section>
 
-    <section class="card shortcuts" aria-label="功能导航"><div class="section-heading"><h2>功能导航</h2><span class="muted">快速访问服务功能</span></div><div class="shortcut-grid"><a href="#download-stats"><span>⬇</span><strong>下载统计</strong><small>查看仓库请求量</small></a><a href="#npm-stats"><span>▣</span><strong>NPM 下载量</strong><small>统计 NPM 包下载量</small></a><a href="#virustotal"><span>✓</span><strong>VirusTotal</strong><small>查询文件安全信息</small></a><a href="#icon-generator"><span>✦</span><strong>图标生成</strong><small>生成网站图标地址</small></a><a href="#leaderboard-body"><span>♜</span><strong>请求排行</strong><small>查看下载排行榜</small></a><a href="#api-docs"><span>⌘</span><strong>API 文档</strong><small>查看接口用法</small></a></div></section>
+    <section class="card shortcuts" aria-label="功能导航"><div class="section-heading"><h2>功能导航</h2><span class="muted">快速访问服务功能</span></div><div class="shortcut-grid"><a href="#download-stats"><span>⬇</span><strong>下载统计</strong><small>查看仓库请求量</small></a><a href="#npm-stats"><span>▣</span><strong>NPM 下载量</strong><small>统计 NPM 包下载量</small></a><a href="#badge-generator"><span>◇</span><strong>徽章生成</strong><small>生成 README 引用代码</small></a><a href="#virustotal"><span>✓</span><strong>VirusTotal</strong><small>查询文件安全信息</small></a><a href="#icon-generator"><span>✦</span><strong>图标生成</strong><small>生成网站图标地址</small></a><a href="#leaderboard-body"><span>♜</span><strong>请求排行</strong><small>查看下载排行榜</small></a><a href="#api-docs"><span>⌘</span><strong>API 文档</strong><small>查看接口用法</small></a></div></section>
 
     <section class="grid">
       <article class="card" id="download-stats">
@@ -494,6 +495,46 @@ export function renderHomePage(options: HomePageOptions): string {
         <div id="npm-package-list"><div class="package-row"><strong>正在加载 NPM 统计…</strong></div></div>
         <p class="muted">数据范围：NPM 可查询历史累计（自 2015-01-10 起）。</p>
       </article>
+      <article class="card wide" id="badge-generator">
+        <h2>README 徽章生成器</h2>
+        <p>选择数据类型并填写标识，即可预览徽章并生成 Markdown、HTML、reStructuredText 或 AsciiDoc 代码。所有徽章均使用本站现有数据接口。</p>
+        <div class="controls">
+          <label for="badge-type">徽章类型</label>
+          <select id="badge-type">
+            <option value="downloads">下载统计（GitHub / CNB 中转请求）</option>
+            <option value="npm">NPM 包下载量</option>
+            <option value="virustotal">VirusTotal 文件安全</option>
+          </select>
+          <label for="badge-format">代码格式</label>
+          <select id="badge-format">
+            <option value="markdown">Markdown</option>
+            <option value="html">HTML</option>
+            <option value="rst">reStructuredText</option>
+            <option value="asciidoc">AsciiDoc</option>
+          </select>
+        </div>
+        <div class="controls" id="badge-provider-row">
+          <label for="badge-provider">仓库平台</label>
+          <select id="badge-provider"><option value="github">GitHub</option><option value="cnb">CNB</option></select>
+        </div>
+        <div class="controls">
+          <label for="badge-value" id="badge-value-label">仓库路径</label>
+          <input class="field" id="badge-value" type="text" autocomplete="off" placeholder="例如 dtapps/release-download-stats">
+          <label for="badge-range" id="badge-range-label" hidden>统计范围</label>
+          <select id="badge-range" hidden>
+            <option value="total">历史累计</option><option value="1d">近 1 天</option><option value="7d">近 7 天</option><option value="30d">近 30 天</option><option value="1y">近 1 年</option><option value="18m">近 18 个月</option>
+          </select>
+        </div>
+        <div class="controls"><button class="action" id="badge-generate" type="button">生成徽章</button><span class="muted" id="badge-status" role="status" aria-live="polite">输入仓库路径、NPM 包名或 64 位 SHA256。</span></div>
+        <div class="result-box" id="badge-result" hidden>
+          <div class="badge-preview"><a id="badge-preview-link" href="#" target="_blank" rel="noopener"><img id="badge-preview-image" alt="徽章预览"></a></div>
+          <div class="result-line"><strong>徽章图片 URL</strong><button class="copy" type="button" data-copy="badge-image-url">复制 URL</button></div>
+          <pre id="badge-image-url"></pre>
+          <div class="result-line"><strong>引用代码</strong><button class="copy" type="button" data-copy="badge-code">复制代码</button></div>
+          <pre id="badge-code"></pre>
+        </div>
+        <p class="muted">说明：本站下载统计记录的是经过本站中转的 GET 请求，不等于 GitHub/CNB 官方 Release 下载量。VirusTotal 使用 SHA256 查询结果；NPM 支持历史累计及时间范围。</p>
+      </article>
       <article class="card" id="icon-generator">
         <h2>网站图标生成器</h2>
         <p>输入网站域名，生成可直接用于 README、HTML 或其他项目的图标地址。支持第三方图标服务和本站图标代理。</p>
@@ -527,7 +568,7 @@ export function renderHomePage(options: HomePageOptions): string {
     </section>
     ${visitorInfoMarkup}
     <footer class="foot">Stats · 自统计下载中转服务</footer>
-    <nav class="mobile-dock" aria-label="快捷导航"><a href="#top"><span>⌂</span>概览</a><a href="#download-stats"><span>↧</span>统计</a><a href="#npm-stats"><span>▣</span>NPM</a><a href="#icon-generator"><span>✦</span>更多</a></nav>
+    <nav class="mobile-dock" aria-label="快捷导航"><a href="#top"><span>⌂</span>概览</a><a href="#download-stats"><span>↧</span>统计</a><a href="#npm-stats"><span>▣</span>NPM</a><a href="#badge-generator"><span>◇</span>徽章</a><a href="#icon-generator"><span>✦</span>更多</a></nav>
     ${captchaEnabled ? '</template>' : '</div>'}
   </main>
   <script>
@@ -707,6 +748,105 @@ export function renderHomePage(options: HomePageOptions): string {
               return '<div class="package-row"><img src="/assets/npm.svg" alt="NPM" width="30" height="30" loading="lazy"><div style="flex:1;min-width:0"><strong>' + item.name + '</strong><small>' + new Intl.NumberFormat().format(count) + ' 次 · 历史累计</small></div><a href="https://www.npmjs.com/package/' + encodeURIComponent(item.name).replace(/%2F/g,"/") + '" target="_blank" rel="noopener">查看 ↗</a></div>';
             }).join("");
           }).catch(function () { npmList.innerHTML = '<p class="muted">NPM 统计暂时无法加载，请稍后重试或直接访问 <a href="/npm/@dtapp/ci-templates?format=json">JSON 接口</a>。</p>'; });
+        }
+        const badgeType = document.getElementById("badge-type");
+        const badgeProvider = document.getElementById("badge-provider");
+        const badgeValue = document.getElementById("badge-value");
+        const badgeRange = document.getElementById("badge-range");
+        const badgeFormat = document.getElementById("badge-format");
+        const badgeResult = document.getElementById("badge-result");
+        let generatedBadge = null;
+        function updateBadgeFields() {
+          if (!badgeType) return;
+          const type = badgeType.value;
+          const isDownloads = type === "downloads";
+          const isNpm = type === "npm";
+          document.getElementById("badge-provider-row").hidden = !isDownloads;
+          document.getElementById("badge-range-label").hidden = !isNpm;
+          badgeRange.hidden = !isNpm;
+          document.getElementById("badge-value-label").textContent = isDownloads ? "仓库路径" : isNpm ? "NPM 包名" : "SHA256";
+          badgeValue.placeholder = isDownloads ? (badgeProvider.value === "github" ? "例如 dtapps/release-download-stats" : "例如 dtapp/release-download-stats") : isNpm ? "例如 vue 或 @scope/package" : "输入 64 位 SHA256";
+          badgeValue.inputMode = isNpm ? "text" : "text";
+          if (generatedBadge) badgeResult.hidden = true;
+        }
+        function renderBadgeCode() {
+          if (!generatedBadge || !badgeFormat) return;
+          const image = generatedBadge.image;
+          const target = generatedBadge.target;
+          const alt = generatedBadge.alt;
+          let code;
+          if (badgeFormat.value === "html") {
+            code = '<a href="' + target + '"><img src="' + image + '" alt="' + alt + '"></a>';
+          } else if (badgeFormat.value === "rst") {
+            code = '.. image:: ' + image + '\n   :target: ' + target + '\n   :alt: ' + alt;
+          } else if (badgeFormat.value === "asciidoc") {
+            code = 'image:' + image + '[' + alt + ',link=' + target + ']';
+          } else {
+            code = '[![' + alt + '](' + image + ')](' + target + ')';
+          }
+          document.getElementById("badge-code").textContent = code;
+        }
+        function generateBadge() {
+          if (!badgeType || !badgeValue) return;
+          const type = badgeType.value;
+          const value = badgeValue.value.trim();
+          const origin = location.origin;
+          let image = "";
+          let target = "";
+          let alt = "";
+          if (type === "virustotal") {
+            if (!/^[a-f0-9]{64}$/i.test(value)) {
+              document.getElementById("badge-status").textContent = "SHA256 必须是 64 位十六进制字符串。";
+              badgeResult.hidden = true;
+              return;
+            }
+            const hash = value.toLowerCase();
+            image = "https://img.shields.io/endpoint?url=" + encodeURIComponent(origin + "/vt/" + hash + ".json");
+            target = "https://www.virustotal.com/gui/file/" + hash;
+            alt = "VirusTotal";
+          } else if (type === "npm") {
+            const validPackage = /^(?:@[a-z0-9][a-z0-9._~-]*\/)?[a-z0-9][a-z0-9._~-]*$/i.test(value) && value.length <= 214 && !value.includes("..");
+            if (!validPackage || (value.startsWith("@") && value.split("/").length !== 2)) {
+              document.getElementById("badge-status").textContent = "请输入有效的 NPM 包名，例如 vue 或 @scope/package。";
+              badgeResult.hidden = true;
+              return;
+            }
+            const packagePath = value.split("/").map(encodeURIComponent).join("/");
+            image = origin + "/npm/" + packagePath + "?range=" + encodeURIComponent(badgeRange.value);
+            target = "https://www.npmjs.com/package/" + value.split("/").map(encodeURIComponent).join("/");
+            alt = "NPM downloads";
+          } else {
+            const provider = badgeProvider.value;
+            const parts = value.replace(/^\/+|\/+$/g, "").split("/");
+            const validRepo = parts.length >= 2 && parts.every(part => /^[A-Za-z0-9._-]+$/.test(part) && part !== "." && part !== "..") && (provider !== "github" || parts.length === 2);
+            if (!validRepo) {
+              document.getElementById("badge-status").textContent = provider === "github" ? "GitHub 仓库请使用 owner/repo 格式。" : "CNB 仓库请使用 namespace/repo 格式。";
+              badgeResult.hidden = true;
+              return;
+            }
+            const host = provider === "github" ? "github.com" : "cnb.cool";
+            const encodedRepo = parts.map(encodeURIComponent).join("/");
+            image = origin + "/badge/" + host + "/" + encodedRepo;
+            target = (provider === "github" ? "https://github.com/" : "https://cnb.cool/") + encodedRepo;
+            alt = (provider === "github" ? "GitHub" : "CNB") + " downloads";
+          }
+          generatedBadge = { image:image, target:target, alt:alt };
+          document.getElementById("badge-preview-image").src = image;
+          document.getElementById("badge-preview-image").alt = alt;
+          document.getElementById("badge-preview-link").href = target;
+          document.getElementById("badge-image-url").textContent = image;
+          renderBadgeCode();
+          badgeResult.hidden = false;
+          document.getElementById("badge-status").textContent = "徽章代码已生成。";
+        }
+        if (badgeType && !badgeType.dataset.bound) {
+          badgeType.dataset.bound = "1";
+          badgeType.addEventListener("change", updateBadgeFields);
+          badgeProvider.addEventListener("change", updateBadgeFields);
+          badgeFormat.addEventListener("change", renderBadgeCode);
+          document.getElementById("badge-generate").addEventListener("click", generateBadge);
+          badgeValue.addEventListener("keydown", function (event) { if (event.key === "Enter") generateBadge(); });
+          updateBadgeFields();
         }
         const generate = document.getElementById("icon-generate");
         if (generate && !generate.dataset.bound) {
