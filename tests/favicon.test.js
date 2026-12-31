@@ -61,6 +61,31 @@ describe("favicon endpoint", () => {
     expect(await response.text()).toBe("");
   });
 
+  
+  it.each([
+    ["/favicon.svg", "#4388ff"],
+    ["/assets/npm.svg", "#cb3837"],
+  ])("serves the first-party static asset %s without an upstream request", async (path, expectedColor) => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await handleFaviconRequest(new Request("https://example.test" + path));
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toContain("image/svg+xml");
+    expect(response.headers.get("cache-control")).toContain("s-maxage=604800");
+    expect(await response.text()).toContain(expectedColor);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("supports HEAD for first-party static assets", async () => {
+    const response = await handleFaviconRequest(new Request("https://example.test/assets/npm.svg", { method: "HEAD" }));
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toContain("image/svg+xml");
+    expect(await response.text()).toBe("");
+  });
+
   it("does not handle unrelated routes", async () => {
     const response = await handleFaviconRequest(new Request("https://example.test/health"));
     expect(response).toBeNull();
