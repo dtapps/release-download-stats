@@ -30,7 +30,7 @@ describe("homepage branding and request history", () => {
 
     expect(html).toContain('<details class="history-details" id="history-details">');
     expect(html).toContain('if (historyDetails.open && !historyLoaded) loadHistory();');
-    expect(html).toContain('if (details && details.open) tasks.push(loadHistory());');
+    expect(html).toContain('if (details && details.open) tasks.push(loadHistory(true));');
     expect(html).not.toContain('<details class="history-details" id="history-details" open>');
   });
 });
