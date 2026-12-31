@@ -814,6 +814,7 @@ export function renderHomePage(options: HomePageOptions): string {
         function renderBadgeCode() {
           if (!generatedBadges || !badgeFormat) return;
           for (const [key, badge] of Object.entries(generatedBadges)) {
+            if (!badge) continue;
             const code = formatBadgeCode(badge);
             document.getElementById("badge-" + key + "-code").textContent = code;
           }
