@@ -684,151 +684,90 @@ export function renderHomePage(options: HomePageOptions): string {
             }).join("");
           }).catch(function () { npmList.innerHTML = '<p class="muted">NPM 统计暂时无法加载，请稍后重试或直接访问 <a href="/npm/@dtapp/ci-templates?format=json">JSON 接口</a>。</p>'; });
         }
-        const badgeType = document.getElementById("badge-type");
-        const badgeValue = document.getElementById("badge-value");
-        const badgeRange = document.getElementById("badge-range");
-        const badgeFormat = document.getElementById("badge-format");
-        const badgeResult = document.getElementById("badge-result");
-        let generatedBadges = null;
-        function updateBadgeFields() {
-          if (!badgeType) return;
-          const type = badgeType.value;
-          const isDownloads = type === "downloads";
-          const isNpm = type === "npm";
-          document.getElementById("badge-range-label").hidden = !isNpm;
-          badgeRange.hidden = !isNpm;
-          document.getElementById("badge-value-label").textContent = isDownloads ? "仓库地址" : isNpm ? "NPM 包名" : "SHA256";
-          badgeValue.placeholder = isDownloads ? "例如 https://github.com/dtapps/release-download-stats" : isNpm ? "例如 vue 或 @scope/package" : "输入 64 位 SHA256";
-          badgeValue.inputMode = "text";
-          if (generatedBadges) badgeResult.hidden = true;
-          const status = document.getElementById("badge-status");
-          if (status) status.textContent = type === "virustotal"
-            ? "点击生成后，同时输出本站原生和 Shields.io 两种徽章。"
-            : "点击生成后，同时输出本站原生和 Shields.io 两种徽章。";
-        }
-        function formatBadgeCode(badge) {
-          const image = badge.image;
-          const target = badge.target;
-          const alt = badge.alt;
-          if (badgeFormat.value === "html") {
-            return '<a href="' + target + '"><img src="' + image + '" alt="' + alt + '"></a>';
+        document.querySelectorAll("[data-badge-generator]").forEach(function (root) {
+          if (root.dataset.bound) return;
+          root.dataset.bound = "1";
+          const type = root.dataset.badgeType;
+          const badgeValue = root.querySelector(".field");
+          const badgeFormat = root.querySelector("select[id$='format']");
+          const badgeRange = root.querySelector("select[id$='range']");
+          const badgeResult = root.querySelector("[data-badge-result]");
+          const status = root.querySelector("[data-badge-status]");
+          const note = root.querySelector("[data-shields-note]");
+          let generatedBadges = null;
+          function formatBadgeCode(badge) {
+            const image = badge.image, target = badge.target, alt = badge.alt;
+            if (badgeFormat.value === "html") return '<a href="' + target + '"><img src="' + image + '" alt="' + alt + '"></a>';
+            if (badgeFormat.value === "rst") return '.. image:: ' + image + '\\n   :target: ' + target + '\\n   :alt: ' + alt;
+            if (badgeFormat.value === "asciidoc") return 'image:' + image + '[' + alt + ',link=' + target + ']';
+            return '[![' + alt + '](' + image + ')](' + target + ')';
           }
-          if (badgeFormat.value === "rst") {
-            return '.. image:: ' + image + '\\n   :target: ' + target + '\\n   :alt: ' + alt;
+          function setBadgeOutput(key, badge) {
+            const section = root.querySelector('[data-badge-output="' + key + '"]');
+            section.hidden = !badge;
+            if (!badge) return;
+            section.querySelector('[data-preview-image="' + key + '"]').src = badge.image;
+            section.querySelector('[data-preview-link="' + key + '"]').href = badge.target;
+            section.querySelector("pre[id$='image-url']").textContent = badge.image;
+            section.querySelector("pre[id$='code']").textContent = formatBadgeCode(badge);
           }
-          if (badgeFormat.value === "asciidoc") {
-            return 'image:' + image + '[' + alt + ',link=' + target + ']';
+          function renderBadgeCode() {
+            if (!generatedBadges) return;
+            for (const [key, badge] of Object.entries(generatedBadges)) {
+              if (badge) root.querySelector('[data-badge-output="' + key + '"] pre[id$="code"]').textContent = formatBadgeCode(badge);
+            }
           }
-          return '[![' + alt + '](' + image + ')](' + target + ')';
-        }
-        function renderBadgeCode() {
-          if (!generatedBadges || !badgeFormat) return;
-          for (const [key, badge] of Object.entries(generatedBadges)) {
-            if (!badge) continue;
-            const code = formatBadgeCode(badge);
-            document.getElementById("badge-" + key + "-code").textContent = code;
+          function generateBadge() {
+            const value = badgeValue.value.trim(), origin = location.origin;
+            let nativeBadge = null, shieldsBadge = null, target = "", alt = "";
+            if (type === "virustotal") {
+              if (!/^[a-f0-9]{64}$/i.test(value)) { status.textContent = "SHA256 必须是 64 位十六进制字符串。"; badgeResult.hidden = true; return; }
+              const hash = value.toLowerCase();
+              target = "https://www.virustotal.com/gui/file/" + hash; alt = "VirusTotal";
+              nativeBadge = {image:origin + "/vt/" + hash + ".svg",target,alt};
+              shieldsBadge = {image:"https://img.shields.io/endpoint?url=" + encodeURIComponent(origin + "/vt/" + hash + ".json"),target,alt};
+            } else if (type === "npm") {
+              const validPackage = /^(?:@[a-z0-9][a-z0-9._~-]*\\/)?[a-z0-9][a-z0-9._~-]*$/i.test(value) && value.length <= 214 && !value.includes("..");
+              if (!validPackage || (value.startsWith("@") && value.split("/").length !== 2)) { status.textContent = "请输入有效的 NPM 包名，例如 vue 或 @scope/package。"; badgeResult.hidden = true; return; }
+              const packagePath = value.split("/").map(encodeURIComponent).join("/");
+              const range = badgeRange.value;
+              target = "https://www.npmjs.com/package/" + packagePath; alt = "NPM downloads";
+              nativeBadge = {image:origin + "/npm/" + packagePath + "?range=" + encodeURIComponent(range),target,alt};
+              const shieldsRange = {"total":"dt","7d":"dw","30d":"dm"}[range];
+              if (shieldsRange) shieldsBadge = {image:"https://img.shields.io/npm/" + shieldsRange + "/" + packagePath,target,alt};
+            } else {
+              const supportedHosts = new Set(["github.com", "cnb.cool", "gitea.com", "gitlab.com", "gitee.com", "gitcode.com"]);
+              let repositoryUrl;
+              try { repositoryUrl = new URL(value); } catch { status.textContent = "请输入完整的 HTTPS 仓库地址。"; badgeResult.hidden = true; return; }
+              const host = repositoryUrl.hostname.toLowerCase(), parts = repositoryUrl.pathname.split("/").filter(Boolean);
+              let owner = "", name = "";
+              try { owner = decodeURIComponent(parts[0] || ""); name = decodeURIComponent(parts[1] || "").replace(/\\.git$/i, ""); } catch {}
+              if (repositoryUrl.protocol !== "https:" || repositoryUrl.username || repositoryUrl.password || repositoryUrl.port ||
+                  !supportedHosts.has(host) || !owner || !name || owner === "." || owner === ".." ||
+                  name === "." || name === ".." || /[\\/\\\\]/.test(owner + name)) {
+                status.textContent = "仓库地址无效，支持 GitHub、CNB、Gitea、GitLab、Gitee 和 GitCode 的 HTTPS 仓库地址。"; badgeResult.hidden = true; return;
+              }
+              const encodedRepo = [owner, name].map(encodeURIComponent).join("/");
+              const repositoryPath = "/" + encodedRepo;
+              target = "https://" + host + "/" + encodedRepo;
+              const platformNames = {"github.com":"GitHub","cnb.cool":"CNB","gitea.com":"Gitea","gitlab.com":"GitLab","gitee.com":"Gitee","gitcode.com":"GitCode"};
+              alt = platformNames[host] + " downloads";
+              nativeBadge = {image:origin + "/badge/" + host + "/" + encodedRepo,target,alt};
+              shieldsBadge = {image:"https://img.shields.io/endpoint?url=" + encodeURIComponent(origin + "/shields.json?platform=" + encodeURIComponent(host) + "&repository=" + encodeURIComponent(repositoryPath)),target,alt};
+            }
+            generatedBadges = {native:nativeBadge,shields:shieldsBadge};
+            setBadgeOutput("native", nativeBadge);
+            setBadgeOutput("shields", shieldsBadge);
+            note.hidden = true;
+            if (type === "npm" && !shieldsBadge) { note.textContent = "Shields.io 官方 NPM 徽章仅支持历史累计、近 7 天和近 30 天；当前范围仍可使用本站原生徽章。"; note.hidden = false; }
+            badgeResult.hidden = false;
+            status.textContent = "徽章代码已同时生成；可分别复制两种方式。";
           }
-        }
-        function setBadgeOutput(key, badge) {
-          const section = document.getElementById("badge-" + key + "-output");
-          section.hidden = !badge;
-          if (!badge) return;
-          document.getElementById("badge-" + key + "-preview-image").src = badge.image;
-          document.getElementById("badge-" + key + "-preview-link").href = badge.target;
-          document.getElementById("badge-" + key + "-image-url").textContent = badge.image;
-          document.getElementById("badge-" + key + "-code").textContent = formatBadgeCode(badge);
-        }
-        function generateBadge() {
-          if (!badgeType || !badgeValue) return;
-          const type = badgeType.value;
-          const value = badgeValue.value.trim();
-          const origin = location.origin;
-          let nativeBadge = null;
-          let shieldsBadge = null;
-          let target = "";
-          let alt = "";
-          if (type === "virustotal") {
-            if (!/^[a-f0-9]{64}$/i.test(value)) {
-              document.getElementById("badge-status").textContent = "SHA256 必须是 64 位十六进制字符串。";
-              badgeResult.hidden = true;
-              return;
-            }
-            const hash = value.toLowerCase();
-            target = "https://www.virustotal.com/gui/file/" + hash;
-            alt = "VirusTotal";
-            nativeBadge = {image:origin + "/vt/" + hash + ".svg",target,alt};
-            shieldsBadge = {image:"https://img.shields.io/endpoint?url=" + encodeURIComponent(origin + "/vt/" + hash + ".json"),target,alt};
-          } else if (type === "npm") {
-            const validPackage = /^(?:@[a-z0-9][a-z0-9._~-]*\\/)?[a-z0-9][a-z0-9._~-]*$/i.test(value) && value.length <= 214 && !value.includes("..");
-            if (!validPackage || (value.startsWith("@") && value.split("/").length !== 2)) {
-              document.getElementById("badge-status").textContent = "请输入有效的 NPM 包名，例如 vue 或 @scope/package。";
-              badgeResult.hidden = true;
-              return;
-            }
-            const packagePath = value.split("/").map(encodeURIComponent).join("/");
-            const range = badgeRange.value;
-            target = "https://www.npmjs.com/package/" + packagePath;
-            alt = "NPM downloads";
-            nativeBadge = {image:origin + "/npm/" + packagePath + "?range=" + encodeURIComponent(range),target,alt};
-            const shieldsRange = {"total":"dt","7d":"dw","30d":"dm"}[range];
-            if (shieldsRange) {
-              shieldsBadge = {image:"https://img.shields.io/npm/" + shieldsRange + "/" + packagePath,target,alt};
-            }
-          } else {
-            const supportedHosts = new Set(["github.com", "cnb.cool", "gitea.com", "gitlab.com", "gitee.com", "gitcode.com"]);
-            let repositoryUrl;
-            try {
-              repositoryUrl = new URL(value);
-            } catch {
-              document.getElementById("badge-status").textContent = "请输入完整的 HTTPS 仓库地址。";
-              badgeResult.hidden = true;
-              return;
-            }
-            const host = repositoryUrl.hostname.toLowerCase();
-            const parts = repositoryUrl.pathname.split("/").filter(Boolean);
-            let owner = "";
-            let name = "";
-            try {
-              owner = decodeURIComponent(parts[0] || "");
-              name = decodeURIComponent(parts[1] || "").replace(/\\.git$/i, "");
-            } catch {
-              // Invalid percent-encoding is rejected below.
-            }
-            if (repositoryUrl.protocol !== "https:" || repositoryUrl.username || repositoryUrl.password || repositoryUrl.port ||
-                !supportedHosts.has(host) || !owner || !name || owner === "." || owner === ".." ||
-                name === "." || name === ".." || /[\\/\\\\]/.test(owner + name)) {
-              document.getElementById("badge-status").textContent = "仓库地址无效，支持 GitHub、CNB、Gitea、GitLab、Gitee 和 GitCode 的 HTTPS 仓库地址。";
-              badgeResult.hidden = true;
-              return;
-            }
-            const encodedRepo = [owner, name].map(encodeURIComponent).join("/");
-            const repositoryPath = "/" + encodedRepo;
-            target = "https://" + host + "/" + encodedRepo;
-            const platformNames = {"github.com":"GitHub","cnb.cool":"CNB","gitea.com":"Gitea","gitlab.com":"GitLab","gitee.com":"Gitee","gitcode.com":"GitCode"};
-            alt = platformNames[host] + " downloads";
-            nativeBadge = {image:origin + "/badge/" + host + "/" + encodedRepo,target,alt};
-            shieldsBadge = {image:"https://img.shields.io/endpoint?url=" + encodeURIComponent(origin + "/shields.json?platform=" + encodeURIComponent(host) + "&repository=" + encodeURIComponent(repositoryPath)),target,alt};
-          }
-          generatedBadges = {native:nativeBadge,shields:shieldsBadge};
-          setBadgeOutput("native", nativeBadge);
-          setBadgeOutput("shields", shieldsBadge);
-          const note = document.getElementById("badge-shields-note");
-          note.hidden = true;
-          if (type === "npm" && !shieldsBadge) {
-            note.textContent = "Shields.io 官方 NPM 徽章仅支持历史累计、近 7 天和近 30 天；当前范围仍可使用本站原生徽章。";
-            note.hidden = false;
-          }
-          badgeResult.hidden = false;
-          document.getElementById("badge-status").textContent = "徽章代码已同时生成；可分别复制两种方式。";
-        }
-        if (badgeType && !badgeType.dataset.bound) {
-          badgeType.dataset.bound = "1";
-          badgeType.addEventListener("change", updateBadgeFields);
+          if (badgeRange) badgeRange.addEventListener("change", function () { if (generatedBadges) badgeResult.hidden = true; });
           badgeFormat.addEventListener("change", renderBadgeCode);
-          document.getElementById("badge-generate").addEventListener("click", generateBadge);
+          root.querySelector("[data-generate-badge]").addEventListener("click", generateBadge);
           badgeValue.addEventListener("keydown", function (event) { if (event.key === "Enter") generateBadge(); });
-          updateBadgeFields();
-        }
+        });
         document.querySelectorAll("[data-copy]").forEach(function (button) {
           if (button.dataset.bound) return;
           button.dataset.bound = "1";
