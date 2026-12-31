@@ -15,8 +15,8 @@ describe("homepage navigation", () => {
     });
 
     expect(html).toContain('<nav class="mobile-dock" aria-label="快捷导航">');
-    const desktopNav = html.match(/<nav class="nav" id="main-nav"[^>]*>([\\s\\S]*?)<\\/nav>/)?.[1] ?? "";
-    const mobileNav = html.match(/<nav class="mobile-dock"[^>]*>([\\s\\S]*?)<\\/nav>/)?.[1] ?? "";
+    const desktopNav = html.match(/<nav class="nav" id="main-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? "";
+    const mobileNav = html.match(/<nav class="mobile-dock"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? "";
     const getNavigationHrefs = (markup: string) => Array.from(markup.matchAll(/href="([^"]+)"/g), (match) => match[1]);
     expect(getNavigationHrefs(desktopNav)).toEqual(getNavigationHrefs(mobileNav));
     expect(desktopNav).toContain('href="#badge-generator"');
