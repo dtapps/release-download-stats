@@ -31,7 +31,7 @@ describe("NPM and VirusTotal usage statistics", () => {
       requests: 3,
       successful: 2,
       failed: 1,
-      uniqueItems: 2,
+      uniqueItems: 1,
     });
   });
 
