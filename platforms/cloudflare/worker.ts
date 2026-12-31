@@ -12,6 +12,7 @@ interface Env {
   STATS_TOKEN?: string;
   VT_CACHE_TTL_HOURS?: string;
   VT_STALE_TTL_HOURS?: string;
+  VISITOR_IP_API_URL?: string;
 }
 
 const JSON_HEADERS = {
@@ -191,6 +192,7 @@ export default {
           storageOk: true,
           totalDownloads: Number(result?.total_downloads ?? 0),
           requestExplorer: true,
+          visitorIpUrl: env.VISITOR_IP_API_URL,
         }), {
           headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
         });
@@ -201,6 +203,7 @@ export default {
           platform: "Cloudflare Workers + D1",
           storageOk: false,
           totalDownloads: 0,
+          visitorIpUrl: env.VISITOR_IP_API_URL,
         }), {
           status: 503,
           headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
