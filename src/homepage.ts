@@ -511,19 +511,15 @@ export function renderHomePage(options: HomePageOptions): string {
             <option value="asciidoc">AsciiDoc</option>
           </select>
         </div>
-        <div class="controls" id="badge-provider-row">
-          <label for="badge-provider">仓库平台</label>
-          <select id="badge-provider"><option value="github">GitHub</option><option value="cnb">CNB</option></select>
-        </div>
         <div class="controls">
-          <label for="badge-value" id="badge-value-label">仓库路径</label>
-          <input class="field" id="badge-value" type="text" autocomplete="off" placeholder="例如 dtapps/release-download-stats">
+          <label for="badge-value" id="badge-value-label">仓库地址</label>
+          <input class="field" id="badge-value" type="url" autocomplete="url" placeholder="例如 https://github.com/dtapps/release-download-stats">
           <label for="badge-range" id="badge-range-label" hidden>统计范围</label>
           <select id="badge-range" hidden>
             <option value="total">历史累计</option><option value="1d">近 1 天</option><option value="7d">近 7 天</option><option value="30d">近 30 天</option><option value="1y">近 1 年</option><option value="18m">近 18 个月</option>
           </select>
         </div>
-        <div class="controls"><button class="action" id="badge-generate" type="button">生成徽章</button><span class="muted" id="badge-status" role="status" aria-live="polite">输入仓库路径、NPM 包名或 64 位 SHA256。</span></div>
+        <div class="controls"><button class="action" id="badge-generate" type="button">生成徽章</button><span class="muted" id="badge-status" role="status" aria-live="polite">输入完整仓库地址、NPM 包名或 64 位 SHA256。</span></div>
         <div class="result-box" id="badge-result" hidden>
           <div class="badge-preview"><a id="badge-preview-link" href="#" target="_blank" rel="noopener"><img id="badge-preview-image" alt="徽章预览"></a></div>
           <div class="result-line"><strong>徽章图片 URL</strong><button class="copy" type="button" data-copy="badge-image-url">复制 URL</button></div>
@@ -739,7 +735,6 @@ export function renderHomePage(options: HomePageOptions): string {
           }).catch(function () { npmList.innerHTML = '<p class="muted">NPM 统计暂时无法加载，请稍后重试或直接访问 <a href="/npm/@dtapp/ci-templates?format=json">JSON 接口</a>。</p>'; });
         }
         const badgeType = document.getElementById("badge-type");
-        const badgeProvider = document.getElementById("badge-provider");
         const badgeValue = document.getElementById("badge-value");
         const badgeRange = document.getElementById("badge-range");
         const badgeFormat = document.getElementById("badge-format");
@@ -750,11 +745,10 @@ export function renderHomePage(options: HomePageOptions): string {
           const type = badgeType.value;
           const isDownloads = type === "downloads";
           const isNpm = type === "npm";
-          document.getElementById("badge-provider-row").hidden = !isDownloads;
           document.getElementById("badge-range-label").hidden = !isNpm;
           badgeRange.hidden = !isNpm;
-          document.getElementById("badge-value-label").textContent = isDownloads ? "仓库路径" : isNpm ? "NPM 包名" : "SHA256";
-          badgeValue.placeholder = isDownloads ? (badgeProvider.value === "github" ? "例如 dtapps/release-download-stats" : "例如 dtapp/release-download-stats") : isNpm ? "例如 vue 或 @scope/package" : "输入 64 位 SHA256";
+          document.getElementById("badge-value-label").textContent = isDownloads ? "仓库地址" : isNpm ? "NPM 包名" : "SHA256";
+          badgeValue.placeholder = isDownloads ? "例如 https://github.com/dtapps/release-download-stats" : isNpm ? "例如 vue 或 @scope/package" : "输入 64 位 SHA256";
           badgeValue.inputMode = isNpm ? "text" : "text";
           if (generatedBadge) badgeResult.hidden = true;
         }
@@ -805,19 +799,37 @@ export function renderHomePage(options: HomePageOptions): string {
             target = "https://www.npmjs.com/package/" + value.split("/").map(encodeURIComponent).join("/");
             alt = "NPM downloads";
           } else {
-            const provider = badgeProvider.value;
-            const parts = value.replace(/^\\/+|\\/+$/g, "").split("/");
-            const validRepo = parts.length >= 2 && parts.every(part => /^[A-Za-z0-9._-]+$/.test(part) && part !== "." && part !== "..") && (provider !== "github" || parts.length === 2);
-            if (!validRepo) {
-              document.getElementById("badge-status").textContent = provider === "github" ? "GitHub 仓库请使用 owner/repo 格式。" : "CNB 仓库请使用 namespace/repo 格式。";
+            const supportedHosts = new Set(["github.com", "cnb.cool", "gitea.com", "gitlab.com", "gitee.com", "gitcode.com"]);
+            let repositoryUrl;
+            try {
+              repositoryUrl = new URL(value);
+            } catch {
+              document.getElementById("badge-status").textContent = "请输入完整的 HTTPS 仓库地址。";
               badgeResult.hidden = true;
               return;
             }
-            const host = provider === "github" ? "github.com" : "cnb.cool";
-            const encodedRepo = parts.map(encodeURIComponent).join("/");
+            const host = repositoryUrl.hostname.toLowerCase();
+            const parts = repositoryUrl.pathname.split("/").filter(Boolean);
+            let owner = "";
+            let name = "";
+            try {
+              owner = decodeURIComponent(parts[0] || "");
+              name = decodeURIComponent(parts[1] || "").replace(/\\.git$/i, "");
+            } catch {
+              // Invalid percent-encoding is rejected below.
+            }
+            if (repositoryUrl.protocol !== "https:" || repositoryUrl.username || repositoryUrl.password || repositoryUrl.port ||
+                !supportedHosts.has(host) || !owner || !name || owner === "." || owner === ".." ||
+                name === "." || name === ".." || /[\\/\\\\]/.test(owner + name)) {
+              document.getElementById("badge-status").textContent = "仓库地址无效，支持 GitHub、CNB、Gitea、GitLab、Gitee 和 GitCode 的 HTTPS 仓库地址。";
+              badgeResult.hidden = true;
+              return;
+            }
+            const encodedRepo = [owner, name].map(encodeURIComponent).join("/");
             image = origin + "/badge/" + host + "/" + encodedRepo;
-            target = (provider === "github" ? "https://github.com/" : "https://cnb.cool/") + encodedRepo;
-            alt = (provider === "github" ? "GitHub" : "CNB") + " downloads";
+            target = "https://" + host + "/" + encodedRepo;
+            const platformNames = { "github.com": "GitHub", "cnb.cool": "CNB", "gitea.com": "Gitea", "gitlab.com": "GitLab", "gitee.com": "Gitee", "gitcode.com": "GitCode" };
+            alt = platformNames[host] + " downloads";
           }
           generatedBadge = { image:image, target:target, alt:alt };
           document.getElementById("badge-preview-image").src = image;
@@ -831,7 +843,6 @@ export function renderHomePage(options: HomePageOptions): string {
         if (badgeType && !badgeType.dataset.bound) {
           badgeType.dataset.bound = "1";
           badgeType.addEventListener("change", updateBadgeFields);
-          badgeProvider.addEventListener("change", updateBadgeFields);
           badgeFormat.addEventListener("change", renderBadgeCode);
           document.getElementById("badge-generate").addEventListener("click", generateBadge);
           badgeValue.addEventListener("keydown", function (event) { if (event.key === "Enter") generateBadge(); });
