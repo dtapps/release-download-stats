@@ -43,7 +43,8 @@ describe("homepage visitor IP information", () => {
     });
 
     expect(html).toContain("<title>Stats</title>");
-    expect(html).toContain("⬡ Stats");
+    expect(html).toContain('<a class="brand" href="#top">');
+    expect(html).toContain(">Stats</a>");
     expect(html).not.toContain('id="visitor-info"');
     expect(html).toContain('const visitorIpEndpoint = "";');
   });
