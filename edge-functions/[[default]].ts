@@ -197,7 +197,7 @@ export async function onRequest(context: { request: Request; env?: Record<string
   const url = new URL(request.url);
   const assetResponse = handleAssetRequest(request);
   if (assetResponse) return assetResponse;
-  if (url.pathname === "/service-stats.json" || url.pathname === "/virustotal-display.json") {
+  if (url.pathname === "/service-stats.json" || url.pathname === "/virustotal-display.json" || url.pathname === "/npm-packages.json") {
     const response = await handleServiceUsageRequest(request, usageStore);
     if (response) return response;
   }
