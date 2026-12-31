@@ -134,9 +134,14 @@ describe("ESA download proxy", () => {
     const url = "https://stats.example.com/vt/" + hash + ".json";
     const backgroundTasks = [];
     const context = { waitUntil(task) { backgroundTasks.push(task); } };
+
+    // Complete the first request's tracking before issuing the cache-hit request.
+    // This validates that repeated reads do not add the same scan result twice.
     expect((await handler.fetch(new Request(url), context)).status).toBe(200);
+    await Promise.all(backgroundTasks.splice(0));
+
     expect((await handler.fetch(new Request(url), context)).status).toBe(200);
-    await Promise.all(backgroundTasks);
+    await Promise.all(backgroundTasks.splice(0));
 
     const statsResponse = await handler.fetch(new Request("https://stats.example.com/service-stats.json"));
     expect(statsResponse.status).toBe(200);
