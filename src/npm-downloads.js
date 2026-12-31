@@ -1,7 +1,7 @@
 const API_BASE = "https://api.npmjs.org/downloads";
 const REGISTRY_BASE = "https://registry.npmjs.org";
 const HISTORY_START = "2015-01-10";
-const CHUNK_DAYS = 540;
+const CHUNK_MONTHS = 18;
 const RANGE_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const HISTORICAL_CACHE_TTL_MS = 365 * 24 * 60 * 60 * 1000;
 const STALE_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -185,7 +185,9 @@ function makeChunks(endDate) {
   const chunks = [];
   let start = HISTORY_START;
   while (start <= endDate) {
-    const fixedEnd = addDays(start, CHUNK_DAYS - 1);
+    // npm's API accepts at most 18 calendar months per request.
+    // Calendar-month boundaries keep the full history within the ESA fetch quota.
+    const fixedEnd = addDays(shiftMonths(start, CHUNK_MONTHS), -1);
     const end = fixedEnd < endDate ? fixedEnd : endDate;
     chunks.push({ start, end, complete: end === fixedEnd });
     start = addDays(end, 1);
@@ -193,8 +195,21 @@ function makeChunks(endDate) {
   return chunks;
 }
 
+async function cachedLatestAvailableDay(store, packageHash) {
+  const cached = await readCache(store, "npm:latest:" + packageHash);
+  const now = Date.now();
+  if (cached && /^\\d{4}-\\d{2}-\\d{2}$/.test(cached.day) &&
+      Number.isFinite(Date.parse(cached.fetchedAt)) &&
+      now - Date.parse(cached.fetchedAt) < RANGE_CACHE_TTL_MS) {
+    return cached.day;
+  }
+  // Avoid an extra upstream fetch on a cold all-time request. npm's daily
+  // aggregation is normally available by the following UTC day.
+  return addDays(formatDate(new Date(now)), -1);
+}
+
 async function getHistoricalTotal(store, packageName, packageHash) {
-  const latestDay = await latestAvailableDay(store, packageName, packageHash);
+  const latestDay = await cachedLatestAvailableDay(store, packageHash);
   const chunks = makeChunks(latestDay);
   let stale = false;
 
@@ -231,9 +246,11 @@ async function getHistoricalTotal(store, packageName, packageHash) {
     }
   });
 
-  const downloads = values.reduce((sum, value) => sum + value.downloads, 0);
+  if (values.every(value => value === null)) return { notFound: true };
+  const availableValues = values.filter(Boolean);
+  const downloads = availableValues.reduce((sum, value) => sum + value.downloads, 0);
   if (!Number.isSafeInteger(downloads)) throw new Error("NPM download total exceeds the safe integer range");
-  const fetchedAt = values.reduce((latest, value) =>
+  const fetchedAt = availableValues.reduce((latest, value) =>
     !latest || value.fetchedAt > latest ? value.fetchedAt : latest, "");
   return {
     package: packageName,
@@ -299,10 +316,13 @@ async function getRangeStats(store, packageName, packageHash, range) {
 
 async function getStats(store, packageName, range) {
   const packageHash = await sha256(packageName.toLowerCase());
+  // All-time history uses the bounded historical requests themselves to
+  // identify a missing package; a separate registry lookup would exceed ESA's
+  // eight-fetch budget on a cold cache.
+  if (range === "total") return getHistoricalTotal(store, packageName, packageHash);
   if (!await packageExists(store, packageName, packageHash)) {
     return { notFound: true };
   }
-  if (range === "total") return getHistoricalTotal(store, packageName, packageHash);
   return getRangeStats(store, packageName, packageHash, range);
 }
 
