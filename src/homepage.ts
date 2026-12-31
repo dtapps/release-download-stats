@@ -589,8 +589,8 @@ export function renderHomePage(options: HomePageOptions): string {
     }
     let historyLoaded = false;
     let historyLoading = false;
-    async function loadHistory() {
-      if (historyLoaded || historyLoading) return;
+    async function loadHistory(force = false) {
+      if ((historyLoaded && !force) || historyLoading) return;
       historyLoading = true;
       const body = document.getElementById("history-body");
       body.innerHTML = '<tr><td colspan="6">正在加载…</td></tr>';
@@ -606,7 +606,7 @@ export function renderHomePage(options: HomePageOptions): string {
     async function refreshStats() {
       const details = document.getElementById("history-details");
       const tasks = [loadLeaderboard()];
-      if (details && details.open) tasks.push(loadHistory());
+      if (details && details.open) tasks.push(loadHistory(true));
       await Promise.all(tasks);
     }
     function initStats() {
