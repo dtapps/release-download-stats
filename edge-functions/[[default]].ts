@@ -161,7 +161,7 @@ export async function onRequest(context: { request: Request; env?: Record<string
         },
         put: async (key: string, value: string) => { await blob.set(key, value); },
       }, { renderBadge, formatCount });
-      if (response) return await safelyTrackUsage("npm", decodeURIComponent(url.pathname.slice("/npm/".length).replace(/\\.json$/i, "")), request.method, response);
+      if (response) return await safelyTrackUsage("npm", url.pathname.slice("/npm/".length).replace(/\\.json$/i, "").toLowerCase(), request.method, response);
     } catch (error) {
       console.error("NPM downloads endpoint failed", error);
       return json({ error: "NPM statistics storage unavailable" }, 503);
