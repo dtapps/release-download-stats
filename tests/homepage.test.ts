@@ -130,6 +130,12 @@ describe("README badge generator", () => {
       platform: "Cloudflare Workers + D1",
     });
 
+    const virusTotalSection = html.indexOf('id="virustotal-card"');
+    const badgeGeneratorSection = html.indexOf('id="badge-generator"');
+    expect(virusTotalSection).toBeGreaterThan(-1);
+    expect(badgeGeneratorSection).toBeGreaterThan(virusTotalSection);
+    expect(html.indexOf('href="#virustotal">VirusTotal</a>')).toBeLessThan(html.indexOf('href="#badge-generator">徽章生成</a>'));
+    expect(html.indexOf('href="#virustotal"><span>◉</span>安全</a>')).toBeLessThan(html.indexOf('href="#badge-generator"><span>◇</span>徽章</a>'));
     expect(html).toContain('id="badge-generator"');
     expect(html).toContain('id="badge-type"');
     expect(html).toContain('<option value="downloads">下载统计（支持的仓库平台中转请求）</option>');
