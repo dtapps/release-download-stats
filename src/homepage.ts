@@ -592,7 +592,12 @@ export function renderHomePage(options: HomePageOptions): string {
         body.innerHTML = data.items.length ? data.items.map(item => '<tr><td>'+escapeCell(formatTime(item.time))+'</td><td>'+escapeCell(item.platform)+'</td><td>'+escapeCell(item.repository)+'</td><td title="'+escapeCell(item.file)+'">'+escapeCell(item.file)+'</td><td>'+escapeCell(item.method)+'</td><td>'+escapeCell(item.status)+'</td></tr>').join("") : '<tr><td colspan="6" class="empty">暂无请求记录（新版本部署后才开始记录）</td></tr>';
       } catch (error) { body.innerHTML = '<tr><td colspan="6">加载失败：'+escapeCell(error.message)+'</td></tr>'; }
     }
-    async function refreshStats() {\n      const tasks = [loadLeaderboard()];\n      const history = document.getElementById("history-details");\n      if (history && history.open) tasks.push(loadHistory());\n      await Promise.all(tasks);\n    }
+    async function refreshStats() {
+      const tasks = [loadLeaderboard()];
+      const history = document.getElementById("history-details");
+      if (history && history.open) tasks.push(loadHistory());
+      await Promise.all(tasks);
+    }
     function initStats() {
       if (!document.getElementById("leaderboard-period")) return;
       document.getElementById("leaderboard-period").addEventListener("change", loadLeaderboard);\n      document.getElementById("refresh-stats").addEventListener("click", refreshStats);\n      const history = document.getElementById("history-details");\n      if (history && !history.dataset.bound) {\n        history.dataset.bound = "1";\n        history.addEventListener("toggle", function () { if (history.open) loadHistory(); });\n      }\n      refreshStats();
