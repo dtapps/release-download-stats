@@ -5,7 +5,7 @@ import { ensureStatsSchema, ensureVirusTotalSchema, ensureNpmSchema, ensureServi
 import downloadProxy from "./download-proxy/worker";
 import { handleVirusTotalRequest } from "../../src/virustotal.js";
 import { handleNpmRequest } from "../../src/npm-downloads.js";
-import { handleServiceUsageRequest, trackServiceResponse } from "../../src/service-usage.js";
+import { handleServiceUsageRequest, trackServiceResponse, npmIdentifierFromPath } from "../../src/service-usage.js";
 
 interface Env {
   DB: D1Database;
@@ -118,7 +118,7 @@ export default {
             ).bind(key, value, new Date().toISOString()).run();
           },
         }, { renderBadge, formatCount });
-        if (response) return await safelyTrackUsage(env.DB, "npm", url.pathname.slice("/npm/".length).replace(/\\.json$/i, "").toLowerCase(), request.method, response);
+        if (response) return await safelyTrackUsage(env.DB, "npm", npmIdentifierFromPath(url.pathname), request.method, response);
       } catch (error) {
         console.error("NPM downloads endpoint failed", error);
         return json({ error: "NPM statistics storage unavailable" }, 503);
