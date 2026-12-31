@@ -646,9 +646,9 @@ export function renderHomePage(options: HomePageOptions): string {
           generate.dataset.bound = "1";
           generate.addEventListener("click", function () {
             const raw = document.getElementById("icon-domain").value.trim();
-            const domain = raw.replace(/^https?:\/\//i, "").split(/[/?#]/)[0].toLowerCase();
+            const domain = raw.replace(/^https?:\\/\\//i, "").split(/[/?#]/)[0].toLowerCase();
             const status = document.getElementById("icon-status");
-            if (!/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(domain)) {
+            if (!/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/.test(domain)) {
               status.textContent = "请输入有效域名，例如 github.com（不要填写路径或 IP 地址）。";
               return;
             }
