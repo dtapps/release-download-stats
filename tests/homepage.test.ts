@@ -33,6 +33,9 @@ describe("homepage navigation", () => {
     expect(html).toContain("pendingNavigationHref = link.hash;");
     expect(html).toContain('window.addEventListener("scrollend", finishNavigation)');
     expect(html).toContain("scrollEndTimer = window.setTimeout(finishNavigation, 250);");
+    const finishHandler = html.slice(html.indexOf("function finishNavigation()"), html.indexOf("if (navigationLinks.length"));
+    expect(finishHandler).toContain("pendingNavigationHref = null;");
+    expect(finishHandler).not.toContain("updateActiveNavigation();");
     expect(html).toContain('window.addEventListener("hashchange", updateActiveNavigation)');
   });
 });
