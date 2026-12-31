@@ -441,10 +441,6 @@ export function renderHomePage(options: HomePageOptions): string {
         </div>
       </article>
 
-
-
-
-
       <article class="card" id="npm-stats">
         <h2>NPM 包下载量</h2>
         <p>通过 NPM 官方 Downloads API 获取公开包下载量，与 Release 中转请求统计相互独立。</p>
