@@ -133,8 +133,8 @@ export async function getServiceUsageStats(store) {
   };
 }
 
-export async function trackServiceResponse(store, service, identifier, response) {
-  if (!response || !["GET", "HEAD"].includes(response.headers.get("x-request-method") || "GET")) return response;
+export async function trackServiceResponse(store, service, identifier, method, response) {
+  if (!response || !["GET", "HEAD"].includes(method)) return response;
   let scan = null;
   if (service === "virustotal" && response.status >= 200 && response.status < 300) {
     try {
@@ -166,9 +166,8 @@ export async function handleServiceUsageRequest(request, store) {
     return json(await getServiceUsageStats(store), request.method);
   } catch (error) {
     console.error("Service usage statistics query failed", error);
-    return json({ error: "Service usage statistics unavailable" }, request.method).withStatus?.(503) ||
-      new Response(JSON.stringify({ error: "Service usage statistics unavailable" }), {
-        status: 503, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
-      });
+    return new Response(JSON.stringify({ error: "Service usage statistics unavailable" }), {
+      status: 503, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+    });
   }
 }
