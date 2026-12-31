@@ -45,6 +45,7 @@ describe("homepage visitor IP information", () => {
     });
 
     expect(html).not.toContain('const visitorIpEndpoint = "https://example.com/</script>');
-    expect(html).toContain('\\u003c/script>');
+    expect(html).toContain('%3C/script%3E');
+    expect(html).not.toContain('<script>alert(1)</script>');
   });
 });
