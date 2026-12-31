@@ -185,3 +185,12 @@ export async function handleServiceUsageRequest(request, store) {
     });
   }
 }
+
+export function npmIdentifierFromPath(pathname) {
+  const raw = pathname.slice("/npm/".length).replace(/\\.json$/i, "");
+  try {
+    return raw.split("/").map(segment => decodeURIComponent(segment)).join("/").toLowerCase();
+  } catch {
+    return raw.toLowerCase();
+  }
+}
