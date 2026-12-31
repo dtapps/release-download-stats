@@ -137,7 +137,7 @@ async function handleStats(request: Request, url: URL, env: Env): Promise<Respon
         SELECT platform, repository, COUNT(*) AS request_count,
                MAX(requested_at) AS last_requested_at
         FROM request_history
-        WHERE requested_at >= ?
+        WHERE platform NOT IN ('npm', 'virustotal') AND method = 'GET' AND requested_at >= ?
         GROUP BY platform, repository
         ORDER BY request_count DESC, last_requested_at DESC
         LIMIT ?
@@ -167,8 +167,11 @@ async function handleStats(request: Request, url: URL, env: Env): Promise<Respon
     if (repository) { conditions.push("repository = ?"); values.push(repository); }
     const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
     const result = await env.DB.prepare(`
-      SELECT id, requested_at AS time, platform, repository, resource_path AS file,
-             method, status_code AS status
+      SELECT id, requested_at AS time,
+             CASE platform WHEN 'npm' THEN 'NPM' WHEN 'virustotal' THEN 'VT' ELSE '下载' END AS service,
+             CASE WHEN platform IN ('npm', 'virustotal') THEN resource_path
+                  ELSE '/https://' || platform || resource_path END AS path,
+             platform, repository
       FROM request_history
       ${where}
       ORDER BY requested_at DESC, id DESC
@@ -269,6 +272,17 @@ export default {
       } catch (error) {
         // A stats outage must not prevent the user's download.
         console.error("Download stats write failed", error);
+      }
+    } else {
+      try {
+        await ensureStatsSchema(env.DB);
+        await env.DB.prepare(`
+          INSERT INTO request_history
+            (requested_at, platform, repository, resource_path, method, status_code)
+          VALUES (?, ?, ?, ?, 'HEAD', 302)
+        `).bind(new Date().toISOString(), target.hostname.toLowerCase(), repository, target.pathname).run();
+      } catch (error) {
+        console.error("Download HEAD history write failed", error);
       }
     }
 

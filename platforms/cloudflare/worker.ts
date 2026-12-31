@@ -69,6 +69,15 @@ async function serviceUsageStore(db: D1Database) {
       ).bind(key, value, new Date().toISOString()).run();
       return Number(result.meta?.changes ?? 0) > 0;
     },
+    async incrementItem(key: string, identifier: string) {
+      const now = new Date().toISOString();
+      await db.prepare(
+        "INSERT OR IGNORE INTO service_usage_store (usage_key, value, updated_at) VALUES (?, '{}', ?)",
+      ).bind(key, now).run();
+      await db.prepare(
+        "UPDATE service_usage_store SET value = json_set(value, '$.' || ?, COALESCE(json_extract(value, '$.' || ?), 0) + 1), updated_at = ? WHERE usage_key = ?",
+      ).bind(identifier, identifier, now, key).run();
+    },
     async increment(key: string, delta: Record<string, number>) {
       const now = new Date().toISOString();
       await db.prepare(
@@ -85,12 +94,24 @@ async function serviceUsageStore(db: D1Database) {
   };
 }
 
-function safelyTrackUsage(db: D1Database, ctx: ExecutionContext, service: "npm" | "virustotal", identifier: string, method: string, response: Response): Response {
+function safelyTrackUsage(db: D1Database, ctx: ExecutionContext, service: "npm" | "virustotal", identifier: string, method: string, response: Response, requestPath: string): Response {
   const task = (async () => {
     try {
-      await trackServiceResponse(await serviceUsageStore(db), service, identifier, method, response);
+      await trackServiceResponse(await serviceUsageStore(db), service, identifier, method, response, requestPath);
     } catch (error) {
       console.error("Service usage tracking unavailable", error);
+    }
+    if (["GET", "HEAD"].includes(method)) {
+      try {
+        await ensureStatsSchema(db);
+        await db.prepare(`
+          INSERT INTO request_history
+            (requested_at, platform, repository, resource_path, method, status_code)
+          VALUES (?, ?, ?, ?, ?, ?)
+        `).bind(new Date().toISOString(), service, identifier, requestPath, method, response.status).run();
+      } catch (error) {
+        console.error("Service request history write failed", error);
+      }
     }
   })();
   ctx.waitUntil(task);
@@ -118,7 +139,7 @@ export default {
     const url = new URL(request.url);
     const assetResponse = handleAssetRequest(request);
     if (assetResponse) return assetResponse;
-    if (url.pathname === "/service-stats.json") {
+    if (url.pathname === "/service-stats.json" || url.pathname === "/virustotal-display.json") {
       try {
         const response = await handleServiceUsageRequest(request, await serviceUsageStore(env.DB));
         if (response) return response;
@@ -142,7 +163,7 @@ export default {
             ).bind(key, value, new Date().toISOString()).run();
           },
         }, { renderBadge, formatCount });
-        if (response) return safelyTrackUsage(env.DB, ctx, "npm", npmIdentifierFromPath(url.pathname), request.method, response);
+        if (response) return safelyTrackUsage(env.DB, ctx, "npm", npmIdentifierFromPath(url.pathname), request.method, response, url.pathname);
       } catch (error) {
         console.error("NPM downloads endpoint failed", error);
         return json({ error: "NPM statistics storage unavailable" }, 503);
@@ -168,7 +189,7 @@ export default {
           cacheTtlHours: env.VT_CACHE_TTL_HOURS,
           staleTtlHours: env.VT_STALE_TTL_HOURS,
         });
-        if (response) return safelyTrackUsage(env.DB, ctx, "virustotal", url.pathname.match(/^\/vt\/([a-f\d]{64})\.json$/i)?.[1]?.toLowerCase() ?? "", request.method, response);
+        if (response) return safelyTrackUsage(env.DB, ctx, "virustotal", url.pathname.match(/^\/vt\/([a-f\d]{64})\.json$/i)?.[1]?.toLowerCase() ?? "", request.method, response, url.pathname);
       } catch (error) {
         console.error("VirusTotal endpoint failed", error);
         return json({ error: "VirusTotal storage unavailable" }, 503);

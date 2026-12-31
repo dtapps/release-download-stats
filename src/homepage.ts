@@ -131,23 +131,28 @@ export function renderHomePage(options: HomePageOptions): string {
       document.head.appendChild(script);
     })();
   </script>` : "";
-  const requestExplorer = options.requestExplorer ? `      <article class="card wide">
-        <h2>5. 请求排行榜与最近记录</h2>
-        <p>排行榜根据已记录的中转请求统计；最近记录用于排查请求时间、仓库和文件路径。302 表示本服务已发起跳转，不代表源站下载成功。</p>
+  const requestExplorer = options.requestExplorer ? `
+      <article class="card wide" id="download-leaderboard">
+        <h2>6. 下载排行榜</h2>
+        <p>按仓库统计经过本站中转的下载请求量。点击仓库名称可打开对应代码仓库。</p>
         <div class="controls">
-          <label>排行榜时间范围
+          <label>统计时间范围
             <select id="leaderboard-period"><option value="all">累计</option><option value="today">近 24 小时</option><option value="7d">近 7 天</option><option value="30d">近 30 天</option></select>
           </label>
           <button type="button" id="refresh-stats">刷新数据</button>
         </div>
-        <h3>请求排行榜 Top 10</h3>
-        <div class="table-wrap"><table><thead><tr><th>#</th><th>平台</th><th>仓库</th><th>请求数</th><th>最近请求</th></tr></thead><tbody id="leaderboard-body"><tr><td colspan="5">正在加载…</td></tr></tbody></table></div>
+        <div class="table-wrap"><table><thead><tr><th>#</th><th>平台</th><th>仓库</th><th>下载请求量</th><th>最近请求</th></tr></thead><tbody id="leaderboard-body"><tr><td colspan="5">正在加载…</td></tr></tbody></table></div>
+        <p class="muted">排行榜只统计下载中转，不包含 NPM 和 VirusTotal 请求。</p>
+        <p>JSON 接口：<a href="${base}/leaderboard?period=all&limit=10">/leaderboard</a></p>
+      </article>
+      <article class="card wide" id="recent-requests">
+        <h2>7. 最近 50 条请求记录</h2>
         <details class="history-details" id="history-details">
           <summary>最近 50 条请求 <span class="muted">点击展开</span></summary>
-          <div class="table-wrap"><table><thead><tr><th>时间</th><th>平台</th><th>仓库</th><th>文件路径</th><th>方法</th><th>状态</th></tr></thead><tbody id="history-body"><tr><td colspan="6">展开后加载记录…</td></tr></tbody></table></div>
+          <div class="table-wrap"><table><thead><tr><th>日期时间</th><th>服务</th><th>地址</th></tr></thead><tbody id="history-body"><tr><td colspan="3">展开后加载记录…</td></tr></tbody></table></div>
         </details>
-        <p class="muted">历史记录当前仅记录 GET 中转请求；不保存 IP、Cookie 或请求头。数据由新版本开始累积，旧的累计数据不会补生成历史记录。</p>
-        <p>JSON 接口：<a href="${base}/leaderboard?period=all&limit=10">/leaderboard</a> · <a href="${base}/history?limit=50">/history</a></p>
+        <p class="muted">统一记录下载、NPM 和 VT 请求；地址只显示本站域名之后的路径。新版本部署后开始记录，不会补生成历史请求。</p>
+        <p>JSON 接口：<a href="${base}/history?limit=50">/history</a></p>
       </article>` : "";
 
   return `<!doctype html>
@@ -422,7 +427,7 @@ export function renderHomePage(options: HomePageOptions): string {
 
     <section class="metrics" aria-label="服务概览指标"><article class="metric-card"><div class="metric-label">累计请求</div><div class="metric">${total}</div><div class="metric-note">GET 中转请求</div></article><article class="metric-card"><div class="metric-label">统计仓库</div><div class="metric" id="repository-count">—</div><div class="metric-note">已产生请求的仓库</div></article><article class="metric-card"><div class="metric-label">NPM 包</div><div class="metric">2</div><div class="metric-note">支持 NPM 统计</div></article><article class="metric-card"><div class="metric-label">存储状态</div><div class="metric" style="color:${options.storageOk ? "#16a34a" : "#dc2626"}">${options.storageOk ? "正常" : "异常"}</div><div class="metric-note">${statusText}</div></article></section>
 
-    <section class="card shortcuts" aria-label="功能导航"><div class="section-heading"><h2>功能导航</h2><span class="muted">快速访问服务功能</span></div><div class="shortcut-grid"><a href="#download-stats"><span>⬇</span><strong>下载统计</strong><small>查看仓库请求量</small></a><a href="#npm-stats"><span>▣</span><strong>NPM 下载量</strong><small>统计 NPM 包下载量</small></a><a href="#badge-generator"><span>◇</span><strong>徽章生成</strong><small>生成 README 引用代码</small></a><a href="#virustotal"><span>✓</span><strong>VirusTotal</strong><small>查询文件安全信息</small></a><a href="#leaderboard-body"><span>♜</span><strong>请求排行</strong><small>查看下载排行榜</small></a><a href="#api-docs"><span>⌘</span><strong>API 文档</strong><small>查看接口用法</small></a></div></section>
+    <section class="card shortcuts" aria-label="功能导航"><div class="section-heading"><h2>功能导航</h2><span class="muted">快速访问服务功能</span></div><div class="shortcut-grid"><a href="#download-stats"><span>⬇</span><strong>下载统计</strong><small>查看仓库请求量</small></a><a href="#npm-stats"><span>▣</span><strong>NPM 下载量</strong><small>统计 NPM 包下载量</small></a><a href="#badge-generator"><span>◇</span><strong>徽章生成</strong><small>生成 README 引用代码</small></a><a href="#virustotal"><span>✓</span><strong>VirusTotal</strong><small>查看文件安全信息</small></a><a href="#leaderboard-body"><span>♜</span><strong>请求排行</strong><small>查看下载排行榜</small></a><a href="#api-docs"><span>⌘</span><strong>API 文档</strong><small>查看接口用法</small></a></div></section>
 
     <section class="grid">
       <article class="card" id="download-stats">
@@ -494,13 +499,16 @@ export function renderHomePage(options: HomePageOptions): string {
         <p class="muted">数据范围：NPM 可查询历史累计（自 2015-01-10 起）。</p>
       </article>
       <article class="card" id="virustotal-card">
-        <h2 id="virustotal">VirusTotal 安全查询</h2>
+        <h2 id="virustotal">VirusTotal 文件展示</h2>
         <p>通过 CSSNR 的 VirusTotal SVG 徽章服务按 SHA256 获取扫描统计，无需 VirusTotal API Key。接口会缓存成功结果 24 小时；上游暂时不可用时，可回退使用 7 天内的成功缓存。</p>
         <p>JSON 接口：</p>
         <pre>${base}/vt/&lt;sha256&gt;.json</pre>
         <p>Shields.io 示例：</p>
         <pre>![VirusTotal](https://img.shields.io/endpoint?url=${escapeHtml(encodeURIComponent(rawBase + "/vt/<sha256>.json"))})</pre>
         <p class="muted">返回恶意 / 可疑 / 未检测数量。上游 Error 404 等异常徽章不会被当成零检测结果。</p>
+        <h3>VirusTotal 文件展示量</h3>
+        <p class="muted">按 SHA256 统计本站 VT 文件展示请求次数，点击可查看 VirusTotal 官方详情。</p>
+        <div id="virustotal-display-list"><div class="package-row"><strong>正在加载 VT 展示量…</strong></div></div>
       </article>
       <article class="card wide" id="badge-generator">
         <h2>README 徽章生成器</h2>
@@ -536,15 +544,16 @@ export function renderHomePage(options: HomePageOptions): string {
           <div class="result-line"><strong>引用代码</strong><button class="copy" type="button" data-copy="badge-code">复制代码</button></div>
           <pre id="badge-code"></pre>
         </div>
-        <p class="muted">说明：本站下载统计记录的是经过本站中转的 GET 请求，不等于 GitHub/CNB 官方 Release 下载量。VirusTotal 使用 SHA256 查询结果；NPM 支持历史累计及时间范围。</p>
+        <p class="muted">说明：本站下载统计记录的是经过本站中转的 GET 请求，不等于 GitHub/CNB 官方 Release 下载量。VirusTotal 通过 SHA256 获取文件安全结果；NPM 支持历史累计及时间范围。</p>
       </article>
       ${requestExplorer}
 
       <article class="card wide" id="api-docs">
         <h2>统计规则与 API 文档</h2>
         <ul>
-          <li>只统计经过本服务中转地址的 GET 请求，每次请求计数一次。</li>
-          <li>HEAD 请求不会累计；直接访问 GitHub/CNB 等源站不会计入。</li>
+          <li>下载量只统计经过本服务中转地址的 GET 请求；HEAD 不增加下载量，但会进入最近请求记录。</li>
+          <li>NPM 和 VT 的 GET / HEAD 请求均进入最近请求记录；VT 展示量按 SHA256 累计。</li>
+          <li>直接访问 GitHub/CNB 等源站不会计入本站统计。</li>
           <li>计数是请求次数，不等于下载成功次数；重复请求、重试和机器人请求也会累计。</li>
           <li>存储连接状态：<strong>${statusText}</strong>。若显示异常，请打开 <a href="${base}/health">健康检查</a> 查看状态，再检查平台绑定和运行日志。</li>
           <li>存储实现：${platform}。</li>
@@ -558,7 +567,7 @@ export function renderHomePage(options: HomePageOptions): string {
   </main>
   <script>
     const escapeCell = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-    const formatTime = (value) => value ? new Date(value).toLocaleString() : "—";
+    const formatTime = (value) => value ? new Date(value).toLocaleString("zh-CN", {year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}) : "—";
     const visitorIpEndpoint = ${visitorIpEndpointJson};
     const visitorIpPlatform = ${JSON.stringify(visitorIpPlatform)};
     async function loadVisitorInfo() {
@@ -608,21 +617,51 @@ export function renderHomePage(options: HomePageOptions): string {
         const response = await fetch("/leaderboard?period=" + encodeURIComponent(period) + "&limit=10", {cache:"no-store"});
         if (!response.ok) throw new Error("HTTP " + response.status);
         const data = await response.json();
-        body.innerHTML = data.items.length ? data.items.map((item, i) => '<tr><td>'+(i+1)+'</td><td>'+escapeCell(item.platform)+'</td><td>'+escapeCell(item.repository)+'</td><td>'+escapeCell(item.request_count)+'</td><td>'+escapeCell(formatTime(item.last_requested_at))+'</td></tr>').join("") : '<tr><td colspan="5" class="empty">暂无请求数据</td></tr>';
+        const allowedHosts = new Set(["github.com", "cnb.cool", "gitea.com", "gitlab.com", "gitee.com", "gitcode.com"]);
+        body.innerHTML = data.items.length ? data.items.map((item, i) => {
+          const repository = String(item.repository || "");
+          const platform = String(item.platform || "").toLowerCase();
+          const target = allowedHosts.has(platform) && /^\\/[a-zA-Z0-9_.-]+\\/[a-zA-Z0-9_.-]+$/.test(repository)
+            ? '<a href="https://' + escapeCell(platform + repository) + '" target="_blank" rel="noopener">' + escapeCell(repository) + ' ↗</a>'
+            : escapeCell(repository);
+          return '<tr><td>'+(i+1)+'</td><td>'+escapeCell(platform)+'</td><td>'+target+'</td><td>'+escapeCell(item.request_count)+'</td><td>'+escapeCell(formatTime(item.last_requested_at))+'</td></tr>';
+        }).join("") : '<tr><td colspan="5" class="empty">暂无下载数据</td></tr>';
       } catch (error) { body.innerHTML = '<tr><td colspan="5">加载失败：'+escapeCell(error.message)+'</td></tr>'; }
+    }
+    async function loadVirusTotalDisplay() {
+      const list = document.getElementById("virustotal-display-list");
+      if (!list) return;
+      try {
+        const response = await fetch("/virustotal-display.json", {cache:"no-store"});
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const data = await response.json();
+        const items = Array.isArray(data.items) ? data.items : [];
+        list.innerHTML = items.length ? items.map(item => {
+          const hash = String(item.sha256 || "");
+          if (!/^[a-f0-9]{64}$/i.test(hash)) return "";
+          return '<div class="package-row"><div style="flex:1;min-width:0"><strong><code>' + escapeCell(hash) + '</code></strong><small>' + new Intl.NumberFormat().format(Number(item.displays || 0)) + ' 次展示</small></div><a href="https://www.virustotal.com/gui/file/' + encodeURIComponent(hash) + '" target="_blank" rel="noopener">查看 ↗</a></div>';
+        }).join("") || '<p class="muted">暂无 VT 展示记录</p>' : '<p class="muted">暂无 VT 展示记录</p>';
+      } catch (error) {
+        list.innerHTML = '<p class="muted">VT 展示量暂时无法加载：' + escapeCell(error.message) + '</p>';
+      }
     }
     async function loadHistory() {
       const body = document.getElementById("history-body");
-      body.innerHTML = '<tr><td colspan="6">正在加载…</td></tr>';
+      body.innerHTML = '<tr><td colspan="3">正在加载…</td></tr>';
       try {
         const response = await fetch("/history?limit=50", {cache:"no-store"});
         if (!response.ok) throw new Error("HTTP " + response.status);
         const data = await response.json();
-        body.innerHTML = data.items.length ? data.items.map(item => '<tr><td>'+escapeCell(formatTime(item.time))+'</td><td>'+escapeCell(item.platform)+'</td><td>'+escapeCell(item.repository)+'</td><td title="'+escapeCell(item.file)+'">'+escapeCell(item.file)+'</td><td>'+escapeCell(item.method)+'</td><td>'+escapeCell(item.status)+'</td></tr>').join("") : '<tr><td colspan="6" class="empty">暂无请求记录（新版本部署后才开始记录）</td></tr>';
-      } catch (error) { body.innerHTML = '<tr><td colspan="6">加载失败：'+escapeCell(error.message)+'</td></tr>'; }
+        body.innerHTML = data.items.length ? data.items.map(item => {
+          const rawService = item.service || (item.platform === "npm" ? "NPM" : item.platform === "virustotal" ? "VT" : "下载");
+          const service = rawService === "npm" ? "NPM" : rawService === "virustotal" ? "VT" : rawService === "download" ? "下载" : rawService;
+          const path = item.path || (service === "下载" ? "/https://" + item.platform + (item.file || "") : item.file || "");
+          return '<tr><td>' + escapeCell(formatTime(item.time)) + '</td><td>' + escapeCell(service) + '</td><td><code>' + escapeCell(path) + '</code></td></tr>';
+        }).join("") : '<tr><td colspan="3" class="empty">暂无请求记录（新版本部署后才开始记录）</td></tr>';
+      } catch (error) { body.innerHTML = '<tr><td colspan="3">加载失败：'+escapeCell(error.message)+'</td></tr>'; }
     }
     async function refreshStats() {
-      const tasks = [loadLeaderboard()];
+      const tasks = [loadLeaderboard(), loadVirusTotalDisplay()];
       const history = document.getElementById("history-details");
       if (history && history.open) tasks.push(loadHistory());
       await Promise.all(tasks);

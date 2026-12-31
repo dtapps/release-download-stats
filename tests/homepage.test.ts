@@ -52,8 +52,31 @@ describe("homepage branding and request history", () => {
     expect(html).toContain('<a class="brand" href="#top"><img class="brand-icon" src="/assets/stats-logo.svg"');
     expect(html).toContain('<details class="history-details" id="history-details">');
     expect(html).not.toContain('<details class="history-details" id="history-details" open');
+    expect(html).toContain("<th>日期时间</th><th>服务</th><th>地址</th>");
+    expect(html).toContain('id="recent-requests"');
     expect(html).toContain('if (history && history.open) tasks.push(loadHistory());');
     expect(html).toContain('history.addEventListener("toggle", function () { if (history.open) loadHistory(); });');
+  });
+});
+
+describe("VirusTotal display list", () => {
+  it("renders a VT display list with official VirusTotal links and keeps the NPM download list intact", () => {
+    const html = renderHomePage({
+      ...baseOptions,
+      platform: "Cloudflare Workers + D1",
+      requestExplorer: true,
+    });
+
+    expect(html).toContain("NPM 包下载量");
+    expect(html).toContain('id="npm-package-list"');
+    expect(html).toContain("VirusTotal 文件展示量");
+    expect(html).toContain('fetch("/virustotal-display.json", {cache:"no-store"})');
+    expect(html).toContain('toLocaleString("zh-CN"');
+    expect(html).toContain('id="virustotal-display-list"');
+    expect(html).toContain("https://www.virustotal.com/gui/file/");
+    expect(html).toContain("NPM 和 VirusTotal 请求");
+    expect(html).toContain('id="download-leaderboard"');
+    expect(html).toContain("排行榜只统计下载中转");
   });
 });
 
