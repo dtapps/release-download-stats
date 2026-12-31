@@ -245,10 +245,10 @@ export function renderHomePage(options: HomePageOptions): string {
     .controls{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:12px 0}
     .controls[hidden]{display:none}
     .controls label{color:#65748b;font-size:12px;font-weight:650}
-    .controls select,.controls button,.field{min-height:40px;border:1px solid #dce3ed;border-radius:9px;background:#fff;padding:9px 12px;color:#34445e;font-size:12px}
+    .controls select,.controls button,.field{min-height:36px;border:1px solid #dce3ed;border-radius:8px;background:#fff;padding:7px 10px;color:#34445e;font-size:12px}
     .controls button,.action{cursor:pointer}
     .controls button:hover,.copy:hover{border-color:#a9c2ed;background:#f5f8ff}
-    .action{min-height:42px;border:0;border-radius:9px;padding:10px 17px;background:linear-gradient(135deg,#3979ed,#2459c5);box-shadow:0 5px 12px #2861ce25;color:#fff;font-size:12px;font-weight:750}
+    .action{min-height:36px;border:0;border-radius:8px;padding:8px 14px;background:linear-gradient(135deg,#3979ed,#2459c5);box-shadow:0 4px 10px #2861ce20;color:#fff;font-size:12px;font-weight:750}
     .action:hover{background:linear-gradient(135deg,#2e6fe3,#1e4eaf)}
     .field{width:100%;min-width:0}
     .field:focus,.controls select:focus{outline:3px solid #3979ed20;border-color:#75a0ed}
@@ -257,7 +257,7 @@ export function renderHomePage(options: HomePageOptions): string {
     .result-box{margin-top:14px;padding:15px;border:1px solid #e3eaf5;border-radius:12px;background:#f8faff}
     .result-line{display:flex;align-items:center;gap:9px;min-width:0}
     .result-line code{flex:1;min-width:0;overflow-wrap:anywhere}
-    .copy{flex:0 0 auto;border:1px solid #dce4ef;border-radius:8px;background:#fff;padding:8px 10px;color:#355b9e;font-size:11px;cursor:pointer}
+    .copy{flex:0 0 auto;min-height:32px;border:1px solid #dce4ef;border-radius:7px;background:#fff;padding:6px 9px;color:#355b9e;font-size:11px;cursor:pointer}
     .badge-preview{display:flex;align-items:center;justify-content:flex-start;min-height:48px;margin-bottom:14px;padding:12px;border:1px dashed #d7e1f0;border-radius:10px;background:#fff}.badge-preview img{max-width:100%;height:20px;object-fit:contain}.badge-preview a{display:inline-flex;align-items:center}
     .package-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #edf0f5}
     .package-row:last-child{border:0}
@@ -416,7 +416,14 @@ export function renderHomePage(options: HomePageOptions): string {
     .badge-generator-card .field{flex:1 1 220px;width:auto}
     .badge-generator-card .badge-output+.badge-output{margin-top:20px;padding-top:16px;border-top:1px solid #e8edf5}
     @media(max-width:900px){.feature-row{grid-template-columns:minmax(0,1fr)}}
-    @media(max-width:700px){.feature-row{gap:10px}.badge-generator-card .controls{align-items:stretch}.badge-generator-card .controls label{width:100%}.badge-generator-card .field{flex-basis:100%}}
+    @media(max-width:700px){
+      .controls select,.controls button,.field,.action{min-height:36px;padding-top:7px;padding-bottom:7px}
+      .copy{min-height:32px;padding:6px 9px}
+      .feature-row{gap:10px}
+      .badge-generator-card .controls{align-items:stretch}
+      .badge-generator-card .controls label{width:100%}
+      .badge-generator-card .field{flex-basis:100%}
+    }
   </style>
 </head>
 <body>
