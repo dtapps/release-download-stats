@@ -32,7 +32,7 @@ describe("homepage visitor IP information", () => {
     });
 
     expect(html).toContain('id="visitor-info"');
-    expect(html).toContain('const visitorIpEndpoint = "' + endpoint + '";');
+    expect(html).toContain('const visitorIpEndpoint = "' + endpoint + '?debug=true";');
     expect(html).toContain(ispField);
     expect(html).toContain(countryField);
   });
