@@ -178,9 +178,9 @@ describe("README badge generator", () => {
     expect(html.indexOf('href="#virustotal"><span>◉</span>安全</a>')).toBeLessThan(html.indexOf('href="#badge-generator"><span>◇</span>徽章</a>'));
     expect(html).toContain('id="badge-generator"');
     expect(html).toContain('id="badge-type"');
-    expect(html).toContain('id="badge-provider"');
-    expect(html).toContain('<option value="native">本站原生</option>');
-    expect(html).toContain('<option value="shields">Shields.io</option>');
+    expect(html).not.toContain('id="badge-provider"');
+    expect(html).toContain('id="badge-native-output"');
+    expect(html).toContain('id="badge-shields-output"');
     expect(html).toContain('<option value="downloads">下载统计（支持的仓库平台中转请求）</option>');
     expect(html).toContain('<option value="npm">NPM 包下载量</option>');
     expect(html).toContain('<option value="virustotal">VirusTotal 文件安全</option>');
@@ -204,6 +204,9 @@ describe("README badge generator", () => {
     expect(html).toContain('https://img.shields.io/npm/');
     expect(html).toContain('const shieldsRange = {"total":"dt","7d":"dw","30d":"dm"}[range]');
     expect(html).toContain('origin + "/shields.json?platform="');
+    expect(html).toContain('generatedBadges = {native:nativeBadge,shields:shieldsBadge}');
+    expect(html).toContain('setBadgeOutput("native", nativeBadge)');
+    expect(html).toContain('setBadgeOutput("shields", shieldsBadge)');
     expect(html).toContain('origin + "/npm/" + packagePath + "?range="');
     expect(html).toContain('origin + "/vt/" + hash + ".json"');
     expect(html).toContain("https://img.shields.io/endpoint?url=");
