@@ -1,4 +1,4 @@
-const SHARDS = 64;
+const SHARDS = 32;
 const PREFIX = "service-usage:v1:";
 
 function json(data, method = "GET") {
@@ -57,11 +57,10 @@ export async function recordServiceUsage(store, service, identifier, status, sca
 
   if (identifier) {
     const idKey = PREFIX + "unique:" + service + ":" + identifier;
-    const seen = await store.get(idKey);
-    if (seen == null) {
-      await store.put(idKey, now.toISOString());
-      delta.uniqueItems = 1;
-    }
+    const created = store.putIfAbsent
+      ? await store.putIfAbsent(idKey, now.toISOString())
+      : (await store.get(idKey)) == null && (await store.put(idKey, now.toISOString()), true);
+    if (created) delta.uniqueItems = 1;
   }
 
   if (service === "virustotal" && scan) {
@@ -86,6 +85,13 @@ export async function recordServiceUsage(store, service, identifier, status, sca
 
   const totalKey = PREFIX + "total:" + service + ":" + index;
   const dailyKey = PREFIX + "day:" + service + ":" + day + ":" + index;
+  if (store.increment) {
+    await Promise.all([
+      store.increment(totalKey, delta),
+      store.increment(dailyKey, delta),
+    ]);
+    return;
+  }
   const total = (await read(store, totalKey)) || emptyCounter();
   const daily = (await read(store, dailyKey)) || emptyCounter();
   for (const field of Object.keys(delta)) {
