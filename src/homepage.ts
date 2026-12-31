@@ -634,14 +634,20 @@ export function renderHomePage(options: HomePageOptions): string {
             else link.removeAttribute("aria-current");
           });
         }
+        const navigationTargets = Array.from(new Set(navigationLinks.map(function (link) {
+          return link.getAttribute("href");
+        }))).map(function (href) {
+          return { href: href, section: href && href.charAt(0) === "#" ? document.getElementById(href.slice(1)) : null };
+        }).filter(function (target) {
+          return target.section;
+        }).sort(function (a, b) {
+          return a.section.offsetTop - b.section.offsetTop;
+        });
         function updateActiveNavigation() {
           let currentHref = "#top";
           const marker = window.scrollY + 140;
-          navigationLinks.forEach(function (link) {
-            const href = link.getAttribute("href");
-            if (!href || href.charAt(0) !== "#") return;
-            const section = document.getElementById(decodeURIComponent(href.slice(1)));
-            if (section && section.getBoundingClientRect().top + window.scrollY <= marker) currentHref = href;
+          navigationTargets.forEach(function (target) {
+            if (target.section.getBoundingClientRect().top + window.scrollY <= marker) currentHref = target.href;
           });
           setActiveNavigation(currentHref);
         }
