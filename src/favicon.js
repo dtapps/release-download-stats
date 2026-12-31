@@ -10,8 +10,7 @@ const STATIC_ASSETS = new Map([
   </svg>`],
   ["/assets/npm.svg", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
     <rect width="64" height="64" rx="12" fill="#cb3837"/>
-    <path fill="#fff" d="M8 18h48v28H32V27H20v19H8z"/>
-    <path fill="#cb3837" d="M20 27h12v19H20z"/>
+    <text x="32" y="43" fill="#fff" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="34" font-weight="700" letter-spacing="-3">npm</text>
   </svg>`],
 ]);
 
