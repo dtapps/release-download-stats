@@ -12,8 +12,9 @@ describe("first-party SVG assets", () => {
     expect(response?.status).toBe(200);
     expect(response?.headers.get("content-type")).toBe("image/svg+xml; charset=utf-8");
     expect(response?.headers.get("cache-control")).toContain("s-maxage=604800");
-    expect(await response?.text()).toContain("<svg");
-    expect(await response?.text()).not.toContain("google.com");
+    const svg = await response?.text();
+    expect(svg).toContain("<svg");
+    expect(svg).not.toContain("google.com");
   });
 
   it("supports HEAD without returning an SVG body", async () => {
