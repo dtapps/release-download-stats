@@ -7,6 +7,23 @@ const baseOptions = {
   totalDownloads: 0,
 };
 
+describe("homepage branding and request history", () => {
+  it("uses the first-party logo and keeps recent request history collapsed by default", () => {
+    const html = renderHomePage({
+      ...baseOptions,
+      platform: "Cloudflare Workers + D1",
+      requestExplorer: true,
+    });
+
+    expect(html).toContain('<link rel="icon" type="image/svg+xml" href="/assets/stats-logo.svg">');
+    expect(html).toContain('<a class="brand" href="#top"><img class="brand-icon" src="/assets/stats-logo.svg"');
+    expect(html).toContain('<details class="history-details" id="history-details">');
+    expect(html).not.toContain('<details class="history-details" id="history-details" open');
+    expect(html).toContain('if (history && history.open) tasks.push(loadHistory());');
+    expect(html).toContain('history.addEventListener("toggle", function () { if (history.open) loadHistory(); });');
+  });
+});
+
 describe("homepage visitor IP information", () => {
   it("does not render visitor information or configure a fetch when no endpoint is set", () => {
     const html = renderHomePage({
@@ -15,7 +32,8 @@ describe("homepage visitor IP information", () => {
     });
 
     expect(html).toContain("<title>Stats</title>");
-    expect(html).toContain("⬡ Stats");
+    expect(html).toContain('<img class="brand-icon" src="/assets/stats-logo.svg"');
+    expect(html).toContain('href="/assets/stats-logo.svg"');
     expect(html).not.toContain('id="visitor-info"');
     expect(html).toContain('const visitorIpEndpoint = "";');
   });
