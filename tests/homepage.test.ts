@@ -122,3 +122,41 @@ describe("homepage visitor IP information", () => {
   });
 
 });
+
+describe("README badge generator", () => {
+  it("provides download, NPM, and VirusTotal badge inputs with four documentation formats", () => {
+    const html = renderHomePage({
+      ...baseOptions,
+      platform: "Cloudflare Workers + D1",
+    });
+
+    expect(html).toContain('id="badge-generator"');
+    expect(html).toContain('id="badge-type"');
+    expect(html).toContain('<option value="downloads">下载统计（GitHub / CNB 中转请求）</option>');
+    expect(html).toContain('<option value="npm">NPM 包下载量</option>');
+    expect(html).toContain('<option value="virustotal">VirusTotal 文件安全</option>');
+    expect(html).toContain('<option value="markdown">Markdown</option>');
+    expect(html).toContain('<option value="html">HTML</option>');
+    expect(html).toContain('<option value="rst">reStructuredText</option>');
+    expect(html).toContain('<option value="asciidoc">AsciiDoc</option>');
+    expect(html).toContain('id="badge-image-url"');
+    expect(html).toContain('id="badge-code"');
+    expect(html).toContain('data-copy="badge-image-url"');
+    expect(html).toContain('data-copy="badge-code"');
+  });
+
+  it("generates badge URLs from the existing download, NPM, and VirusTotal endpoints", () => {
+    const html = renderHomePage({
+      ...baseOptions,
+      platform: "Cloudflare Workers + D1",
+    });
+
+    expect(html).toContain('origin + "/badge/" + host + "/" + encodedRepo');
+    expect(html).toContain('origin + "/npm/" + packagePath + "?range="');
+    expect(html).toContain('origin + "/vt/" + hash + ".json"');
+    expect(html).toContain("https://img.shields.io/endpoint?url=");
+    expect(html).toContain("https://www.virustotal.com/gui/file/");
+    expect(html).toContain("SHA256 必须是 64 位十六进制字符串。");
+    expect(html).toContain("GitHub 仓库请使用 owner/repo 格式。");
+  });
+});
