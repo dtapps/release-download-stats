@@ -439,13 +439,13 @@ export function renderHomePage(options: HomePageOptions): string {
       </div>
     </section>
 
-    <section class="metrics" aria-label="服务概览指标"><article class="metric-card"><div class="metric-label">累计请求</div><div class="metric">${total}</div><div class="metric-note">GET 中转请求</div></article><article class="metric-card"><div class="metric-label">统计仓库</div><div class="metric" id="repository-count">—</div><div class="metric-note">已产生请求的仓库</div></article><article class="metric-card"><div class="metric-label">NPM 包</div><div class="metric">2</div><div class="metric-note">支持 NPM 统计</div></article><article class="metric-card"><div class="metric-label">存储状态</div><div class="metric" style="color:${options.storageOk ? "#16a34a" : "#dc2626"}">${options.storageOk ? "正常" : "异常"}</div><div class="metric-note">${statusText}</div></article></section>
+    <section class="metrics" aria-label="服务概览指标"><article class="metric-card"><div class="metric-label">累计请求</div><div class="metric">${total}</div><div class="metric-note">GET 中转请求</div></article><article class="metric-card"><div class="metric-label">统计仓库</div><div class="metric" id="repository-count">—</div><div class="metric-note">已产生请求的仓库</div></article><article class="metric-card"><div class="metric-label">NPM 包</div><div class="metric" id="npm-package-count">—</div><div class="metric-note">本站已记录的包</div></article><article class="metric-card"><div class="metric-label">存储状态</div><div class="metric" style="color:${options.storageOk ? "#16a34a" : "#dc2626"}">${options.storageOk ? "正常" : "异常"}</div><div class="metric-note">${statusText}</div></article></section>
 
     <section class="card shortcuts" aria-label="功能导航"><div class="section-heading"><h2>功能导航</h2><span class="muted">快速访问服务功能</span></div><div class="shortcut-grid"><a href="#download-leaderboard"><span>⬇</span><strong>下载榜</strong><small>查看仓库下载排行</small></a><a href="#npm-stats"><span>▣</span><strong>NPM 下载量</strong><small>统计公开 NPM 包</small></a><a href="#virustotal"><span>✓</span><strong>VirusTotal</strong><small>查看文件展示量</small></a><a href="#badge-generator"><span>◇</span><strong>下载徽章</strong><small>生成下载榜引用</small></a><a href="#badge-generator-npm"><span>◇</span><strong>NPM 徽章</strong><small>生成包下载量引用</small></a><a href="#badge-generator-virustotal"><span>◇</span><strong>VT 徽章</strong><small>生成文件展示量引用</small></a><a href="#api-docs"><span>⌘</span><strong>API 文档</strong><small>查看接口用法</small></a></div></section>
 
     <section class="grid">
       <div class="feature-row">
-        <article class="card feature-source" id="npm-stats"><h2>NPM 包下载量</h2><p>通过 NPM 官方 Downloads API 获取公开包下载量，与 Release 中转请求统计相互独立。</p><div id="npm-package-list"><div class="package-row"><strong>正在加载 NPM 统计…</strong></div></div><p class="muted">数据范围：NPM 可查询历史累计（自 2015-01-10 起）。</p></article>
+        <article class="card feature-source" id="npm-stats"><h2>NPM 包下载量</h2><p>通过 NPM 官方 Downloads API 获取公开包下载量，与 Release 中转请求统计相互独立。</p><div class="controls"><label>统计时间范围<select id="npm-period"><option value="total">累计</option><option value="1d">近 1 天</option><option value="7d">近 7 天</option><option value="30d">近 30 天</option><option value="1y">近 1 年</option><option value="18m">近 18 个月</option></select></label></div><div id="npm-package-list" aria-live="polite"><div class="package-row"><strong>正在加载 NPM 统计…</strong></div></div><p class="muted" id="npm-package-status">仅展示通过本站 NPM 统计接口成功查询并记录的包。</p><p class="muted">JSON 接口：<a href="${base}/npm-packages.json">/npm-packages.json</a>（默认最多展示 50 个包）</p></article>
         ${badgeGeneratorCard("badge-generator-npm","README 徽章生成器 · NPM","npm","NPM 包名","例如 vue 或 @scope/package")}
       </div>
       <div class="feature-row virustotal-row">
@@ -543,6 +543,60 @@ export function renderHomePage(options: HomePageOptions): string {
         }).join("") : '<p class="muted">暂无下载数据</p>';
       } catch (error) { body.innerHTML = '<p class="muted">下载排行榜加载失败：'+escapeCell(error.message)+'</p>'; }
     }
+    let npmPackageLoadId = 0;
+    async function loadNpmPackages() {
+      const list = document.getElementById("npm-package-list");
+      const periodSelect = document.getElementById("npm-period");
+      if (!list || !periodSelect) return;
+      const loadId = ++npmPackageLoadId;
+      const period = periodSelect.value || "total";
+      const status = document.getElementById("npm-package-status");
+      const count = document.getElementById("npm-package-count");
+      const hadContent = list.dataset.loaded === "1";
+      if (!hadContent) list.innerHTML = '<div class="package-row"><strong>正在加载 NPM 统计…</strong></div>';
+      if (status) status.textContent = "正在加载所选时间范围的数据…";
+      try {
+        const indexResponse = await fetch("/npm-packages.json?limit=50", {cache:"no-store"});
+        if (!indexResponse.ok) throw new Error("HTTP " + indexResponse.status);
+        const index = await indexResponse.json();
+        const packages = Array.isArray(index.packages) ? index.packages : [];
+        const results = new Array(packages.length);
+        let next = 0;
+        const workers = Array.from({length:Math.min(4, packages.length)}, async function () {
+          while (true) {
+            const position = next++;
+            if (position >= packages.length) return;
+            const name = String(packages[position] || "");
+            try {
+              const path = name.split("/").map(encodeURIComponent).join("/");
+              const response = await fetch("/npm/" + path + "?format=json&range=" + encodeURIComponent(period), {cache:"no-store"});
+              if (!response.ok) throw new Error("HTTP " + response.status);
+              const data = await response.json();
+              results[position] = {name:name,data:data};
+            } catch (error) {
+              results[position] = {name:name,error:error};
+            }
+          }
+        });
+        await Promise.all(workers);
+        if (loadId !== npmPackageLoadId) return;
+        const items = results.filter(item => item && item.data);
+        if (count) count.textContent = new Intl.NumberFormat().format(Number(index.total || packages.length));
+        list.innerHTML = items.map(function (item) {
+          const downloads = Number(item.data.downloads ?? 0);
+          const labels = {total:"累计", "1d":"近 1 天", "7d":"近 7 天", "30d":"近 30 天", "1y":"近 1 年", "18m":"近 18 个月"};
+          const npmUrl = "https://www.npmjs.com/package/" + encodeURIComponent(item.name).replace(/%2F/g,"/");
+          return '<div class="package-row"><img src="/assets/npm.svg" alt="NPM" width="30" height="30" loading="lazy"><div class="row-content"><strong>' + escapeCell(item.name) + '</strong><small>' + new Intl.NumberFormat().format(downloads) + ' 次 · ' + labels[period] + '</small></div><a href="' + npmUrl + '" target="_blank" rel="noopener">查看 ↗</a></div>';
+        }).join("") || '<p class="muted">暂无已记录的 NPM 包，请先通过本站 /npm/ 包统计接口查询。</p>';
+        list.dataset.loaded = "1";
+        const failed = results.filter(item => item && item.error).length;
+        if (status) status.textContent = "共记录 " + new Intl.NumberFormat().format(Number(index.total || packages.length)) + " 个包，当前展示 " + items.length + " 个。" + (failed ? " 有 " + failed + " 个包暂时无法获取数据。" : "");
+      } catch (error) {
+        if (loadId !== npmPackageLoadId) return;
+        if (!hadContent) list.innerHTML = '<p class="muted">NPM 统计暂时无法加载：' + escapeCell(error.message) + '</p>';
+        if (status) status.textContent = "加载失败，保留上一次显示的数据；请稍后重试。";
+      }
+    }
     async function loadVirusTotalDisplay() {
       const list = document.getElementById("virustotal-display-list");
       if (!list) return;
@@ -576,7 +630,7 @@ export function renderHomePage(options: HomePageOptions): string {
       } catch (error) { body.innerHTML = '<tr><td colspan="3">加载失败：'+escapeCell(error.message)+'</td></tr>'; }
     }
     async function refreshStats() {
-      const tasks = [loadLeaderboard(), loadVirusTotalDisplay()];
+      const tasks = [loadLeaderboard(), loadVirusTotalDisplay(), loadNpmPackages()];
       const history = document.getElementById("history-details");
       if (history && history.open) tasks.push(loadHistory());
       await Promise.all(tasks);
@@ -584,6 +638,8 @@ export function renderHomePage(options: HomePageOptions): string {
     function initStats() {
       if (!document.getElementById("leaderboard-period")) return;
       document.getElementById("leaderboard-period").addEventListener("change", loadLeaderboard);
+      const npmPeriod = document.getElementById("npm-period");
+      if (npmPeriod) npmPeriod.addEventListener("change", loadNpmPackages);
       document.getElementById("refresh-stats").addEventListener("click", refreshStats);
       const history = document.getElementById("history-details");
       if (history && !history.dataset.bound) {
@@ -672,21 +728,6 @@ export function renderHomePage(options: HomePageOptions): string {
           }).then(function (data) {
             repositoryCount.textContent = new Intl.NumberFormat().format(Array.isArray(data.items) ? data.items.length : 0);
           }).catch(function () { repositoryCount.textContent = "—"; });
-        }
-        const npmList = document.getElementById("npm-package-list");
-        if (npmList && !npmList.dataset.loaded) {
-          npmList.dataset.loaded = "1";
-          Promise.all(["@dtapp/ci-templates", "@dtapp/dsh-git-guard"].map(async function (name) {
-            const path = name.split("/").map(encodeURIComponent).join("/");
-            const response = await fetch("/npm/" + path + "?format=json", {cache:"no-store"});
-            if (!response.ok) throw new Error("HTTP " + response.status);
-            return {name:name,data:await response.json()};
-          })).then(function (items) {
-            npmList.innerHTML = items.map(function (item) {
-              const count = Number(item.data.downloads ?? item.data.total ?? item.data.value ?? 0);
-              return '<div class="package-row"><img src="/assets/npm.svg" alt="NPM" width="30" height="30" loading="lazy"><div style="flex:1;min-width:0"><strong>' + item.name + '</strong><small>' + new Intl.NumberFormat().format(count) + ' 次 · 历史累计</small></div><a href="https://www.npmjs.com/package/' + encodeURIComponent(item.name).replace(/%2F/g,"/") + '" target="_blank" rel="noopener">查看 ↗</a></div>';
-            }).join("");
-          }).catch(function () { npmList.innerHTML = '<p class="muted">NPM 统计暂时无法加载，请稍后重试或直接访问 <a href="/npm/@dtapp/ci-templates?format=json">JSON 接口</a>。</p>'; });
         }
         document.querySelectorAll("[data-badge-generator]").forEach(function (root) {
           if (root.dataset.bound) return;
