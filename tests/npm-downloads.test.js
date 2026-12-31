@@ -52,7 +52,8 @@ describe("NPM download statistics", () => {
     const first = await handleNpmRequest(request, store, renderer);
     expect(first.status).toBe(200);
     expect(await first.text()).toContain("npm total downloads:");
-    expect(fetch).toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledTimes(8);
+    expect(fetch.mock.calls.every(([input]) => String(input).startsWith("https://api.npmjs.org/downloads/point/"))).toBe(true);
 
     const callsAfterFirst = fetch.mock.calls.length;
     const second = await handleNpmRequest(request, store, renderer);
@@ -91,7 +92,7 @@ describe("NPM download statistics", () => {
   it("returns 404 for a package absent from the registry", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 404 })));
     const response = await handleNpmRequest(
-      new Request("https://stats.example.com/npm/not-a-real-package-xyz"),
+      new Request("https://stats.example.com/npm/not-a-real-package-xyz?range=7d"),
       store,
       renderer,
     );
