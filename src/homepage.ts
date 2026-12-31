@@ -467,22 +467,7 @@ export function renderHomePage(options: HomePageOptions): string {
       </article>
       <article class="card">
         <h2>4. 使用 Shields.io 徽章</h2>
-        <p>如果想使用 Shields.io 的样式，可以使用 endpoint 徽章读取本服务的 <code>/shields.json</code>。</p>
-        <p>全站徽章预览：</p>
-        <p><a href="${escapeHtml(shieldsBadgeUrl)}"><img src="${escapeHtml(shieldsBadgeUrl)}" alt="全站下载请求数"></a></p>
-        <p>复制到 README：</p>
-        <pre>![下载请求数](${shieldsBadgeUrl})</pre>
-        <p>JSON 接口：<a href="${escapeHtml(shieldsJsonUrl)}">${escapeHtml(shieldsJsonUrl)} ↗</a></p>
-        <p>标签和颜色可通过 JSON 地址参数自定义，例如 <code>?label=Downloads&amp;color=brightgreen</code>；也支持中文标签和 <code>#409EFF</code> 颜色。</p>
-        <p>单仓库 Shields.io 徽章预览，对比 GitHub 与 CNB 的 <code>certflow</code> 仓库：</p>
-        <h3>GitHub：dtapps/certflow</h3>
-        <p><a href="https://img.shields.io/endpoint?url=${encodeURIComponent(rawBase + "/shields.json?platform=github.com&repository=/dtapps/certflow")}"><img src="https://img.shields.io/endpoint?url=${encodeURIComponent(rawBase + "/shields.json?platform=github.com&repository=/dtapps/certflow")}" alt="GitHub certflow Shields.io 下载请求数"></a></p>
-        <pre>![GitHub certflow 下载请求数](https://img.shields.io/endpoint?url=${encodeURIComponent(rawBase + "/shields.json?platform=github.com&repository=/dtapps/certflow")})</pre>
-        <p>JSON：<a href="${escapeHtml(rawBase + "/shields.json?platform=github.com&repository=%2Fdtapps%2Fcertflow")}">${escapeHtml(rawBase + "/shields.json?platform=github.com&repository=%2Fdtapps%2Fcertflow")} ↗</a></p>
-        <h3>CNB：dtapp/certflow</h3>
-        <p><a href="https://img.shields.io/endpoint?url=${encodeURIComponent(rawBase + "/shields.json?platform=cnb.cool&repository=/dtapp/certflow")}"><img src="https://img.shields.io/endpoint?url=${encodeURIComponent(rawBase + "/shields.json?platform=cnb.cool&repository=/dtapp/certflow")}" alt="CNB certflow Shields.io 下载请求数"></a></p>
-        <pre>![CNB certflow 下载请求数](https://img.shields.io/endpoint?url=${encodeURIComponent(rawBase + "/shields.json?platform=cnb.cool&repository=/dtapp/certflow")})</pre>
-        <p>JSON：<a href="${escapeHtml(rawBase + "/shields.json?platform=cnb.cool&repository=%2Fdtapp%2Fcertflow")}">${escapeHtml(rawBase + "/shields.json?platform=cnb.cool&repository=%2Fdtapp%2Fcertflow")} ↗</a></p>
+        <p>可在下方 README 徽章生成器中选择 Shields.io，生成对应的引用代码。</p>
       </article>
       <article class="card">
         <h2>4. 查看单仓库数据</h2>
@@ -914,7 +899,7 @@ export function renderHomePage(options: HomePageOptions): string {
           badgeType.dataset.bound = "1";
           badgeType.addEventListener("change", updateBadgeFields);
           badgeFormat.addEventListener("change", renderBadgeCode);
-          if (badgeProvider) badgeProvider.addEventListener("change", function () { if (generatedBadge) badgeResult.hidden = true; });
+          if (badgeProvider) badgeProvider.addEventListener("change", function () { updateBadgeFields(); });
           document.getElementById("badge-generate").addEventListener("click", generateBadge);
           badgeValue.addEventListener("keydown", function (event) { if (event.key === "Enter") generateBadge(); });
           updateBadgeFields();
