@@ -646,16 +646,48 @@ export function renderHomePage(options: HomePageOptions): string {
           });
           setActiveNavigation(currentHref);
         }
+        let navigationInProgress = false;
+        let navigationFinishTimer = null;
+        function finishNavigation() {
+          if (!navigationInProgress) return;
+          navigationInProgress = false;
+          if (navigationFinishTimer !== null) {
+            window.clearTimeout(navigationFinishTimer);
+            navigationFinishTimer = null;
+          }
+          updateActiveNavigation();
+        }
+        function scheduleNavigationFinish() {
+          if (!navigationInProgress) return;
+          if (navigationFinishTimer !== null) window.clearTimeout(navigationFinishTimer);
+          navigationFinishTimer = window.setTimeout(finishNavigation, 180);
+        }
+        function handleNavigationScroll() {
+          if (navigationInProgress) {
+            scheduleNavigationFinish();
+            return;
+          }
+          updateActiveNavigation();
+        }
         if (navigationLinks.length && !document.documentElement.dataset.navigationBound) {
           document.documentElement.dataset.navigationBound = "1";
           navigationLinks.forEach(function (link) {
             link.addEventListener("click", function () {
-              if (link.hash) setActiveNavigation(link.hash);
+              if (!link.hash) return;
+              navigationInProgress = true;
+              setActiveNavigation(link.hash);
+              if (navigationFinishTimer !== null) window.clearTimeout(navigationFinishTimer);
+              navigationFinishTimer = window.setTimeout(finishNavigation, 300);
             });
           });
-          window.addEventListener("scroll", updateActiveNavigation, { passive: true });
-          window.addEventListener("hashchange", updateActiveNavigation);
-          window.addEventListener("resize", updateActiveNavigation);
+          window.addEventListener("scroll", handleNavigationScroll, { passive: true });
+          document.addEventListener("scrollend", finishNavigation);
+          window.addEventListener("hashchange", function () {
+            if (!navigationInProgress) updateActiveNavigation();
+          });
+          window.addEventListener("resize", function () {
+            if (!navigationInProgress) updateActiveNavigation();
+          });
           updateActiveNavigation();
         }
         const repositoryCount = document.getElementById("repository-count");
