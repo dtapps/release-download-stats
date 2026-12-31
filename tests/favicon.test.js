@@ -7,7 +7,7 @@ afterEach(() => {
 
 describe("favicon endpoint", () => {
   it.each([
-    ["/favicon.svg", "Stats"],
+    ["/favicon.svg", "viewBox=\"0 0 64 64\""],
     ["/assets/npm.svg", "#cb3837"],
   ])("serves the local static asset %s", async (path, expected) => {
     const response = await handleFaviconRequest(new Request("https://example.test" + path));
