@@ -111,6 +111,7 @@ describe("homepage statistics row presentation", () => {
     expect(html).toContain('/assets/virustotal.svg');
     expect(html).toContain("'/assets/platform-' + platformNames[platform].toLowerCase() + '.svg'");
     expect(html).toContain("hash.slice(0, 12)");
+    expect(html).toContain("https://docs.cnb.build/images/logo/svg/Symbol-Color.svg");
     expect(html).toContain("title=\"' + escapeCell(hash) + '\"");
     expect(html).not.toContain('id="leaderboard-body"');
   });
