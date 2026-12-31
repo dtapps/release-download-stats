@@ -132,21 +132,8 @@ export function renderHomePage(options: HomePageOptions): string {
     })();
   </script>` : "";
   const requestExplorer = options.requestExplorer ? `
-      <article class="card wide" id="download-leaderboard">
-        <h2>6. 下载排行榜</h2>
-        <p>按仓库统计经过本站中转的下载请求量。点击仓库名称可打开对应代码仓库。</p>
-        <div class="controls">
-          <label>统计时间范围
-            <select id="leaderboard-period"><option value="all">累计</option><option value="today">近 24 小时</option><option value="7d">近 7 天</option><option value="30d">近 30 天</option></select>
-          </label>
-          <button type="button" id="refresh-stats">刷新数据</button>
-        </div>
-        <div id="leaderboard-list"><div class="package-row"><strong>正在加载下载排行榜…</strong></div></div>
-        <p class="muted">排行榜只统计下载中转，不包含 NPM 和 VirusTotal 请求。</p>
-        <p>JSON 接口：<a href="${base}/leaderboard?period=all&limit=10">/leaderboard</a></p>
-      </article>
       <article class="card wide" id="recent-requests">
-        <h2>7. 最近 50 条请求记录</h2>
+        <h2>最近 50 条请求记录</h2>
         <details class="history-details" id="history-details">
           <summary>最近 50 条请求 <span class="muted">点击展开</span></summary>
           <div class="table-wrap"><table><thead><tr><th>日期时间</th><th>服务</th><th>地址</th></tr></thead><tbody id="history-body"><tr><td colspan="3">展开后加载记录…</td></tr></tbody></table></div>
@@ -154,6 +141,19 @@ export function renderHomePage(options: HomePageOptions): string {
         <p class="muted">统一记录下载、NPM 和 VT 请求；地址只显示本站域名之后的路径。新版本部署后开始记录，不会补生成历史请求。</p>
         <p>JSON 接口：<a href="${base}/history?limit=50">/history</a></p>
       </article>` : "";
+
+  const badgeGeneratorCard = (id: string, title: string, type: string, label: string, placeholder: string) => {
+    const prefix = type === "downloads" ? "" : type + "-";
+    const range = type === "npm" ? '<label for="badge-' + prefix + 'range">统计范围</label><select id="badge-' + prefix + 'range"><option value="total">历史累计</option><option value="1d">近 1 天</option><option value="7d">近 7 天</option><option value="30d">近 30 天</option><option value="1y">近 1 年</option><option value="18m">近 18 个月</option></select>' : "";
+    return '<article class="card badge-generator-card" id="' + id + '" data-badge-generator data-badge-type="' + type + '">' +
+      '<h2>' + title + '</h2><div class="controls"><label for="badge-' + prefix + 'format">代码格式</label><select id="badge-' + prefix + 'format"><option value="markdown">Markdown</option><option value="html">HTML</option><option value="rst">reStructuredText</option><option value="asciidoc">AsciiDoc</option></select></div>' +
+      '<div class="controls badge-input-controls"><label for="badge-' + prefix + 'value">' + label + '</label><input class="field" id="badge-' + prefix + 'value" type="text" autocomplete="off" placeholder="' + placeholder + '">' + range + '</div>' +
+      '<div class="controls"><button class="action" type="button" data-generate-badge>生成徽章</button><span class="muted" data-badge-status role="status" aria-live="polite">填写信息后生成本站原生和 Shields.io 两种徽章。</span></div>' +
+      '<div class="result-box" data-badge-result hidden>' +
+      '<section class="badge-output" data-badge-output="native" id="' + prefix + 'badge-native-output"><h3>本站原生徽章</h3><div class="badge-preview"><a data-preview-link="native" href="#" target="_blank" rel="noopener"><img data-preview-image="native" alt="本站原生徽章预览"></a></div><div class="result-line"><strong>徽章图片 URL</strong><button class="copy" type="button" data-copy="' + prefix + 'badge-native-image-url">复制 URL</button></div><pre id="' + prefix + 'badge-native-image-url"></pre><div class="result-line"><strong>引用代码</strong><button class="copy" type="button" data-copy="' + prefix + 'badge-native-code">复制代码</button></div><pre id="' + prefix + 'badge-native-code"></pre></section>' +
+      '<section class="badge-output" data-badge-output="shields" id="' + prefix + 'badge-shields-output"><h3>Shields.io 徽章</h3><div class="badge-preview"><a data-preview-link="shields" href="#" target="_blank" rel="noopener"><img data-preview-image="shields" alt="Shields.io 徽章预览"></a></div><div class="result-line"><strong>徽章图片 URL</strong><button class="copy" type="button" data-copy="' + prefix + 'badge-shields-image-url">复制 URL</button></div><pre id="' + prefix + 'badge-shields-image-url"></pre><div class="result-line"><strong>引用代码</strong><button class="copy" type="button" data-copy="' + prefix + 'badge-shields-code">复制代码</button></div><pre id="' + prefix + 'badge-shields-code"></pre><p class="muted" data-shields-note hidden></p></section>' +
+      '</div><p class="muted">本站原生和 Shields.io 两种方式同时生成；NPM 的 Shields.io 官方徽章仅支持历史累计、近 7 天和近 30 天。</p></article>';
+  };
 
   return `<!doctype html>
 <html lang="zh-CN">
@@ -408,11 +408,20 @@ export function renderHomePage(options: HomePageOptions): string {
     @media(max-width:700px){.visitor-info{align-items:flex-start;flex-direction:column;gap:12px;padding:14px 15px}.visitor-details{justify-content:flex-start;gap:9px 16px}}
     @media(prefers-reduced-motion:reduce){.shortcut-grid a{transition:none}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+    .feature-row{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:stretch}
+    .feature-row>.card{grid-column:auto;min-width:0}
+    .feature-source{height:100%}
+    .badge-generator-card .controls{align-items:center}
+    .badge-generator-card .controls label{flex:0 0 auto}
+    .badge-generator-card .field{flex:1 1 220px;width:auto}
+    .badge-generator-card .badge-output+.badge-output{margin-top:20px;padding-top:16px;border-top:1px solid #e8edf5}
+    @media(max-width:900px){.feature-row{grid-template-columns:minmax(0,1fr)}}
+    @media(max-width:700px){.feature-row{gap:10px}.badge-generator-card .controls{align-items:stretch}.badge-generator-card .controls label{width:100%}.badge-generator-card .field{flex-basis:100%}}
   </style>
 </head>
 <body>
   <main class="wrap">
-    <header class="topbar"><div class="topbar-inner"><a class="brand" href="#top"><img class="brand-icon" src="/assets/stats-logo.svg" alt="" width="36" height="36">Stats</a><nav class="nav" id="main-nav"><a class="active" href="#top">概览</a><a href="#download-stats">下载统计</a><a href="#npm-stats">NPM</a><a href="#virustotal">VirusTotal</a><a href="#badge-generator">徽章生成</a><a href="#api-docs">API 文档</a></nav><span class="pill ${statusClass}"><span class="dot"></span>${options.storageOk ? "服务正常" : "存储异常"}</span></div></header>
+    <header class="topbar"><div class="topbar-inner"><a class="brand" href="#top"><img class="brand-icon" src="/assets/stats-logo.svg" alt="" width="36" height="36">Stats</a><nav class="nav" id="main-nav"><a class="active" href="#top">概览</a><a href="#download-leaderboard">下载统计</a><a href="#npm-stats">NPM</a><a href="#virustotal">VirusTotal</a><a href="#badge-generator">徽章生成</a><a href="#api-docs">API 文档</a></nav><span class="pill ${statusClass}"><span class="dot"></span>${options.storageOk ? "服务正常" : "存储异常"}</span></div></header>
     <div id="top"></div>
     ${captchaEnabled ? '<section class="card wide" id="esa-captcha-gate"><h2>请先完成人机验证</h2><p>每次打开首页都需要重新验证；验签成功后才会显示首页内容。</p>' + captchaMarkup + '</section><div id="homepage-content" hidden></div><template id="homepage-template">' : '<div id="homepage-content">'}
     <section class="hero">
@@ -428,77 +437,21 @@ export function renderHomePage(options: HomePageOptions): string {
 
     <section class="metrics" aria-label="服务概览指标"><article class="metric-card"><div class="metric-label">累计请求</div><div class="metric">${total}</div><div class="metric-note">GET 中转请求</div></article><article class="metric-card"><div class="metric-label">统计仓库</div><div class="metric" id="repository-count">—</div><div class="metric-note">已产生请求的仓库</div></article><article class="metric-card"><div class="metric-label">NPM 包</div><div class="metric">2</div><div class="metric-note">支持 NPM 统计</div></article><article class="metric-card"><div class="metric-label">存储状态</div><div class="metric" style="color:${options.storageOk ? "#16a34a" : "#dc2626"}">${options.storageOk ? "正常" : "异常"}</div><div class="metric-note">${statusText}</div></article></section>
 
-    <section class="card shortcuts" aria-label="功能导航"><div class="section-heading"><h2>功能导航</h2><span class="muted">快速访问服务功能</span></div><div class="shortcut-grid"><a href="#download-stats"><span>⬇</span><strong>下载统计</strong><small>查看仓库请求量</small></a><a href="#npm-stats"><span>▣</span><strong>NPM 下载量</strong><small>统计 NPM 包下载量</small></a><a href="#badge-generator"><span>◇</span><strong>徽章生成</strong><small>生成 README 引用代码</small></a><a href="#virustotal"><span>✓</span><strong>VirusTotal</strong><small>查看文件安全信息</small></a><a href="#download-leaderboard"><span>♜</span><strong>请求排行</strong><small>查看下载排行榜</small></a><a href="#api-docs"><span>⌘</span><strong>API 文档</strong><small>查看接口用法</small></a></div></section>
+    <section class="card shortcuts" aria-label="功能导航"><div class="section-heading"><h2>功能导航</h2><span class="muted">快速访问服务功能</span></div><div class="shortcut-grid"><a href="#download-leaderboard"><span>⬇</span><strong>下载统计</strong><small>查看仓库请求量</small></a><a href="#npm-stats"><span>▣</span><strong>NPM 下载量</strong><small>统计 NPM 包下载量</small></a><a href="#badge-generator"><span>◇</span><strong>徽章生成</strong><small>生成 README 引用代码</small></a><a href="#virustotal"><span>✓</span><strong>VirusTotal</strong><small>查看文件安全信息</small></a><a href="#download-leaderboard"><span>♜</span><strong>请求排行</strong><small>查看下载排行榜</small></a><a href="#api-docs"><span>⌘</span><strong>API 文档</strong><small>查看接口用法</small></a></div></section>
 
     <section class="grid">
-      <article class="card" id="download-stats">
-        <h2>下载统计概览</h2>
-        <div class="metric">${total}</div>
-        <p>已记录的中转 GET 请求总数。新部署且尚未有下载请求时显示 0 是正常的。</p>
-        <div class="links">
-          <a href="${base}/health">健康检查 JSON ↗</a>
-          <a href="${base}/total">总计徽章 ↗</a>
-        </div>
-      </article>
-
-      <article class="card" id="npm-stats">
-        <h2>NPM 包下载量</h2>
-        <p>通过 NPM 官方 Downloads API 获取公开包下载量，与 Release 中转请求统计相互独立。</p>
-        <div id="npm-package-list"><div class="package-row"><strong>正在加载 NPM 统计…</strong></div></div>
-        <p class="muted">数据范围：NPM 可查询历史累计（自 2015-01-10 起）。</p>
-      </article>
-      <article class="card" id="virustotal-card">
-        <h2 id="virustotal">VirusTotal 文件展示量</h2>
-        <div id="virustotal-display-list"><div class="package-row"><strong>正在加载…</strong></div></div>
-      </article>
-      <article class="card wide" id="badge-generator">
-        <h2>README 徽章生成器</h2>
-        <p>选择数据类型并填写标识，点击生成即可同时获得本站原生和 Shields.io 两种徽章代码。Markdown、HTML、reStructuredText 或 AsciiDoc 格式可单独切换。</p>
-        <div class="controls">
-          <label for="badge-type">徽章类型</label>
-          <select id="badge-type">
-            <option value="downloads">下载统计（支持的仓库平台中转请求）</option>
-            <option value="npm">NPM 包下载量</option>
-            <option value="virustotal">VirusTotal 文件安全</option>
-          </select>
-          <label for="badge-format">代码格式</label>
-          <select id="badge-format">
-            <option value="markdown">Markdown</option>
-            <option value="html">HTML</option>
-            <option value="rst">reStructuredText</option>
-            <option value="asciidoc">AsciiDoc</option>
-          </select>
-        </div>
-        <div class="controls">
-          <label for="badge-value" id="badge-value-label">仓库地址</label>
-          <input class="field" id="badge-value" type="url" autocomplete="url" placeholder="例如 https://github.com/dtapps/release-download-stats">
-          <label for="badge-range" id="badge-range-label" hidden>统计范围</label>
-          <select id="badge-range" hidden>
-            <option value="total">历史累计</option><option value="1d">近 1 天</option><option value="7d">近 7 天</option><option value="30d">近 30 天</option><option value="1y">近 1 年</option><option value="18m">近 18 个月</option>
-          </select>
-        </div>
-        <div class="controls"><button class="action" id="badge-generate" type="button">生成徽章</button><span class="muted" id="badge-status" role="status" aria-live="polite">输入完整仓库地址、NPM 包名或 64 位 SHA256。</span></div>
-        <div class="result-box" id="badge-result" hidden>
-          <section class="badge-output" id="badge-native-output">
-            <h3>本站原生徽章</h3>
-            <div class="badge-preview"><a id="badge-native-preview-link" href="#" target="_blank" rel="noopener"><img id="badge-native-preview-image" alt="本站原生徽章预览"></a></div>
-            <div class="result-line"><strong>徽章图片 URL</strong><button class="copy" type="button" data-copy="badge-native-image-url">复制 URL</button></div>
-            <pre id="badge-native-image-url"></pre>
-            <div class="result-line"><strong>引用代码</strong><button class="copy" type="button" data-copy="badge-native-code">复制代码</button></div>
-            <pre id="badge-native-code"></pre>
-          </section>
-          <section class="badge-output" id="badge-shields-output">
-            <h3>Shields.io 徽章</h3>
-            <div class="badge-preview"><a id="badge-shields-preview-link" href="#" target="_blank" rel="noopener"><img id="badge-shields-preview-image" alt="Shields.io 徽章预览"></a></div>
-            <div class="result-line"><strong>徽章图片 URL</strong><button class="copy" type="button" data-copy="badge-shields-image-url">复制 URL</button></div>
-            <pre id="badge-shields-image-url"></pre>
-            <div class="result-line"><strong>引用代码</strong><button class="copy" type="button" data-copy="badge-shields-code">复制代码</button></div>
-            <pre id="badge-shields-code"></pre>
-            <p class="muted" id="badge-shields-note" hidden></p>
-          </section>
-        </div>
-        <p class="muted">说明：下载统计记录的是经过本站中转的 GET 请求，不等于源站官方下载量。NPM 的 Shields.io 官方徽章支持历史累计、近 7 天和近 30 天；其他范围仍提供本站原生徽章。</p>
-      </article>
+      <div class="feature-row">
+        <article class="card feature-source" id="npm-stats"><h2>NPM 包下载量</h2><p>通过 NPM 官方 Downloads API 获取公开包下载量，与 Release 中转请求统计相互独立。</p><div id="npm-package-list"><div class="package-row"><strong>正在加载 NPM 统计…</strong></div></div><p class="muted">数据范围：NPM 可查询历史累计（自 2015-01-10 起）。</p></article>
+        ${badgeGeneratorCard("badge-generator-npm","README 徽章生成器 · NPM","npm","NPM 包名","例如 vue 或 @scope/package")}
+      </div>
+      <div class="feature-row">
+        <article class="card feature-source" id="virustotal-card"><h2 id="virustotal">VirusTotal 文件展示量</h2><div id="virustotal-display-list"><div class="package-row"><strong>正在加载…</strong></div></div></article>
+        ${badgeGeneratorCard("badge-generator-virustotal","README 徽章生成器 · VirusTotal","virustotal","SHA256","输入 64 位 SHA256")}
+      </div>
+      <div class="feature-row">
+        <article class="card feature-source" id="download-leaderboard"><h2>下载榜</h2><p>按仓库统计经过本站中转的下载请求量。点击仓库名称可打开对应代码仓库。</p><div class="controls"><label>统计时间范围<select id="leaderboard-period"><option value="all">累计</option><option value="today">近 24 小时</option><option value="7d">近 7 天</option><option value="30d">近 30 天</option></select></label><button type="button" id="refresh-stats">刷新数据</button></div><div id="leaderboard-list"><div class="package-row"><strong>正在加载下载排行榜…</strong></div></div><p class="muted">排行榜只统计下载中转，不包含 NPM 和 VirusTotal 请求。</p><p>JSON 接口：<a href="${base}/leaderboard?period=all&limit=10">/leaderboard</a></p></article>
+        ${badgeGeneratorCard("badge-generator","README 徽章生成器 · 下载榜","downloads","仓库地址","例如 https://github.com/dtapps/release-download-stats")}
+      </div>
       ${requestExplorer}
 
       <article class="card wide" id="api-docs">
@@ -509,13 +462,13 @@ export function renderHomePage(options: HomePageOptions): string {
           <li>直接访问 GitHub/CNB 等源站不会计入本站统计。</li>
           <li>计数是请求次数，不等于下载成功次数；重复请求、重试和机器人请求也会累计。</li>
           <li>存储连接状态：<strong>${statusText}</strong>。若显示异常，请打开 <a href="${base}/health">健康检查</a> 查看状态，再检查平台绑定和运行日志。</li>
-          <li>存储实现：${platform}。</li>
+          <li>存储实现：${platform}。</li><li>健康检查 JSON：<a href="${base}/health">${base}/health ↗</a>；总计徽章：<a href="${base}/total">${base}/total ↗</a>。</li>
         </ul>
       </article>
     </section>
     ${visitorInfoMarkup}
     <footer class="foot">Stats · 自统计下载中转服务</footer>
-    <nav class="mobile-dock" aria-label="快捷导航"><a href="#top"><span>⌂</span>概览</a><a href="#download-stats"><span>↧</span>统计</a><a href="#npm-stats"><span>▣</span>NPM</a><a href="#virustotal"><span>◉</span>安全</a><a href="#badge-generator"><span>◇</span>徽章</a><a href="#api-docs"><span>⌘</span>文档</a></nav>
+    <nav class="mobile-dock" aria-label="快捷导航"><a href="#top"><span>⌂</span>概览</a><a href="#download-leaderboard"><span>↧</span>统计</a><a href="#npm-stats"><span>▣</span>NPM</a><a href="#virustotal"><span>◉</span>安全</a><a href="#badge-generator"><span>◇</span>徽章</a><a href="#api-docs"><span>⌘</span>文档</a></nav>
     ${captchaEnabled ? '</template>' : '</div>'}
   </main>
   <script>
