@@ -102,7 +102,9 @@ describe("ESA download proxy", () => {
     }));
     vi.stubGlobal("fetch", fetchMock);
 
-    const first = await handler.fetch(new Request("https://stats.example.com/vt/" + hash + ".json"));
+    const backgroundTasks = [];
+    const context = { waitUntil(task) { backgroundTasks.push(task); } };
+    const first = await handler.fetch(new Request("https://stats.example.com/vt/" + hash + ".json"), context);
     expect(first.status).toBe(200);
     expect(await first.json()).toMatchObject({
       schemaVersion: 1,
@@ -118,9 +120,10 @@ describe("ESA download proxy", () => {
     expect(values.has("vt_" + hash)).toBe(true);
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
-    const second = await handler.fetch(new Request("https://stats.example.com/vt/" + hash + ".json"));
+    const second = await handler.fetch(new Request("https://stats.example.com/vt/" + hash + ".json"), context);
     expect(second.status).toBe(200);
     expect(fetchMock).toHaveBeenCalledTimes(1);
+    await Promise.all(backgroundTasks);
   });
 
   it("records VirusTotal queries and exposes aggregate service statistics", async () => {
