@@ -10,7 +10,7 @@ const ASSETS: Record<string, string> = {
   <rect width="64" height="64" rx="12" fill="#cb3837"/>
   <path fill="#fff" d="M8 19h48v26H32v5H20v-5H8zm12 7v12h5V31h5v7h5V26zm18 0v12h5V31h5v7h5V26z"/>
 </svg>`,
-  "/assets/virustotal.svg": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="13" fill="#3949ab"/><text x="32" y="41" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#fff">VT</text></svg>`,
+  "/assets/virustotal.svg": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-labelledby="virustotal-title"><title id="virustotal-title">VirusTotal</title><path fill="#394EFF" d="M10.87 12L0 22.68h24V1.32H0zm10.73 8.52H5.28l8.637-8.448L5.28 3.48H21.6z"/></svg>`,
   "/assets/platform-github.svg": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="13" fill="#24292f"/><text x="32" y="41" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#fff">GH</text></svg>`,
   "/assets/platform-cnb.svg": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="13" fill="#1478e8"/><text x="32" y="41" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#fff">CNB</text></svg>`,
   "/assets/platform-gitea.svg": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="13" fill="#609926"/><text x="32" y="41" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#fff">GT</text></svg>`,
