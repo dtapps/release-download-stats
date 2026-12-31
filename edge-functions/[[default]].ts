@@ -18,23 +18,19 @@ const usageStore = {
 };
 
 
-function logVisitorIpConfig(platform: string, value: string | undefined): void {
-  const normalizedValue = value?.trim() ?? "";
-  const configured = normalizedValue.length > 0;
-  let valid = false;
-  let hostname: string | null = null;
-
-  if (configured) {
-    try {
-      const endpoint = new URL(normalizedValue);
-      valid = endpoint.protocol === "http:" || endpoint.protocol === "https:";
-      if (valid) hostname = endpoint.hostname;
-    } catch {
-      // Invalid URL is reported through valid=false.
-    }
-  }
-
-  console.log("[Visitor IP Config]", { platform, configured, valid, hostname });
+function logRuntimeConfig(platform: string, env: Record<string, unknown> | undefined): void {
+  const sensitiveName = /(secret|token|password|passwd|credential|private|api[_-]?key|access[_-]?key|auth|cookie|session|signing|salt)/i;
+  const variables = Object.fromEntries(
+    Object.entries(env ?? {}).map(([name, value]) => {
+      if (sensitiveName.test(name)) {
+        return [name, value === undefined || value === null || value === "" ? "[REDACTED; configured=false]" : "[REDACTED; configured=true]"];
+      }
+      if (value === null || value === undefined) return [name, value];
+      if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") return [name, value];
+      return [name, `[binding: ${Array.isArray(value) ? "Array" : "Object"}]`];
+    }),
+  );
+  console.log("[Runtime Environment]", { platform, variables });
 }
 
 function safelyTrackUsage(context: { waitUntil?: (promise: Promise<unknown>) => void }, service: "npm" | "virustotal", identifier: string, method: string, response: Response): Response {
@@ -247,7 +243,7 @@ export async function onRequest(context: { request: Request; env?: Record<string
 
   if (url.pathname === "/" || url.pathname === "/total") {
     if (url.pathname === "/") {
-      logVisitorIpConfig("EdgeOne Pages", context.env?.VISITOR_IP_API_URL);
+      logRuntimeConfig("EdgeOne Pages", context.env as Record<string, unknown> | undefined);
     }
     // The total is updated alongside each successful GET proxy request.
     let totalDownloads = 0;
