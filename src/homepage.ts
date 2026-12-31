@@ -461,7 +461,7 @@ export function renderHomePage(options: HomePageOptions): string {
           <li>NPM 和 VT 的 GET / HEAD 请求均进入最近请求记录；VT 展示量按 SHA256 累计。</li>
           <li>直接访问 GitHub/CNB 等源站不会计入本站统计。</li>
           <li>计数是请求次数，不等于下载成功次数；重复请求、重试和机器人请求也会累计。</li>
-          <li>存储连接状态：<strong>${statusText}</strong>。若显示异常，请打开 <a href="${base}/health">健康检查</a> 查看状态，再检查平台绑定和运行日志。</li>
+          <li>存储连接状态：<strong>${statusText}</strong>。若显示异常，请检查平台绑定和运行日志。</li>
           <li>存储实现：${platform}。</li><li>健康检查 JSON：<a href="${base}/health">${base}/health ↗</a>；总计徽章：<a href="${base}/total">${base}/total ↗</a>。</li>
         </ul>
       </article>
