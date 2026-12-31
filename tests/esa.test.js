@@ -27,7 +27,7 @@ describe("ESA download proxy", () => {
     const home = await handler.fetch(new Request("https://stats.example.com/"));
     expect(home.status).toBe(200);
     expect(home.headers.get("content-type")).toContain("text/html");
-    expect(await home.text()).toContain("下载请求自统计服务");
+    expect(await home.text()).toContain("下载数据与文件安全");
 
     const health = await handler.fetch(new Request("https://stats.example.com/health"));
     expect(health.status).toBe(200);

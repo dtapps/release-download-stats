@@ -24,6 +24,22 @@ function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data, null, 2), { status, headers: JSON_HEADERS });
 }
 
+
+function logRuntimeConfig(platform: string, env: Record<string, unknown> | undefined): void {
+  const sensitiveName = /(secret|token|password|passwd|credential|private|api[_-]?key|access[_-]?key|auth|cookie|session|signing|salt)/i;
+  const variables = Object.fromEntries(
+    Object.entries(env ?? {}).map(([name, value]) => {
+      if (sensitiveName.test(name)) {
+        return [name, value === undefined || value === null || value === "" ? "[REDACTED; configured=false]" : "[REDACTED; configured=true]"];
+      }
+      if (value === null || value === undefined) return [name, value];
+      if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") return [name, value];
+      return [name, `[binding: ${Array.isArray(value) ? "Array" : "Object"}]`];
+    }),
+  );
+  console.log("[Runtime Environment]", { platform, variables });
+}
+
 function badge(svg: string, method: string): Response {
   return new Response(method === "HEAD" ? null : svg, {
     headers: {
@@ -181,6 +197,7 @@ export default {
     }
 
     if (url.pathname === "/") {
+      logRuntimeConfig("Cloudflare Workers", env as unknown as Record<string, unknown>);
       try {
         await ensureStatsSchema(env.DB);
         const result = await env.DB.prepare(

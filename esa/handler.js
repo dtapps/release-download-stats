@@ -126,6 +126,22 @@ async function recordRequest(kv,platform,repository,file){const event={time:new 
 function cutoffFor(period){if(period==="all")return null;if(period==="today")return Date.now()-86400000;if(period==="7d")return Date.now()-604800000;if(period==="30d")return Date.now()-2592000000;return undefined}
 async function requestApi(kv,url,method){const limit=Math.max(1,Math.min(100,Number.parseInt(url.searchParams.get("limit")||"50",10)||50));if(url.pathname==="/history"){const p=(url.searchParams.get("platform")||"").trim().toLowerCase(),r=(url.searchParams.get("repository")||"").trim(),all=await readJson(kv,"requests_history",[]),items=all.filter(x=>(!p||x.platform===p)&&(!r||x.repository===r));return json({limit,offset:0,total:items.length,items:items.slice(0,limit)},200,method)}const period=(url.searchParams.get("period")||"all").toLowerCase(),cutoff=cutoffFor(period);if(cutoff===undefined)return json({error:"Invalid period; use all, today, 7d, or 30d"},400,method);if(cutoff===null){const all=await readJson(kv,"requests_leaderboard",{});return json({period,limit,items:Object.values(all).sort((a,b)=>b.request_count-a.request_count).slice(0,limit)},200,method)}const h=await readJson(kv,"requests_history",[]),m=new Map();for(const x of h){if(Date.parse(x.time)<cutoff)continue;const k=x.platform+"\n"+x.repository,v=m.get(k)||{platform:x.platform,repository:x.repository,request_count:0,last_requested_at:x.time};v.request_count++;if(x.time>v.last_requested_at)v.last_requested_at=x.time;m.set(k,v)}return json({period,limit,items:Array.from(m.values()).sort((a,b)=>b.request_count-a.request_count).slice(0,limit)},200,method)}
 
+
+function logRuntimeConfig(platform, env) {
+  const sensitiveName = /(secret|token|password|passwd|credential|private|api[_-]?key|access[_-]?key|auth|cookie|session|signing|salt)/i;
+  const variables = Object.fromEntries(
+    Object.entries(env || {}).map(function ([name, value]) {
+      if (sensitiveName.test(name)) {
+        return [name, value === undefined || value === null || value === "" ? "[REDACTED; configured=false]" : "[REDACTED; configured=true]"];
+      }
+      if (value === null || value === undefined) return [name, value];
+      if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") return [name, value];
+      return [name, "[binding: " + (Array.isArray(value) ? "Array" : "Object") + "]"];
+    }),
+  );
+  console.log("[Runtime Environment]", { platform: platform, variables: variables });
+}
+
 function homepageCaptcha(env) {
   const ruleId = String(env?.ESA_CAPTCHA_RULE_ID || "").trim();
   const sceneId = String(env?.ESA_CAPTCHA_SCENE_ID || "").trim();
@@ -291,6 +307,7 @@ async function handleRequest(request, env, context) {
       if (!storageOk) return json({ error: "Stats storage unavailable" }, 503, method);
       return badgeResponse(renderBadge("proxy requests", formatCount(total), "#1d4ed8"), method);
     }
+    logRuntimeConfig("Alibaba Cloud ESA", env);
     return new Response(method === "HEAD" ? null : renderHomePage({ baseUrl: url.origin, platform: "Alibaba Cloud ESA + EdgeKV", storageOk, totalDownloads: total, requestExplorer: true, captcha: homepageCaptcha(env), visitorIpUrl: env?.VISITOR_IP_API_URL }), {
       status: storageOk ? 200 : 503,
       headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },

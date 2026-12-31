@@ -17,6 +17,22 @@ const usageStore = {
   },
 };
 
+
+function logRuntimeConfig(platform: string, env: Record<string, unknown> | undefined): void {
+  const sensitiveName = /(secret|token|password|passwd|credential|private|api[_-]?key|access[_-]?key|auth|cookie|session|signing|salt)/i;
+  const variables = Object.fromEntries(
+    Object.entries(env ?? {}).map(([name, value]) => {
+      if (sensitiveName.test(name)) {
+        return [name, value === undefined || value === null || value === "" ? "[REDACTED; configured=false]" : "[REDACTED; configured=true]"];
+      }
+      if (value === null || value === undefined) return [name, value];
+      if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") return [name, value];
+      return [name, `[binding: ${Array.isArray(value) ? "Array" : "Object"}]`];
+    }),
+  );
+  console.log("[Runtime Environment]", { platform, variables });
+}
+
 function safelyTrackUsage(context: { waitUntil?: (promise: Promise<unknown>) => void }, service: "npm" | "virustotal", identifier: string, method: string, response: Response): Response {
   const task = trackServiceResponse(usageStore, service, identifier, method, response)
     .catch(error => console.error("Service usage tracking unavailable", error));
@@ -226,6 +242,9 @@ export async function onRequest(context: { request: Request; env?: Record<string
   }
 
   if (url.pathname === "/" || url.pathname === "/total") {
+    if (url.pathname === "/") {
+      logRuntimeConfig("EdgeOne Pages", context.env as Record<string, unknown> | undefined);
+    }
     // The total is updated alongside each successful GET proxy request.
     let totalDownloads = 0;
     let storageOk = true;
