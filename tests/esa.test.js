@@ -123,6 +123,32 @@ describe("ESA download proxy", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it("records VirusTotal queries and exposes aggregate service statistics", async () => {
+    const hash = "bf".repeat(32);
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="1/2/60"><title>1/2/60</title><rect fill="#555"/><rect fill="#44cc11"/></svg>';
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(svg, {
+      status: 200,
+      headers: { "content-type": "image/svg+xml" },
+    })));
+
+    const url = "https://stats.example.com/vt/" + hash + ".json";
+    expect((await handler.fetch(new Request(url))).status).toBe(200);
+    expect((await handler.fetch(new Request(url))).status).toBe(200);
+
+    const statsResponse = await handler.fetch(new Request("https://stats.example.com/service-stats.json"));
+    expect(statsResponse.status).toBe(200);
+    const stats = await statsResponse.json();
+    expect(stats.virustotal).toMatchObject({
+      requests: 2,
+      successful: 2,
+      uniqueItems: 1,
+      malicious: 1,
+      suspicious: 2,
+      undetected: 60,
+    });
+    expect(stats.npm.requests).toBe(0);
+  });
+
   it("rejects unsupported source hosts", async () => {
     const response = await handler.fetch(new Request(
       "https://stats.example.com/https://example.com/owner/repo/file.zip",
