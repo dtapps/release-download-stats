@@ -1,4 +1,3 @@
-import { handleFaviconRequest } from "../../src/favicon.js";
 import { handleAssetRequest } from "../../src/assets";
 import { formatCount, renderBadge } from "../../src/badge";
 import { renderHomePage } from "../../src/homepage";
@@ -119,8 +118,6 @@ export default {
     const url = new URL(request.url);
     const assetResponse = handleAssetRequest(request);
     if (assetResponse) return assetResponse;
-    const faviconResponse = await handleFaviconRequest(request);
-    if (faviconResponse) return faviconResponse;
     if (url.pathname === "/service-stats.json") {
       try {
         const response = await handleServiceUsageRequest(request, await serviceUsageStore(env.DB));
