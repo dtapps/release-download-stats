@@ -321,7 +321,7 @@ async function handleRequest(request, env, context) {
       cacheTtlHours: env && env.VT_CACHE_TTL_HOURS,
       staleTtlHours: env && env.VT_STALE_TTL_HOURS,
     });
-    if (response) return safelyTrackUsage(kv, context, "virustotal", url.pathname.match(/^\/vt\/([a-f\d]{64})\.json$/i)?.[1]?.toLowerCase() || "", method, response, url.pathname);
+    if (response) return safelyTrackUsage(kv, context, "virustotal", url.pathname.match(/^\/vt\/([a-f\d]{64})\.(?:json|svg)$/i)?.[1]?.toLowerCase() || "", method, response, url.pathname);
   }
   if (url.pathname === "/leaderboard" || url.pathname === "/history") {
     try { return await requestApi(kv, url, method); } catch (error) { console.error("ESA request explorer query failed", error); return json({ error: "Stats query failed" }, 500, method); }
