@@ -27,10 +27,21 @@ export function renderHomePage(options: HomePageOptions): string {
   const statusClass = options.storageOk ? "ok" : "error";
   const platform = escapeHtml(options.platform);
   const visitorIpUrl = options.visitorIpUrl?.trim() ?? "";
-  const visitorIpEndpoint = JSON.stringify(visitorIpUrl).replace(/</g, "\\u003c");
+  const visitorIpEndpoint = (() => {
+    if (!visitorIpUrl) return "";
+    try {
+      const endpoint = new URL(visitorIpUrl);
+      if (endpoint.protocol !== "https:" && endpoint.protocol !== "http:") return "";
+      endpoint.searchParams.set("debug", "true");
+      return endpoint.toString();
+    } catch {
+      return "";
+    }
+  })();
+  const visitorIpEndpointJson = JSON.stringify(visitorIpEndpoint).replace(/</g, "\\u003c");
   const visitorIpPlatform = options.platform.startsWith("Cloudflare") ? "cloudflare"
     : options.platform.startsWith("EdgeOne") ? "edgeone" : "esa";
-  const visitorInfoMarkup = visitorIpUrl ?
+  const visitorInfoMarkup = visitorIpEndpoint ?
     '<section class="visitor-info" id="visitor-info" aria-live="polite">' +
     '<div class="visitor-heading"><strong>访客 IP 信息</strong><span id="visitor-status">正在获取访客信息…</span></div>' +
     '<div class="visitor-details"><span><b>IP</b><code id="visitor-ip">—</code></span>' +
@@ -516,7 +527,7 @@ export function renderHomePage(options: HomePageOptions): string {
   <script>
     const escapeCell = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     const formatTime = (value) => value ? new Date(value).toLocaleString() : "—";
-    const visitorIpEndpoint = ${visitorIpEndpoint};
+    const visitorIpEndpoint = ${visitorIpEndpointJson};
     const visitorIpPlatform = ${JSON.stringify(visitorIpPlatform)};
     async function loadVisitorInfo() {
       if (!visitorIpEndpoint) return;
