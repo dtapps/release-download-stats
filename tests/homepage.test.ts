@@ -69,7 +69,14 @@ describe("VirusTotal display list", () => {
 
     expect(html).toContain("NPM 包下载量");
     expect(html).toContain('id="npm-package-list"');
-    expect(html).toContain("VirusTotal 文件展示量");
+    expect(html).toContain('<h2 id="virustotal">VirusTotal 文件展示量</h2>');
+    expect(html).not.toContain("通过 CSSNR 的 VirusTotal SVG 徽章服务");
+    expect(html).not.toContain("JSON 接口：</p>");
+    expect(html).not.toContain("1. 接入下载中转");
+    expect(html).not.toContain("2. 在 README 中显示徽章");
+    expect(html).not.toContain("3. 本服务原生徽章预览");
+    expect(html).not.toContain("4. 使用 Shields.io 徽章");
+    expect(html).not.toContain("4. 查看单仓库数据");
     expect(html).toContain('fetch("/virustotal-display.json", {cache:"no-store"})');
     expect(html).toContain('toLocaleString("zh-CN"');
     expect(html).toContain('id="virustotal-display-list"');
