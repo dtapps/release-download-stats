@@ -1,4 +1,3 @@
-import { handleFaviconRequest } from "../src/favicon.js";
 import { handleAssetRequest } from "../src/assets";
 import { getStore } from "@edgeone/pages-blob";
 import { formatCount, renderBadge } from "../src/badge";
@@ -164,8 +163,6 @@ export async function onRequest(context: { request: Request; env?: Record<string
   const url = new URL(request.url);
   const assetResponse = handleAssetRequest(request);
   if (assetResponse) return assetResponse;
-  const faviconResponse = await handleFaviconRequest(request);
-  if (faviconResponse) return faviconResponse;
   if (url.pathname === "/service-stats.json") {
     const response = await handleServiceUsageRequest(request, usageStore);
     if (response) return response;
