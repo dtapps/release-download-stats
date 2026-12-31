@@ -2,7 +2,7 @@ import { handleAssetRequest } from "../src/assets.js";
 import { renderHomePage } from "../src/homepage.js";
 import { handleVirusTotalRequest } from "../src/virustotal.js";
 import { handleNpmRequest } from "../src/npm-downloads.js";
-import { handleServiceUsageRequest, trackServiceResponse, npmIdentifierFromPath } from "../src/service-usage.js";
+import { handleServiceUsageRequest, trackServiceResponse, npmIdentifierFromPath, getRecentServiceRequests } from "../src/service-usage.js";
 
 const NAMESPACE = "release-download-stats";
 const ALLOWED_HOSTS = new Set([
@@ -122,10 +122,44 @@ async function increment(kv, key, platform, repository) {
 
 
 async function readJson(kv,key,fallback){const v=await kv.get(key,{type:"text"});if(typeof v!=="string")return fallback;try{return JSON.parse(v)}catch{return fallback}}
-async function recordRequest(kv,platform,repository,file){const event={time:new Date().toISOString(),platform,repository,file,method:"GET",status:302};const h=await readJson(kv,"requests_history",[]);h.unshift(event);await kv.put("requests_history",JSON.stringify(h.slice(0,500)));const all=await readJson(kv,"requests_leaderboard",{});const key=(await hashKey("repo",platform+"\n"+repository)).replace(/-/g,"_");const old=all[key];all[key]={platform,repository,request_count:(old?old.request_count:0)+1,last_requested_at:event.time};await kv.put("requests_leaderboard",JSON.stringify(Object.fromEntries(Object.entries(all).sort((a,b)=>b[1].request_count-a[1].request_count).slice(0,500))))}
+async function recordRequest(kv,platform,repository,file){const event={time:new Date().toISOString(),platform,repository,file,path:"/https://"+platform+file,service:"download",method:"GET",status:302};await appendRequestEvent(kv,event);const all=await readJson(kv,"requests_leaderboard",{});const key=(await hashKey("repo",platform+"\n"+repository)).replace(/-/g,"_");const old=all[key];all[key]={platform,repository,request_count:(old?old.request_count:0)+1,last_requested_at:event.time};await kv.put("requests_leaderboard",JSON.stringify(Object.fromEntries(Object.entries(all).sort((a,b)=>b[1].request_count-a[1].request_count).slice(0,500))))}
 function cutoffFor(period){if(period==="all")return null;if(period==="today")return Date.now()-86400000;if(period==="7d")return Date.now()-604800000;if(period==="30d")return Date.now()-2592000000;return undefined}
-async function requestApi(kv,url,method){const limit=Math.max(1,Math.min(100,Number.parseInt(url.searchParams.get("limit")||"50",10)||50));if(url.pathname==="/history"){const p=(url.searchParams.get("platform")||"").trim().toLowerCase(),r=(url.searchParams.get("repository")||"").trim(),all=await readJson(kv,"requests_history",[]),items=all.filter(x=>(!p||x.platform===p)&&(!r||x.repository===r));return json({limit,offset:0,total:items.length,items:items.slice(0,limit)},200,method)}const period=(url.searchParams.get("period")||"all").toLowerCase(),cutoff=cutoffFor(period);if(cutoff===undefined)return json({error:"Invalid period; use all, today, 7d, or 30d"},400,method);if(cutoff===null){const all=await readJson(kv,"requests_leaderboard",{});return json({period,limit,items:Object.values(all).sort((a,b)=>b.request_count-a.request_count).slice(0,limit)},200,method)}const h=await readJson(kv,"requests_history",[]),m=new Map();for(const x of h){if(Date.parse(x.time)<cutoff)continue;const k=x.platform+"\n"+x.repository,v=m.get(k)||{platform:x.platform,repository:x.repository,request_count:0,last_requested_at:x.time};v.request_count++;if(x.time>v.last_requested_at)v.last_requested_at=x.time;m.set(k,v)}return json({period,limit,items:Array.from(m.values()).sort((a,b)=>b.request_count-a.request_count).slice(0,limit)},200,method)}
-
+async function requestApi(kv, url, method) {
+  const limit = Math.max(1, Math.min(100, Number.parseInt(url.searchParams.get("limit") || "50", 10) || 50));
+  if (url.pathname === "/history") {
+    const platform = (url.searchParams.get("platform") || "").trim().toLowerCase();
+    const repository = (url.searchParams.get("repository") || "").trim();
+    const downloads = await readJson(kv, "requests_history", []);
+    const services = await getRecentServiceRequests(await usageStore(kv));
+    const all = [...downloads, ...services].sort((a, b) => b.time.localeCompare(a.time));
+    const items = all
+      .filter(item => (!platform || item.platform === platform) && (!repository || item.repository === repository))
+      .map(item => ({
+        ...item,
+        service: item.service === "npm" ? "NPM" : item.service === "virustotal" ? "VT" : "下载",
+        path: item.path || (item.service ? item.file : "/https://" + item.platform + item.file),
+      }));
+    return json({ limit, offset: 0, total: items.length, items: items.slice(0, limit) }, 200, method);
+  }
+  const period = (url.searchParams.get("period") || "all").toLowerCase();
+  const cutoff = cutoffFor(period);
+  if (cutoff === undefined) return json({ error: "Invalid period; use all, today, 7d, or 30d" }, 400, method);
+  if (cutoff === null) {
+    const all = await readJson(kv, "requests_leaderboard", {});
+    return json({ period, limit, items: Object.values(all).sort((a, b) => b.request_count - a.request_count).slice(0, limit) }, 200, method);
+  }
+  const history = await readJson(kv, "requests_history", []);
+  const map = new Map();
+  for (const item of history) {
+    if (Date.parse(item.time) < cutoff || item.method !== "GET" || (item.service && item.service !== "download")) continue;
+    const key = item.platform + "\n" + item.repository;
+    const value = map.get(key) || { platform: item.platform, repository: item.repository, request_count: 0, last_requested_at: item.time };
+    value.request_count++;
+    if (item.time > value.last_requested_at) value.last_requested_at = item.time;
+    map.set(key, value);
+  }
+  return json({ period, limit, items: Array.from(map.values()).sort((a, b) => b.request_count - a.request_count).slice(0, limit) }, 200, method);
+}
 
 function logRuntimeConfig(platform, env) {
   const sensitiveName = /(secret|token|password|passwd|credential|private|api[_-]?key|access[_-]?key|auth|cookie|session|signing|salt)/i;
@@ -215,14 +249,16 @@ async function usageStore(kv) {
   };
 }
 
-function safelyTrackUsage(kv, context, service, identifier, method, response) {
-  const task = (async () => {
-    try {
-      await trackServiceResponse(await usageStore(kv), service, identifier, method, response);
-    } catch (error) {
-      console.error("Service usage tracking unavailable", error);
-    }
-  })();
+async function appendRequestEvent(kv, event) {
+  const history = await readJson(kv, "requests_history", []);
+  history.unshift(event);
+  await kv.put("requests_history", JSON.stringify(history.slice(0, 500)));
+}
+
+function safelyTrackUsage(kv, context, service, identifier, method, response, requestPath) {
+  const task = usageStore(kv).then(store =>
+    trackServiceResponse(store, service, identifier, method, response, requestPath)
+  ).catch(error => console.error("Service usage tracking unavailable", error));
   if (context && typeof context.waitUntil === "function") context.waitUntil(task);
   else void task;
   return response;
@@ -252,7 +288,7 @@ async function handleRequest(request, env, context) {
 
   const kv = store();
   const metricsStore = await usageStore(kv);
-  if (url.pathname === "/service-stats.json") {
+  if (url.pathname === "/service-stats.json" || url.pathname === "/virustotal-display.json") {
     const response = await handleServiceUsageRequest(request, metricsStore);
     if (response) return response;
   }
@@ -264,7 +300,7 @@ async function handleRequest(request, env, context) {
         formatCount: formatCount,
       });
       await npmStore.flush();
-      if (response) return safelyTrackUsage(kv, context, "npm", npmIdentifierFromPath(url.pathname), method, response);
+      if (response) return safelyTrackUsage(kv, context, "npm", npmIdentifierFromPath(url.pathname), method, response, url.pathname);
     } catch (error) {
       console.error("NPM downloads endpoint failed", error);
       return json({ error: "NPM statistics storage unavailable" }, 503, method);
@@ -285,7 +321,7 @@ async function handleRequest(request, env, context) {
       cacheTtlHours: env && env.VT_CACHE_TTL_HOURS,
       staleTtlHours: env && env.VT_STALE_TTL_HOURS,
     });
-    if (response) return safelyTrackUsage(kv, context, "virustotal", url.pathname.match(/^\/vt\/([a-f\d]{64})\.json$/i)?.[1]?.toLowerCase() || "", method, response);
+    if (response) return safelyTrackUsage(kv, context, "virustotal", url.pathname.match(/^\/vt\/([a-f\d]{64})\.json$/i)?.[1]?.toLowerCase() || "", method, response, url.pathname);
   }
   if (url.pathname === "/leaderboard" || url.pathname === "/history") {
     try { return await requestApi(kv, url, method); } catch (error) { console.error("ESA request explorer query failed", error); return json({ error: "Stats query failed" }, 500, method); }
@@ -401,8 +437,17 @@ async function handleRequest(request, env, context) {
       await increment(kv, "total", "all", "/");
       await recordRequest(kv, platform, repository, target.pathname);
     } catch (error) {
-      // Never block a release download just because optional stats storage failed.
       console.error("ESA EdgeKV download stats write failed", error);
+    }
+  } else {
+    try {
+      await appendRequestEvent(kv, {
+        time: new Date().toISOString(), platform: target.hostname.toLowerCase(), repository,
+        file: target.pathname, path: "/https://" + target.hostname.toLowerCase() + target.pathname,
+        service: "download", method: "HEAD", status: 302,
+      });
+    } catch (error) {
+      console.error("ESA EdgeKV download HEAD history write failed", error);
     }
   }
   return Response.redirect(target.toString(), 302);

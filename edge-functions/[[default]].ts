@@ -4,7 +4,7 @@ import { formatCount, renderBadge } from "../src/badge";
 import { renderHomePage } from "../src/homepage";
 import { handleVirusTotalRequest } from "../src/virustotal.js";
 import { handleNpmRequest } from "../src/npm-downloads.js";
-import { handleServiceUsageRequest, trackServiceResponse, npmIdentifierFromPath } from "../src/service-usage.js";
+import { handleServiceUsageRequest, trackServiceResponse, npmIdentifierFromPath, getRecentServiceRequests } from "../src/service-usage.js";
 
 const blob = getStore("release-download-stats");
 const usageStore = {
@@ -33,8 +33,8 @@ function logRuntimeConfig(platform: string, env: Record<string, unknown> | undef
   console.log("[Runtime Environment]", { platform, variables });
 }
 
-function safelyTrackUsage(context: { waitUntil?: (promise: Promise<unknown>) => void }, service: "npm" | "virustotal", identifier: string, method: string, response: Response): Response {
-  const task = trackServiceResponse(usageStore, service, identifier, method, response)
+function safelyTrackUsage(context: { waitUntil?: (promise: Promise<unknown>) => void }, service: "npm" | "virustotal", identifier: string, method: string, response: Response, requestPath: string): Response {
+  const task = trackServiceResponse(usageStore, service, identifier, method, response, requestPath)
     .catch(error => console.error("Service usage tracking unavailable", error));
   if (context.waitUntil) context.waitUntil(task);
   else void task;
@@ -51,22 +51,56 @@ const ALLOWED_HOSTS = new Set([
 ]);
 
 
-type RequestEvent = { time: string; platform: string; repository: string; file: string; method: string; status: number };
+type RequestEvent = { time: string; platform: string; repository: string; file: string; path?: string; service?: string; method: string; status: number };
 async function readJson<T>(key: string, fallback: T): Promise<T> { const v = await blob.get(key, { type: "text", consistency: "strong" }); if (typeof v !== "string") return fallback; try { return JSON.parse(v) as T; } catch { return fallback; } }
+async function appendRequestEvent(event: RequestEvent): Promise<void> {
+ const history = await readJson<RequestEvent[]>("requests:history", []);
+ history.unshift(event);
+ await blob.set("requests:history", JSON.stringify(history.slice(0, 500)));
+}
 async function recordRequest(platform: string, repository: string, file: string): Promise<void> {
- const event: RequestEvent = { time: new Date().toISOString(), platform, repository, file, method: "GET", status: 302 };
- const history = await readJson<RequestEvent[]>("requests:history", []); history.unshift(event); await blob.set("requests:history", JSON.stringify(history.slice(0, 500)));
+ const event: RequestEvent = { time: new Date().toISOString(), platform, repository, file, path: "/https://" + platform + file, service: "download", method: "GET", status: 302 };
+ await appendRequestEvent(event);
  const all = await readJson<Record<string, any>>("requests:leaderboard", {}); const key = platform + "\n" + repository; const old = all[key];
  all[key] = { platform, repository, request_count: (old?.request_count ?? 0) + 1, last_requested_at: event.time };
  await blob.set("requests:leaderboard", JSON.stringify(Object.fromEntries(Object.entries(all).sort((a,b) => b[1].request_count-a[1].request_count).slice(0,500))));
 }
 function cutoffFor(period: string): number | null | undefined { if (period==="all") return null; if(period==="today") return Date.now()-86400000; if(period==="7d") return Date.now()-604800000; if(period==="30d") return Date.now()-2592000000; return undefined; }
 async function requestApi(url: URL): Promise<Response> {
- const limit=Math.max(1,Math.min(100,Number.parseInt(url.searchParams.get("limit")??"50",10)||50));
- if(url.pathname==="/history"){ const platform=(url.searchParams.get("platform")??"").trim().toLowerCase(); const repository=(url.searchParams.get("repository")??"").trim(); const all=await readJson<RequestEvent[]>("requests:history",[]); const items=all.filter(x=>(!platform||x.platform===platform)&&(!repository||x.repository===repository)); return json({limit,offset:0,total:items.length,items:items.slice(0,limit)}); }
- const period=(url.searchParams.get("period")??"all").toLowerCase(); const cutoff=cutoffFor(period); if(cutoff===undefined)return json({error:"Invalid period; use all, today, 7d, or 30d"},400);
- if(cutoff===null){const all=await readJson<Record<string,any>>("requests:leaderboard",{});return json({period,limit,items:Object.values(all).sort((a,b)=>b.request_count-a.request_count).slice(0,limit)});}
- const history=await readJson<RequestEvent[]>("requests:history",[]); const map=new Map<string,any>(); for(const x of history){if(Date.parse(x.time)<cutoff)continue;const k=x.platform+"\n"+x.repository;const v=map.get(k)??{platform:x.platform,repository:x.repository,request_count:0,last_requested_at:x.time};v.request_count++;if(x.time>v.last_requested_at)v.last_requested_at=x.time;map.set(k,v);} return json({period,limit,items:[...map.values()].sort((a,b)=>b.request_count-a.request_count).slice(0,limit)});
+  const limit = Math.max(1, Math.min(100, Number.parseInt(url.searchParams.get("limit") ?? "50", 10) || 50));
+  if (url.pathname === "/history") {
+    const platform = (url.searchParams.get("platform") ?? "").trim().toLowerCase();
+    const repository = (url.searchParams.get("repository") ?? "").trim();
+    const downloads = await readJson<RequestEvent[]>("requests:history", []);
+    const services = await getRecentServiceRequests(usageStore);
+    const all = [...downloads, ...services].sort((a, b) => b.time.localeCompare(a.time));
+    const items = all
+      .filter(item => (!platform || item.platform === platform) && (!repository || item.repository === repository))
+      .map(item => ({
+        ...item,
+        service: item.service === "npm" ? "NPM" : item.service === "virustotal" ? "VT" : "下载",
+        path: item.path || (item.service ? item.file : "/https://" + item.platform + item.file),
+      }));
+    return json({ limit, offset: 0, total: items.length, items: items.slice(0, limit) });
+  }
+  const period = (url.searchParams.get("period") ?? "all").toLowerCase();
+  const cutoff = cutoffFor(period);
+  if (cutoff === undefined) return json({ error: "Invalid period; use all, today, 7d, or 30d" }, 400);
+  if (cutoff === null) {
+    const all = await readJson<Record<string, any>>("requests:leaderboard", {});
+    return json({ period, limit, items: Object.values(all).sort((a, b) => b.request_count - a.request_count).slice(0, limit) });
+  }
+  const history = await readJson<RequestEvent[]>("requests:history", []);
+  const map = new Map<string, any>();
+  for (const item of history) {
+    if (Date.parse(item.time) < cutoff || item.method !== "GET" || (item.service && item.service !== "download")) continue;
+    const key = item.platform + "\n" + item.repository;
+    const value = map.get(key) ?? { platform: item.platform, repository: item.repository, request_count: 0, last_requested_at: item.time };
+    value.request_count++;
+    if (item.time > value.last_requested_at) value.last_requested_at = item.time;
+    map.set(key, value);
+  }
+  return json({ period, limit, items: [...map.values()].sort((a, b) => b.request_count - a.request_count).slice(0, limit) });
 }
 
 type Counter = {
@@ -163,7 +197,7 @@ export async function onRequest(context: { request: Request; env?: Record<string
   const url = new URL(request.url);
   const assetResponse = handleAssetRequest(request);
   if (assetResponse) return assetResponse;
-  if (url.pathname === "/service-stats.json") {
+  if (url.pathname === "/service-stats.json" || url.pathname === "/virustotal-display.json") {
     const response = await handleServiceUsageRequest(request, usageStore);
     if (response) return response;
   }
@@ -176,7 +210,7 @@ export async function onRequest(context: { request: Request; env?: Record<string
         },
         put: async (key: string, value: string) => { await blob.set(key, value); },
       }, { renderBadge, formatCount });
-      if (response) return safelyTrackUsage(context, "npm", npmIdentifierFromPath(url.pathname), request.method, response);
+      if (response) return safelyTrackUsage(context, "npm", npmIdentifierFromPath(url.pathname), request.method, response, url.pathname);
     } catch (error) {
       console.error("NPM downloads endpoint failed", error);
       return json({ error: "NPM statistics storage unavailable" }, 503);
@@ -193,7 +227,7 @@ export async function onRequest(context: { request: Request; env?: Record<string
       cacheTtlHours: context.env?.VT_CACHE_TTL_HOURS,
       staleTtlHours: context.env?.VT_STALE_TTL_HOURS,
     });
-    if (response) return safelyTrackUsage(context, "virustotal", url.pathname.match(/^\/vt\/([a-f\d]{64})\.json$/i)?.[1]?.toLowerCase() ?? "", request.method, response);
+    if (response) return safelyTrackUsage(context, "virustotal", url.pathname.match(/^\/vt\/([a-f\d]{64})\.json$/i)?.[1]?.toLowerCase() ?? "", request.method, response, url.pathname);
   }
 
   if (url.pathname === "/leaderboard" || url.pathname === "/history") {
@@ -297,12 +331,20 @@ export async function onRequest(context: { request: Request; env?: Record<string
     try {
       await increment(`stats:repo:${target.hostname.toLowerCase()}:${repository}`, target.hostname.toLowerCase(), repository);
       await increment("stats:total", "all", "/");
-      // File-level counts are maintained separately from repository totals.
       await increment(`stats:file:${target.hostname.toLowerCase()}:${target.pathname}`, target.hostname.toLowerCase(), target.pathname);
       await recordRequest(target.hostname.toLowerCase(), repository, target.pathname);
     } catch (error) {
-      // Keep downloads working if statistics storage temporarily fails.
       console.error("Download stats write failed", error);
+    }
+  } else {
+    try {
+      await appendRequestEvent({
+        time: new Date().toISOString(), platform: target.hostname.toLowerCase(), repository,
+        file: target.pathname, path: "/https://" + target.hostname.toLowerCase() + target.pathname,
+        service: "download", method: "HEAD", status: 302,
+      });
+    } catch (error) {
+      console.error("Download HEAD history write failed", error);
     }
   }
   return Response.redirect(target.toString(), 302);

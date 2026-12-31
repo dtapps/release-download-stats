@@ -1,4 +1,5 @@
 const SHARDS = 16;
+const SERVICE_HISTORY_SHARDS = 3;
 const PREFIX = "service-usage:v1:";
 
 function json(data, method = "GET") {
@@ -36,12 +37,40 @@ function shard() {
   return Math.floor(Math.random() * SHARDS);
 }
 
+async function incrementVirusTotalDisplay(store, identifier) {
+  const key = PREFIX + "virustotal-display";
+  if (store.incrementItem) {
+    await store.incrementItem(key, identifier);
+    return;
+  }
+  const items = (await read(store, key)) || {};
+  items[identifier] = (Number.isSafeInteger(items[identifier]) ? items[identifier] : 0) + 1;
+  await write(store, key, items);
+}
+
+async function aggregateVirusTotalDisplay(store) {
+  const values = store.incrementItem
+    ? [await read(store, PREFIX + "virustotal-display")]
+    : await Promise.all(Array.from({ length: SERVICE_HISTORY_SHARDS }, (_, index) =>
+      read(store, PREFIX + "total:virustotal:" + index)));
+  const counts = new Map();
+  for (const value of values) {
+    for (const [hash, count] of Object.entries(store.incrementItem ? value || {} : value?.displayCounts || {})) {
+      if (!Number.isSafeInteger(count) || count < 1) continue;
+      counts.set(hash, (counts.get(hash) || 0) + count);
+    }
+  }
+  return Array.from(counts, ([sha256, displays]) => ({ sha256, displays }))
+    .sort((a, b) => b.displays - a.displays || a.sha256.localeCompare(b.sha256))
+    .slice(0, 50);
+}
+
 /**
  * Records NPM/VT endpoint usage separately from the upstream download/scan data.
  * Sharded counters reduce last-write-wins collisions on KV platforms that do not
  * expose atomic increment operations. D1 uses the same interface for portability.
  */
-export async function recordServiceUsage(store, service, identifier, status, scan = null) {
+export async function recordServiceUsage(store, service, identifier, status, scan = null, requestEvent = null) {
   if (!["npm", "virustotal"].includes(service)) return;
   const now = new Date();
   const index = shard();
@@ -92,14 +121,34 @@ export async function recordServiceUsage(store, service, identifier, status, sca
     }
   }
 
-  const totalKey = PREFIX + "total:" + service + ":" + index;
+  const totalShard = requestEvent || service === "virustotal"
+    ? Math.floor(Math.random() * SERVICE_HISTORY_SHARDS)
+    : index;
+  const totalKey = PREFIX + "total:" + service + ":" + totalShard;
   if (store.increment) {
+    if (service === "virustotal" && identifier) {
+      try {
+        await incrementVirusTotalDisplay(store, identifier);
+      } catch (error) {
+        console.error("VirusTotal display count update failed", error);
+      }
+    }
     await store.increment(totalKey, delta);
     return;
   }
   const total = (await read(store, totalKey)) || emptyCounter();
   for (const field of Object.keys(delta)) {
     total[field] = (total[field] || 0) + delta[field];
+  }
+  if (service === "virustotal" && identifier) {
+    const displayCounts = total.displayCounts && typeof total.displayCounts === "object" ? total.displayCounts : {};
+    displayCounts[identifier] = (Number.isSafeInteger(displayCounts[identifier]) ? displayCounts[identifier] : 0) + 1;
+    total.displayCounts = displayCounts;
+  }
+  if (requestEvent) {
+    const history = Array.isArray(total.history) ? total.history : [];
+    history.unshift(requestEvent);
+    total.history = history.slice(0, 500);
   }
   await write(store, totalKey, total);
 }
@@ -128,12 +177,14 @@ async function aggregatePackage(store, packageName) {
 }
 
 export async function getServiceUsageStats(store) {
-  const [npm, virustotal, npmPackages] = await Promise.all([
+  const [npm, virustotal, npmPackages, virustotalItems] = await Promise.all([
     aggregate(store, "npm"),
     aggregate(store, "virustotal"),
     Promise.all(["@dtapp/ci-templates", "@dtapp/dsh-git-guard"].map(name => aggregatePackage(store, name))),
+    aggregateVirusTotalDisplay(store),
   ]);
   npm.packages = npmPackages;
+  virustotal.items = virustotalItems;
   return {
     schemaVersion: 1,
     generatedAt: new Date().toISOString(),
@@ -146,7 +197,7 @@ export async function getServiceUsageStats(store) {
 
 
 
-export async function trackServiceResponse(store, service, identifier, method, response) {
+export async function trackServiceResponse(store, service, identifier, method, response, requestPath = null) {
   if (!response || !["GET", "HEAD"].includes(method)) return response;
   let scan = null;
   if (service === "virustotal" && response.status >= 200 && response.status < 300) {
@@ -161,7 +212,17 @@ export async function trackServiceResponse(store, service, identifier, method, r
     }
   }
   try {
-    await recordServiceUsage(store, service, identifier, response.status, scan);
+    const requestEvent = requestPath ? {
+      time: new Date().toISOString(),
+      service,
+      platform: service,
+      repository: identifier,
+      file: requestPath,
+      path: requestPath,
+      method,
+      status: response.status,
+    } : null;
+    await recordServiceUsage(store, service, identifier, response.status, scan, requestEvent);
   } catch (error) {
     // Usage metrics must never make an otherwise successful badge/API request fail.
     console.error("Service usage tracking failed", error);
@@ -169,14 +230,35 @@ export async function trackServiceResponse(store, service, identifier, method, r
   return response;
 }
 
+export async function getRecentServiceRequests(store) {
+  const keys = ["npm", "virustotal"].flatMap(service =>
+    Array.from({ length: SERVICE_HISTORY_SHARDS }, (_, index) =>
+      PREFIX + "total:" + service + ":" + index)
+  );
+  const values = await Promise.all(keys.map(key => read(store, key)));
+  return values.flatMap(value => Array.isArray(value?.history) ? value.history : [])
+    .sort((a, b) => b.time.localeCompare(a.time))
+    .slice(0, 500);
+}
+
+export async function getVirusTotalDisplayStats(store) {
+  return {
+    schemaVersion: 1,
+    items: await aggregateVirusTotalDisplay(store),
+  };
+}
+
 export async function handleServiceUsageRequest(request, store) {
   const url = new URL(request.url);
-  if (url.pathname !== "/service-stats.json") return null;
+  if (url.pathname !== "/service-stats.json" && url.pathname !== "/virustotal-display.json") return null;
   if (request.method !== "GET" && request.method !== "HEAD") {
     return new Response("Method not allowed", { status: 405, headers: { allow: "GET, HEAD" } });
   }
   try {
-    return json(await getServiceUsageStats(store), request.method);
+    const data = url.pathname === "/virustotal-display.json"
+      ? await getVirusTotalDisplayStats(store)
+      : await getServiceUsageStats(store);
+    return json(data, request.method);
   } catch (error) {
     console.error("Service usage statistics query failed", error);
     return new Response(JSON.stringify({ error: "Service usage statistics unavailable" }), {

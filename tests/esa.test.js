@@ -87,6 +87,14 @@ describe("ESA download proxy", () => {
     expect(values.get("total")).toContain('"downloads":2');
   });
 
+  it("keeps HEAD requests in history without counting them in the download leaderboard", async () => {
+    await handler.fetch(new Request("https://stats.example.com/https://github.com/owner/repo/file.zip"));
+    await handler.fetch(new Request("https://stats.example.com/https://github.com/owner/repo/file.zip", { method: "HEAD" }));
+    const response = await handler.fetch(new Request("https://stats.example.com/leaderboard?period=today"));
+    const data = await response.json();
+    expect(data.items).toMatchObject([{ platform: "github.com", repository: "/owner/repo", request_count: 1 }]);
+  });
+
   it("formats ESA download counts with the same compact units as other platforms", async () => {
     values.set("total", JSON.stringify({ downloads: 2731 }));
 
@@ -178,6 +186,22 @@ describe("ESA download proxy", () => {
       undetected: 60,
     });
     expect(stats.npm.requests).toBe(0);
+    expect(stats.virustotal.items).toEqual([{ sha256: hash, displays: 2 }]);
+
+    const displayResponse = await handler.fetch(new Request("https://stats.example.com/virustotal-display.json"));
+    expect(displayResponse.status).toBe(200);
+    expect(await displayResponse.json()).toEqual({
+      schemaVersion: 1,
+      items: [{ sha256: hash, displays: 2 }],
+    });
+
+    const historyResponse = await handler.fetch(new Request("https://stats.example.com/history?limit=50"));
+    const history = await historyResponse.json();
+    expect(history.items[0]).toMatchObject({
+      service: "VT",
+      path: "/vt/" + hash + ".json",
+    });
+    expect(history.items.some(item => item.service === "VT" && item.path === "/vt/" + hash + ".json")).toBe(true);
   });
 
   it("keeps a cold NPM total request within ESA's eight KV-call limit", async () => {
@@ -206,6 +230,13 @@ describe("ESA download proxy", () => {
     expect(await response.text()).toContain("<svg ");
     await Promise.all(backgroundTasks);
     expect(kvCalls).toBeLessThanOrEqual(8);
+    kvCallLimit = Infinity;
+    const historyResponse = await handler.fetch(new Request("https://stats.example.com/history?limit=50"));
+    const history = await historyResponse.json();
+    expect(history.items[0]).toMatchObject({
+      service: "NPM",
+      path: "/npm/@dtapp/ci-templates",
+    });
   });
 
   it("rejects unsupported source hosts", async () => {

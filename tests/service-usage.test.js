@@ -4,6 +4,7 @@ import {
   handleServiceUsageRequest,
   trackServiceResponse,
   npmIdentifierFromPath,
+  getRecentServiceRequests,
 } from "../src/service-usage.js";
 
 function createStore() {
@@ -72,6 +73,35 @@ describe("NPM and VirusTotal usage statistics", () => {
       malicious: 3,
       suspicious: 0,
       undetected: 61,
+      items: [{ sha256: hash, displays: 3 }],
+    });
+
+    const displayResponse = await handleServiceUsageRequest(
+      new Request("https://stats.example.com/virustotal-display.json"),
+      store,
+    );
+    expect(displayResponse.status).toBe(200);
+    expect(await displayResponse.json()).toEqual({
+      schemaVersion: 1,
+      items: [{ sha256: hash, displays: 3 }],
+    });
+  });
+
+  it("stores NPM and VT request paths in the recent service history", async () => {
+    const store = createStore();
+    await trackServiceResponse(store, "npm", "@scope/pkg", "GET", new Response("ok"), "/npm/@scope/pkg");
+    await trackServiceResponse(store, "virustotal", "b".repeat(64), "HEAD", new Response(null), "/vt/" + "b".repeat(64) + ".json");
+    const history = await getRecentServiceRequests(store);
+    expect(history).toHaveLength(2);
+    expect(history.find(item => item.service === "virustotal")).toMatchObject({
+      service: "virustotal",
+      path: "/vt/" + "b".repeat(64) + ".json",
+      method: "HEAD",
+    });
+    expect(history.find(item => item.service === "npm")).toMatchObject({
+      service: "npm",
+      path: "/npm/@scope/pkg",
+      method: "GET",
     });
   });
 
