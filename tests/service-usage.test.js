@@ -3,6 +3,7 @@ import {
   getServiceUsageStats,
   handleServiceUsageRequest,
   trackServiceResponse,
+  npmIdentifierFromPath,
 } from "../src/service-usage.js";
 
 function createStore() {
@@ -15,6 +16,11 @@ function createStore() {
 }
 
 describe("NPM and VirusTotal usage statistics", () => {
+  it("normalizes URL-encoded scoped NPM package names", () => {
+    expect(npmIdentifierFromPath("/npm/%40dtapp/ci-templates")).toBe("@dtapp/ci-templates");
+    expect(npmIdentifierFromPath("/npm/%40dtapp/dsh-git-guard.json")).toBe("@dtapp/dsh-git-guard");
+  });
+
   it("counts NPM requests and distinct package identifiers separately", async () => {
     const store = createStore();
     const response = new Response(JSON.stringify({ downloads: 42 }), {
