@@ -188,10 +188,14 @@ describe("README badge generator", () => {
     expect(html).toContain('<option value="html">HTML</option>');
     expect(html).toContain('<option value="rst">reStructuredText</option>');
     expect(html).toContain('<option value="asciidoc">AsciiDoc</option>');
-    expect(html).toContain('id="badge-image-url"');
-    expect(html).toContain('id="badge-code"');
-    expect(html).toContain('data-copy="badge-image-url"');
-    expect(html).toContain('data-copy="badge-code"');
+    expect(html).toContain('id="badge-native-image-url"');
+    expect(html).toContain('id="badge-native-code"');
+    expect(html).toContain('id="badge-shields-image-url"');
+    expect(html).toContain('id="badge-shields-code"');
+    expect(html).toContain('data-copy="badge-native-image-url"');
+    expect(html).toContain('data-copy="badge-native-code"');
+    expect(html).toContain('data-copy="badge-shields-image-url"');
+    expect(html).toContain('data-copy="badge-shields-code"');
   });
 
   it("generates badge URLs from the existing download, NPM, and VirusTotal endpoints", () => {
