@@ -638,7 +638,10 @@ export function renderHomePage(options: HomePageOptions): string {
         }).sort(function (a, b) {
           return a.section.offsetTop - b.section.offsetTop;
         });
+        let pendingNavigationHref = null;
+        let scrollEndTimer = null;
         function updateActiveNavigation() {
+          if (pendingNavigationHref) return;
           let currentHref = "#top";
           const marker = window.scrollY + 140;
           navigationTargets.forEach(function (target) {
@@ -646,14 +649,35 @@ export function renderHomePage(options: HomePageOptions): string {
           });
           setActiveNavigation(currentHref);
         }
+        function finishNavigation() {
+          if (!pendingNavigationHref) return;
+          pendingNavigationHref = null;
+          if (scrollEndTimer !== null) {
+            window.clearTimeout(scrollEndTimer);
+            scrollEndTimer = null;
+          }
+          updateActiveNavigation();
+        }
         if (navigationLinks.length && !document.documentElement.dataset.navigationBound) {
           document.documentElement.dataset.navigationBound = "1";
           navigationLinks.forEach(function (link) {
             link.addEventListener("click", function () {
-              if (link.hash) setActiveNavigation(link.hash);
+              if (!link.hash) return;
+              pendingNavigationHref = link.hash;
+              setActiveNavigation(pendingNavigationHref);
+              if (scrollEndTimer !== null) window.clearTimeout(scrollEndTimer);
+              scrollEndTimer = window.setTimeout(finishNavigation, 1200);
             });
           });
-          window.addEventListener("scroll", updateActiveNavigation, { passive: true });
+          window.addEventListener("scroll", function () {
+            if (pendingNavigationHref) {
+              if (scrollEndTimer !== null) window.clearTimeout(scrollEndTimer);
+              scrollEndTimer = window.setTimeout(finishNavigation, 250);
+              return;
+            }
+            updateActiveNavigation();
+          }, { passive: true });
+          window.addEventListener("scrollend", finishNavigation);
           window.addEventListener("hashchange", updateActiveNavigation);
           window.addEventListener("resize", updateActiveNavigation);
           updateActiveNavigation();
