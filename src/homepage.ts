@@ -397,7 +397,7 @@ export function renderHomePage(options: HomePageOptions): string {
       .mobile-dock{position:fixed;z-index:50;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px;border:1px solid #e5eaf2;border-radius:16px;background:rgba(255,255,255,.96);box-shadow:0 8px 30px rgba(20,42,78,.14);backdrop-filter:blur(16px)}
       .mobile-dock a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px;color:#718098;font-size:10px;font-weight:650;text-decoration:none}
       .mobile-dock a span{font-size:17px;line-height:1.2}
-      .mobile-dock a:active,.mobile-dock a:focus{color:#2866d7}
+      .mobile-dock a.active,.mobile-dock a:active,.mobile-dock a:focus{color:#2866d7}
       .foot{padding-top:20px}
     }
     @media(max-width:700px){.visitor-info{align-items:flex-start;flex-direction:column;gap:12px;padding:14px 15px}.visitor-details{justify-content:flex-start;gap:9px 16px}}
