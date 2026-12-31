@@ -246,6 +246,7 @@ export async function onRequest(context: { request: Request; env?: Record<string
       storageOk,
       totalDownloads,
       requestExplorer: true,
+      visitorIpUrl: context.env?.VISITOR_IP_API_URL,
     }), {
       status: storageOk ? 200 : 503,
       headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
