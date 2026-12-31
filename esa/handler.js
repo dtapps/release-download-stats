@@ -40,7 +40,7 @@ function escapeHtml(value) {
 }
 
 function formatCount(value) {
-  return new Intl.NumberFormat("en-US").format(value);
+  return new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(value);
 }
 
 function badgeResponse(svg, method) {
