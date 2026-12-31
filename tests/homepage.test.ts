@@ -15,6 +15,18 @@ describe("homepage navigation", () => {
     });
 
     expect(html).toContain('<nav class="mobile-dock" aria-label="快捷导航">');
+    const desktopNav = html.match(/<nav class="nav" id="main-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? "";
+    const mobileNav = html.match(/<nav class="mobile-dock"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? "";
+    const getNavigationHrefs = (markup: string) => Array.from(markup.matchAll(/href="([^"]+)"/g), (match) => match[1]);
+    expect(getNavigationHrefs(desktopNav)).toEqual(getNavigationHrefs(mobileNav));
+    expect(desktopNav).toContain('href="#badge-generator"');
+    expect(desktopNav).toContain('href="#badge-generator-npm"');
+    expect(desktopNav).toContain('href="#badge-generator-virustotal"');
+    expect(html).toContain('<strong>下载徽章</strong>');
+    expect(html).toContain('<strong>NPM 徽章</strong>');
+    expect(html).toContain('<strong>VT 徽章</strong>');
+    expect(html).not.toContain('href="#badge-generator">徽章生成</a>');
+    expect(html).not.toContain('href="#badge-generator">徽章</a>');
     expect(html).not.toContain('id="menu-toggle"');
     expect(html).not.toContain('class="menu-toggle"');
   });
