@@ -22,8 +22,8 @@ describe("NPM and VirusTotal usage statistics", () => {
       headers: { "content-type": "application/json" },
     });
 
-    await trackServiceResponse(store, "npm", "@dtapps/toolkit", "GET", response.clone());
-    await trackServiceResponse(store, "npm", "@dtapps/toolkit", "GET", response.clone());
+    await trackServiceResponse(store, "npm", "@dtapp/ci-templates", "GET", response.clone());
+    await trackServiceResponse(store, "npm", "@dtapp/ci-templates", "GET", response.clone());
     await trackServiceResponse(store, "npm", "another-package", "GET", new Response("failed", { status: 502 }));
 
     const stats = await getServiceUsageStats(store);
@@ -32,6 +32,12 @@ describe("NPM and VirusTotal usage statistics", () => {
       successful: 2,
       failed: 1,
       uniqueItems: 1,
+    });
+    expect(stats.npm.packages[0]).toMatchObject({
+      package: "@dtapp/ci-templates",
+      requests: 2,
+      successful: 2,
+      failed: 0,
     });
   });
 
