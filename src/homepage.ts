@@ -406,7 +406,7 @@ export function renderHomePage(options: HomePageOptions): string {
 </head>
 <body>
   <main class="wrap">
-    <header class="topbar"><div class="topbar-inner"><a class="brand" href="#top"><img class="brand-icon" src="/assets/stats-logo.svg" alt="" width="36" height="36">Stats</a><nav class="nav" id="main-nav"><a class="active" href="#top">概览</a><a href="#download-stats">下载统计</a><a href="#npm-stats">NPM</a><a href="#badge-generator">徽章生成</a><a href="#virustotal">VirusTotal</a><a href="#api-docs">API 文档</a></nav><span class="pill ${statusClass}"><span class="dot"></span>${options.storageOk ? "服务正常" : "存储异常"}</span></div></header>
+    <header class="topbar"><div class="topbar-inner"><a class="brand" href="#top"><img class="brand-icon" src="/assets/stats-logo.svg" alt="" width="36" height="36">Stats</a><nav class="nav" id="main-nav"><a class="active" href="#top">概览</a><a href="#download-stats">下载统计</a><a href="#npm-stats">NPM</a><a href="#virustotal">VirusTotal</a><a href="#badge-generator">徽章生成</a><a href="#api-docs">API 文档</a></nav><span class="pill ${statusClass}"><span class="dot"></span>${options.storageOk ? "服务正常" : "存储异常"}</span></div></header>
     <div id="top"></div>
     ${captchaEnabled ? '<section class="card wide" id="esa-captcha-gate"><h2>请先完成人机验证</h2><p>每次打开首页都需要重新验证；验签成功后才会显示首页内容。</p>' + captchaMarkup + '</section><div id="homepage-content" hidden></div><template id="homepage-template">' : '<div id="homepage-content">'}
     <section class="hero">
@@ -493,6 +493,15 @@ export function renderHomePage(options: HomePageOptions): string {
         <div id="npm-package-list"><div class="package-row"><strong>正在加载 NPM 统计…</strong></div></div>
         <p class="muted">数据范围：NPM 可查询历史累计（自 2015-01-10 起）。</p>
       </article>
+      <article class="card" id="virustotal-card">
+        <h2 id="virustotal">VirusTotal 安全查询</h2>
+        <p>通过 CSSNR 的 VirusTotal SVG 徽章服务按 SHA256 获取扫描统计，无需 VirusTotal API Key。接口会缓存成功结果 24 小时；上游暂时不可用时，可回退使用 7 天内的成功缓存。</p>
+        <p>JSON 接口：</p>
+        <pre>${base}/vt/&lt;sha256&gt;.json</pre>
+        <p>Shields.io 示例：</p>
+        <pre>![VirusTotal](https://img.shields.io/endpoint?url=${escapeHtml(encodeURIComponent(rawBase + "/vt/<sha256>.json"))})</pre>
+        <p class="muted">返回恶意 / 可疑 / 未检测数量。上游 Error 404 等异常徽章不会被当成零检测结果。</p>
+      </article>
       <article class="card wide" id="badge-generator">
         <h2>README 徽章生成器</h2>
         <p>选择数据类型并填写标识，即可预览徽章并生成 Markdown、HTML、reStructuredText 或 AsciiDoc 代码。所有徽章均使用本站现有数据接口。</p>
@@ -528,15 +537,6 @@ export function renderHomePage(options: HomePageOptions): string {
           <pre id="badge-code"></pre>
         </div>
         <p class="muted">说明：本站下载统计记录的是经过本站中转的 GET 请求，不等于 GitHub/CNB 官方 Release 下载量。VirusTotal 使用 SHA256 查询结果；NPM 支持历史累计及时间范围。</p>
-      </article>
-      <article class="card" id="virustotal-card">
-        <h2 id="virustotal">VirusTotal 安全查询</h2>
-        <p>通过 CSSNR 的 VirusTotal SVG 徽章服务按 SHA256 获取扫描统计，无需 VirusTotal API Key。接口会缓存成功结果 24 小时；上游暂时不可用时，可回退使用 7 天内的成功缓存。</p>
-        <p>JSON 接口：</p>
-        <pre>${base}/vt/&lt;sha256&gt;.json</pre>
-        <p>Shields.io 示例：</p>
-        <pre>![VirusTotal](https://img.shields.io/endpoint?url=${escapeHtml(encodeURIComponent(rawBase + "/vt/<sha256>.json"))})</pre>
-        <p class="muted">返回恶意 / 可疑 / 未检测数量。上游 Error 404 等异常徽章不会被当成零检测结果。</p>
       </article>
       ${requestExplorer}
 
