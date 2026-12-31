@@ -291,7 +291,7 @@ async function handleRequest(request, env, context) {
       if (!storageOk) return json({ error: "Stats storage unavailable" }, 503, method);
       return badgeResponse(renderBadge("proxy requests", formatCount(total), "#1d4ed8"), method);
     }
-    return new Response(method === "HEAD" ? null : renderHomePage({ baseUrl: url.origin, platform: "Alibaba Cloud ESA + EdgeKV", storageOk, totalDownloads: total, requestExplorer: true, captcha: homepageCaptcha(env) }), {
+    return new Response(method === "HEAD" ? null : renderHomePage({ baseUrl: url.origin, platform: "Alibaba Cloud ESA + EdgeKV", storageOk, totalDownloads: total, requestExplorer: true, captcha: homepageCaptcha(env), visitorIpUrl: env?.VISITOR_IP_API_URL }), {
       status: storageOk ? 200 : 503,
       headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
     });

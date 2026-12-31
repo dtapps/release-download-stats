@@ -4,6 +4,7 @@ export interface HomePageOptions {
   storageOk: boolean;
   totalDownloads: number;
   requestExplorer?: boolean;
+  visitorIpUrl?: string;
   captcha?: { ruleId: string; sceneId: string; identity: string; region: "cn" | "sgp" };
 }
 
@@ -25,6 +26,26 @@ export function renderHomePage(options: HomePageOptions): string {
   const statusText = options.storageOk ? "统计存储连接正常" : "统计存储连接异常";
   const statusClass = options.storageOk ? "ok" : "error";
   const platform = escapeHtml(options.platform);
+  const visitorIpUrl = options.visitorIpUrl?.trim() ?? "";
+  const visitorIpEndpoint = (() => {
+    if (!visitorIpUrl) return "";
+    try {
+      const endpoint = new URL(visitorIpUrl);
+      if (endpoint.protocol !== "https:" && endpoint.protocol !== "http:") return "";
+      endpoint.searchParams.set("debug", "true");
+      return endpoint.toString();
+    } catch {
+      return "";
+    }
+  })();
+  const visitorIpEndpointJson = JSON.stringify(visitorIpEndpoint).replace(/</g, "\\u003c");
+  const visitorIpPlatform = options.platform.startsWith("Cloudflare") ? "cloudflare"
+    : options.platform.startsWith("EdgeOne") ? "edgeone" : "esa";
+  const visitorInfoMarkup = visitorIpEndpoint ?
+    '<section class="visitor-info" id="visitor-info" aria-live="polite">' +
+    '<div class="visitor-heading"><strong>访客 IP 信息</strong><span id="visitor-status">正在获取访客信息…</span></div>' +
+    '<div class="visitor-details"><span><b>IP</b><code id="visitor-ip">—</code></span>' +
+    '<span><b>位置</b><span id="visitor-location">—</span></span><span><b>网络</b><span id="visitor-isp">—</span></span></div></section>' : "";
   const captchaEnabled = Boolean(options.captcha?.ruleId.trim() && options.captcha?.sceneId.trim() && options.captcha?.identity.trim());
   const captchaMarkup = captchaEnabled ? `
       <article class="card wide" id="esa-captcha-card">
@@ -133,7 +154,7 @@ export function renderHomePage(options: HomePageOptions): string {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Release Download Stats</title>
+  <title>Stats</title>
 
   <style>
     :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#18243a;background:#f5f7fb;color-scheme:light;font-synthesis:none;text-rendering:optimizeLegibility}
@@ -230,7 +251,15 @@ export function renderHomePage(options: HomePageOptions): string {
     .package-row img{width:30px;height:30px;border-radius:8px}
     .package-row strong{display:block;color:#273852;font-size:12px}
     .package-row small{color:#8a97aa;font-size:10px}
-    .foot{padding:26px 0 4px;color:#a0aaba;font-size:11px;text-align:center}
+    .visitor-info{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:24px;padding:16px 20px;border:1px solid #e4eaf3;border-radius:14px;background:#fff;box-shadow:0 5px 18px #1b315009}
+    .visitor-heading{display:flex;flex-direction:column;gap:4px;min-width:120px}
+    .visitor-heading strong{color:#344762;font-size:12px}
+    .visitor-heading>span{color:#929daf;font-size:10px}
+    .visitor-details{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px 24px}
+    .visitor-details>span{display:flex;align-items:center;gap:7px;color:#65748b;font-size:11px}
+    .visitor-details b{color:#929daf;font-size:10px;font-weight:650}
+    .visitor-details code{font-size:11px}
+    .foot{padding:18px 0 4px;color:#a0aaba;font-size:11px;text-align:center}
     a:focus-visible,button:focus-visible{outline:3px solid #3979ed55;outline-offset:2px}
     @media(max-width:1000px){.topbar-inner{gap:16px}.nav{gap:15px}.nav a{font-size:12px}.shortcut-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.grid>.card:nth-child(1),.grid>.card:nth-child(2),.grid>.card:nth-child(7),.grid>.card:nth-child(8),#icon-generator,#virustotal-card{grid-column:span 6}}
     @media(max-width:700px){
@@ -365,17 +394,18 @@ export function renderHomePage(options: HomePageOptions): string {
       .mobile-dock a:active,.mobile-dock a:focus{color:#2866d7}
       .foot{padding-top:20px}
     }
+    @media(max-width:700px){.visitor-info{align-items:flex-start;flex-direction:column;gap:12px;padding:14px 15px}.visitor-details{justify-content:flex-start;gap:9px 16px}}
     @media(prefers-reduced-motion:reduce){.shortcut-grid a{transition:none}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
   </style>
 </head>
 <body>
   <main class="wrap">
-    <header class="topbar"><div class="topbar-inner"><a class="brand" href="#top">⬡ Release Download Stats</a><button class="menu-toggle" id="menu-toggle" aria-label="打开导航" aria-expanded="false">☰</button><nav class="nav" id="main-nav"><a class="active" href="#top">概览</a><a href="#download-stats">下载统计</a><a href="#npm-stats">NPM</a><a href="#virustotal">VirusTotal</a><a href="#icon-generator">图标生成</a><a href="#api-docs">API 文档</a></nav><span class="pill ${statusClass}"><span class="dot"></span>${options.storageOk ? "服务正常" : "存储异常"}</span></div></header>
+    <header class="topbar"><div class="topbar-inner"><a class="brand" href="#top">⬡ Stats</a><button class="menu-toggle" id="menu-toggle" aria-label="打开导航" aria-expanded="false">☰</button><nav class="nav" id="main-nav"><a class="active" href="#top">概览</a><a href="#download-stats">下载统计</a><a href="#npm-stats">NPM</a><a href="#virustotal">VirusTotal</a><a href="#icon-generator">图标生成</a><a href="#api-docs">API 文档</a></nav><span class="pill ${statusClass}"><span class="dot"></span>${options.storageOk ? "服务正常" : "存储异常"}</span></div></header>
     <div id="top"></div>
     ${captchaEnabled ? '<section class="card wide" id="esa-captcha-gate"><h2>请先完成人机验证</h2><p>每次打开首页都需要重新验证；验签成功后才会显示首页内容。</p>' + captchaMarkup + '</section><div id="homepage-content" hidden></div><template id="homepage-template">' : '<div id="homepage-content">'}
     <section class="hero">
-      <div class="eyebrow">DOWNLOAD INTELLIGENCE · RELEASE DOWNLOAD STATS</div>
+      <div class="eyebrow">DOWNLOAD INTELLIGENCE · STATS</div>
       <h1>让每一次下载请求<br>都有迹可循。</h1>
       <p>下载请求自统计服务，通过下载中转地址统计 GET 请求次数，并提供徽章和 JSON 数据接口。这里显示的是本服务自己的统计结果，不是 GitHub 或 CNB 官方下载量。</p>
       <div class="status-row">
@@ -489,13 +519,55 @@ export function renderHomePage(options: HomePageOptions): string {
         </ul>
       </article>
     </section>
-    <footer class="foot">Release Download Stats · 自统计下载中转服务</footer>
+    ${visitorInfoMarkup}
+    <footer class="foot">Stats · 自统计下载中转服务</footer>
     <nav class="mobile-dock" aria-label="快捷导航"><a href="#top"><span>⌂</span>概览</a><a href="#download-stats"><span>↧</span>统计</a><a href="#npm-stats"><span>▣</span>NPM</a><a href="#icon-generator"><span>✦</span>更多</a></nav>
     ${captchaEnabled ? '</template>' : '</div>'}
   </main>
   <script>
     const escapeCell = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     const formatTime = (value) => value ? new Date(value).toLocaleString() : "—";
+    const visitorIpEndpoint = ${visitorIpEndpointJson};
+    const visitorIpPlatform = ${JSON.stringify(visitorIpPlatform)};
+    async function loadVisitorInfo() {
+      if (!visitorIpEndpoint) return;
+      const status = document.getElementById("visitor-status");
+      const ipElement = document.getElementById("visitor-ip");
+      const locationElement = document.getElementById("visitor-location");
+      const ispElement = document.getElementById("visitor-isp");
+      if (!status || !ipElement || !locationElement || !ispElement) return;
+      try {
+        const response = await fetch(visitorIpEndpoint, {cache:"no-store", headers:{accept:"application/json"}});
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const data = await response.json();
+        let ip = data.clientIP || "";
+        let location = "";
+        let isp = "";
+        if (visitorIpPlatform === "cloudflare") {
+          const cf = data.cf || {};
+          location = [cf.country, cf.region, cf.city].filter(Boolean).join(" · ");
+          isp = cf.asOrganization || "";
+        } else if (visitorIpPlatform === "edgeone") {
+          const geo = (data.eo || {}).geo || {};
+          ip = ip || (data.eo || {}).clientIp || "";
+          location = [geo.countryName || geo.countryCodeAlpha2, geo.regionName, geo.cityName].filter(value => value && value !== "Unknown").join(" · ");
+          isp = geo.cisp || "";
+        } else {
+          const esa = data.esa || {};
+          ip = ip || esa.remote_addr || "";
+          location = [esa.ip_country_en || esa.ip_country_id, esa.ip_region_en, esa.ip_city_en].filter(value => value && value !== "XX").join(" · ");
+          isp = esa.ip_isp_en || "";
+        }
+        if (!ip) throw new Error("响应中没有访客 IP");
+        ipElement.textContent = ip;
+        locationElement.textContent = location || "未知";
+        ispElement.textContent = isp || "未知";
+        status.textContent = "获取成功";
+      } catch (error) {
+        status.textContent = "获取失败：" + (error && error.message ? error.message : String(error));
+      }
+    }
+    loadVisitorInfo();
     async function loadLeaderboard() {
       const body = document.getElementById("leaderboard-body");
       body.innerHTML = '<tr><td colspan="5">正在加载…</td></tr>';
@@ -525,6 +597,7 @@ export function renderHomePage(options: HomePageOptions): string {
       refreshStats();
     }
     document.addEventListener("homepage-unlocked", initStats);
+    document.addEventListener("homepage-unlocked", loadVisitorInfo);
     initStats();
   </script>
   ${captchaScripts}
