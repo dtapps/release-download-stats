@@ -125,3 +125,41 @@ describe("VirusTotal JSON endpoint", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
+
+
+describe("VirusTotal native SVG endpoint", () => {
+  it("renders a first-party badge from the shared cached result", async () => {
+    const values = new Map<string, string>();
+    const store: VirusTotalStore = {
+      get: async key => values.get(key) ?? null,
+      put: async (key, value) => { values.set(key, value); },
+    };
+    const fetchMock = vi.fn(async () => new Response(successSvg, { status: 200, headers: { "content-type": "image/svg+xml" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    const request = new Request("https://stats.example.com/vt/" + hash + ".svg");
+    const first = await handleVirusTotalRequest(request, store);
+    if (!first) throw new Error("Expected VirusTotal route to match");
+    expect(first.status).toBe(200);
+    expect(first.headers.get("content-type")).toContain("image/svg+xml");
+    expect(await first.text()).toContain('aria-label="VirusTotal: 0/0/63"');
+    const second = await handleVirusTotalRequest(request, store);
+    expect(second?.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("supports HEAD without returning an SVG body", async () => {
+    const values = new Map<string, string>();
+    values.set("virustotal:sha256:" + hash, JSON.stringify({
+      schemaVersion: 1, sha256: hash, source: "CSSNR / VirusTotal",
+      malicious: 0, suspicious: 0, undetected: 63, label: "0/0/63",
+      color: "#44cc11", fetchedAt: new Date().toISOString(),
+    }));
+    const response = await handleVirusTotalRequest(
+      new Request("https://stats.example.com/vt/" + hash + ".svg", { method: "HEAD" }),
+      { get: async key => values.get(key) ?? null, put: async () => {} },
+    );
+    expect(response?.status).toBe(200);
+    expect(response?.headers.get("content-type")).toContain("image/svg+xml");
+    expect(await response?.text()).toBe("");
+  });
+});
