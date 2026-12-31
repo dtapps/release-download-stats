@@ -103,7 +103,7 @@ export default {
             ).bind(key, value, new Date().toISOString()).run();
           },
         }, { renderBadge, formatCount });
-        if (response) return await safelyTrackUsage(env.DB, "npm", decodeURIComponent(url.pathname.slice("/npm/".length).replace(/\\.json$/i, "")), request.method, response);
+        if (response) return await safelyTrackUsage(env.DB, "npm", url.pathname.slice("/npm/".length).replace(/\\.json$/i, "").toLowerCase(), request.method, response);
       } catch (error) {
         console.error("NPM downloads endpoint failed", error);
         return json({ error: "NPM statistics storage unavailable" }, 503);
