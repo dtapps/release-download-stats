@@ -152,7 +152,7 @@ export function renderHomePage(options: HomePageOptions): string {
       '<div class="result-box" data-badge-result hidden>' +
       '<section class="badge-output" data-badge-output="native" id="' + prefix + 'badge-native-output"><h3>本站原生徽章</h3><div class="badge-preview"><a data-preview-link="native" href="#" target="_blank" rel="noopener"><img data-preview-image="native" alt="本站原生徽章预览"></a></div><div class="result-line"><strong>徽章图片 URL</strong><button class="copy" type="button" data-copy="' + prefix + 'badge-native-image-url">复制 URL</button></div><pre id="' + prefix + 'badge-native-image-url"></pre><div class="result-line"><strong>引用代码</strong><button class="copy" type="button" data-copy="' + prefix + 'badge-native-code">复制代码</button></div><pre id="' + prefix + 'badge-native-code"></pre></section>' +
       '<section class="badge-output" data-badge-output="shields" id="' + prefix + 'badge-shields-output"><h3>Shields.io 徽章</h3><div class="badge-preview"><a data-preview-link="shields" href="#" target="_blank" rel="noopener"><img data-preview-image="shields" alt="Shields.io 徽章预览"></a></div><div class="result-line"><strong>徽章图片 URL</strong><button class="copy" type="button" data-copy="' + prefix + 'badge-shields-image-url">复制 URL</button></div><pre id="' + prefix + 'badge-shields-image-url"></pre><div class="result-line"><strong>引用代码</strong><button class="copy" type="button" data-copy="' + prefix + 'badge-shields-code">复制代码</button></div><pre id="' + prefix + 'badge-shields-code"></pre><p class="muted" data-shields-note hidden></p></section>' +
-      '</div><p class="muted">本站原生和 Shields.io 两种方式同时生成；NPM 的 Shields.io 官方徽章仅支持历史累计、近 7 天和近 30 天。</p></article>';
+      '</div><p class="muted">本站原生和 Shields.io 两种方式同时生成；两种徽章均使用本站统计数据。</p></article>';
   };
 
   return `<!doctype html>
@@ -737,8 +737,8 @@ export function renderHomePage(options: HomePageOptions): string {
               const range = badgeRange.value;
               target = "https://www.npmjs.com/package/" + packagePath; alt = "NPM downloads";
               nativeBadge = {image:origin + "/npm/" + packagePath + "?range=" + encodeURIComponent(range),target,alt};
-              const shieldsRange = {"total":"dt","7d":"dw","30d":"dm"}[range];
-              if (shieldsRange) shieldsBadge = {image:"https://img.shields.io/npm/" + shieldsRange + "/" + packagePath,target,alt};
+              const npmJsonUrl = origin + "/npm/" + packagePath + "?format=json&range=" + encodeURIComponent(range);
+              shieldsBadge = {image:"https://img.shields.io/endpoint?url=" + encodeURIComponent(npmJsonUrl) + "&query=" + encodeURIComponent("$.downloads"),target,alt};
             } else {
               const supportedHosts = new Set(["github.com", "cnb.cool", "gitea.com", "gitlab.com", "gitee.com", "gitcode.com"]);
               let repositoryUrl;
@@ -763,7 +763,7 @@ export function renderHomePage(options: HomePageOptions): string {
             setBadgeOutput("native", nativeBadge);
             setBadgeOutput("shields", shieldsBadge);
             note.hidden = true;
-            if (type === "npm" && !shieldsBadge) { note.textContent = "Shields.io 官方 NPM 徽章仅支持历史累计、近 7 天和近 30 天；当前范围仍可使用本站原生徽章。"; note.hidden = false; }
+            if (type === "npm") { note.textContent = "Shields.io 通过本站 NPM JSON 接口读取下载量，与本站原生徽章使用相同数据源和统计范围。"; note.hidden = false; }
             badgeResult.hidden = false;
             status.textContent = "徽章代码已同时生成；可分别复制两种方式。";
           }
