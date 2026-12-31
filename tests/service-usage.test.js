@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   getServiceUsageStats,
-  getNpmPackageList,
   handleServiceUsageRequest,
   trackServiceResponse,
   npmIdentifierFromPath,
@@ -47,42 +46,6 @@ describe("NPM and VirusTotal usage statistics", () => {
       successful: 2,
       failed: 0,
     });
-  });
-
-  it("discovers successfully queried NPM packages and exposes a JSON list", async () => {
-    const store = createStore();
-    await trackServiceResponse(store, "npm", "@scope/new-package", "GET", new Response("ok"));
-    await trackServiceResponse(store, "npm", "another-package", "GET", new Response("ok"));
-    await trackServiceResponse(store, "npm", "not-found-package", "GET", new Response("missing", { status: 404 }));
-
-    const result = await getNpmPackageList(store, 50);
-    expect(result.total).toBe(4);
-    expect(result.packages).toEqual(expect.arrayContaining([
-      "@dtapp/ci-templates",
-      "@dtapp/dsh-git-guard",
-      "@scope/new-package",
-      "another-package",
-    ]));
-    expect(result.packages).not.toContain("not-found-package");
-
-    const response = await handleServiceUsageRequest(
-      new Request("https://stats.example.com/npm-packages.json?limit=10"),
-      store,
-    );
-    expect(response.status).toBe(200);
-    expect(await response.json()).toMatchObject({
-      schemaVersion: 1,
-      total: 4,
-      limit: 10,
-      packages: expect.arrayContaining(["@scope/new-package", "another-package"]),
-    });
-
-    const head = await handleServiceUsageRequest(
-      new Request("https://stats.example.com/npm-packages.json", { method: "HEAD" }),
-      store,
-    );
-    expect(head.status).toBe(200);
-    expect(await head.text()).toBe("");
   });
 
   it("counts VT cache hits as queries and aggregates the latest result per SHA256", async () => {

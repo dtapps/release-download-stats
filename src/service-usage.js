@@ -18,12 +18,13 @@ function npmPackageIndexShard(name) {
 async function registerNpmPackage(store, packageName, firstSeenAt) {
   const key = PREFIX + "npm-packages:" + npmPackageIndexShard(packageName);
   const packages = (await read(store, key)) || {};
-  if (packages[packageName]) return;
+  if (packages[packageName]) return false;
   packages[packageName] = firstSeenAt;
   const retained = Object.entries(packages)
     .sort((a, b) => String(b[1]).localeCompare(String(a[1])))
     .slice(0, NPM_PACKAGE_INDEX_LIMIT);
   await write(store, key, Object.fromEntries(retained));
+  return true;
 }
 
 async function getNpmPackageNames(store) {
@@ -137,7 +138,13 @@ export async function recordServiceUsage(store, service, identifier, status, sca
   if (status >= 200 && status < 400) delta.successful = 1;
   else delta.failed = 1;
 
-  if (identifier && (service === "virustotal" || (status >= 200 && status < 400))) {
+  if (identifier && service === "npm" && status >= 200 && status < 400) {
+    try {
+      if (await registerNpmPackage(store, identifier, now.toISOString())) delta.uniqueItems = 1;
+    } catch (error) {
+      console.error("NPM package index update failed", error);
+    }
+  } else if (identifier && service === "virustotal") {
     const idKey = PREFIX + "unique:" + service + ":" + identifier;
     const created = store.putIfAbsent
       ? await store.putIfAbsent(idKey, now.toISOString())
@@ -166,10 +173,6 @@ export async function recordServiceUsage(store, service, identifier, status, sca
   }
 
   if (service === "npm" && identifier) {
-    if (status >= 200 && status < 400) {
-      try { await registerNpmPackage(store, identifier, now.toISOString()); }
-      catch (error) { console.error("NPM package index update failed", error); }
-    }
     const packageKey = PREFIX + "package:" + identifier + ":" + index;
     const packageDelta = { requests: delta.requests, successful: delta.successful, failed: delta.failed };
     if (store.increment) {
