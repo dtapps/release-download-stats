@@ -19,7 +19,7 @@ describe("homepage navigation", () => {
     expect(html).not.toContain('class="menu-toggle"');
   });
 
-  it("updates the active navigation item when a section is clicked or scrolled into view", () => {
+  it("keeps the clicked item active until smooth navigation finishes", () => {
     const html = renderHomePage({
       ...baseOptions,
       platform: "Cloudflare Workers + D1",
@@ -28,8 +28,26 @@ describe("homepage navigation", () => {
     expect(html).toContain('document.querySelectorAll("#main-nav a, .mobile-dock a")');
     expect(html).toContain('link.classList.toggle("active", active)');
     expect(html).toContain('link.setAttribute("aria-current", "page")');
-    expect(html).toContain('window.addEventListener("scroll", updateActiveNavigation, { passive: true })');
-    expect(html).toContain('window.addEventListener("hashchange", updateActiveNavigation)');
+    expect(html).toContain('navigationInProgress = true;');
+    expect(html).toContain('setActiveNavigation(link.hash);');
+    expect(html).toContain('if (navigationInProgress) {');
+    expect(html).toContain('document.addEventListener("scrollend", finishNavigation)');
+    expect(html).toContain('window.setTimeout(finishNavigation, 300)');
+    expect(html).toContain('if (!navigationInProgress) updateActiveNavigation();');
+  });
+
+  it("does not let scroll and hash changes overwrite the active item during navigation", () => {
+    const html = renderHomePage({
+      ...baseOptions,
+      platform: "Cloudflare Workers + D1",
+    });
+    const navigationScript = html.slice(html.indexOf("function initHomepageTools"), html.indexOf("const repositoryCount"));
+
+    expect(navigationScript).toContain('function handleNavigationScroll()');
+    expect(navigationScript).toContain('if (navigationInProgress) {');
+    expect(navigationScript).toContain('if (!navigationInProgress) updateActiveNavigation();');
+    expect(navigationScript).toContain('function finishNavigation()');
+    expect(navigationScript).toContain('updateActiveNavigation();');
   });
 });
 
