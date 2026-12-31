@@ -24,6 +24,25 @@ function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data, null, 2), { status, headers: JSON_HEADERS });
 }
 
+
+function logVisitorIpConfig(platform: string, value: string | undefined): void {
+  const configured = Boolean(value?.trim());
+  let valid = false;
+  let hostname: string | null = null;
+
+  if (configured) {
+    try {
+      const endpoint = new URL(value!.trim());
+      valid = endpoint.protocol === "http:" || endpoint.protocol === "https:";
+      if (valid) hostname = endpoint.hostname;
+    } catch {
+      // Invalid URL is reported through valid=false.
+    }
+  }
+
+  console.log("[Visitor IP Config]", { platform, configured, valid, hostname });
+}
+
 function badge(svg: string, method: string): Response {
   return new Response(method === "HEAD" ? null : svg, {
     headers: {
@@ -181,6 +200,7 @@ export default {
     }
 
     if (url.pathname === "/") {
+      logVisitorIpConfig("Cloudflare Workers", env.VISITOR_IP_API_URL);
       try {
         await ensureStatsSchema(env.DB);
         const result = await env.DB.prepare(
