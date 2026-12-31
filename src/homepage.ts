@@ -499,7 +499,7 @@ export function renderHomePage(options: HomePageOptions): string {
         <div class="controls">
           <label for="badge-type">徽章类型</label>
           <select id="badge-type">
-            <option value="downloads">下载统计（GitHub / CNB 中转请求）</option>
+            <option value="downloads">下载统计（支持的仓库平台中转请求）</option>
             <option value="npm">NPM 包下载量</option>
             <option value="virustotal">VirusTotal 文件安全</option>
           </select>
