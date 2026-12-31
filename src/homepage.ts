@@ -217,7 +217,6 @@ export function renderHomePage(options: HomePageOptions): string {
     .grid>.card:nth-child(7){grid-column:span 5}
     .grid>.card:nth-child(8){grid-column:span 7}
     .card.wide{grid-column:1/-1}
-    #virustotal-card{grid-column:span 5}
     h2{display:flex;align-items:center;gap:10px;margin:0 0 13px;color:#1e304d;font-size:16px;font-weight:780;letter-spacing:-.025em}
     h2:before{content:"";flex:0 0 4px;width:4px;height:17px;border-radius:4px;background:#4b7fe5}
     h3{margin:19px 0 9px;color:#344762;font-size:13px;font-weight:750}
@@ -275,7 +274,7 @@ export function renderHomePage(options: HomePageOptions): string {
     .visitor-details code{font-size:11px}
     .foot{padding:18px 0 4px;color:#a0aaba;font-size:11px;text-align:center}
     a:focus-visible,button:focus-visible{outline:3px solid #3979ed55;outline-offset:2px}
-    @media(max-width:1000px){.topbar-inner{gap:16px}.nav{gap:15px}.nav a{font-size:12px}.shortcut-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.grid>.card:nth-child(1),.grid>.card:nth-child(2),.grid>.card:nth-child(7),.grid>.card:nth-child(8),#virustotal-card{grid-column:span 6}}
+    @media(max-width:1000px){.topbar-inner{gap:16px}.nav{gap:15px}.nav a{font-size:12px}.shortcut-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.grid>.card:nth-child(1),.grid>.card:nth-child(2),.grid>.card:nth-child(7),.grid>.card:nth-child(8){grid-column:span 6}}
     @media(max-width:700px){
       body{padding:0 13px 34px;background:linear-gradient(180deg,#eef4ff 0,#f7f9fc 300px,#f7f9fc 100%)}
       .topbar{margin:0 -13px 15px;padding:0 14px}
@@ -304,7 +303,7 @@ export function renderHomePage(options: HomePageOptions): string {
       .shortcut-grid a>span{width:30px;height:30px}
       .section-heading{align-items:flex-start}
       .grid{grid-template-columns:minmax(0,1fr);gap:11px;margin-top:11px}
-      .card,.grid>.card:nth-child(1),.grid>.card:nth-child(2),.grid>.card:nth-child(7),.grid>.card:nth-child(8),.card.wide,#virustotal-card{grid-column:1/-1;padding:18px 17px;border-radius:14px}
+      .card,.grid>.card:nth-child(1),.grid>.card:nth-child(2),.grid>.card:nth-child(7),.grid>.card:nth-child(8),.card.wide{grid-column:1/-1;padding:18px 17px;border-radius:14px}
       h2{font-size:15px}
       .input-row{flex-wrap:wrap}
       .input-row .action{width:100%}
@@ -350,7 +349,6 @@ export function renderHomePage(options: HomePageOptions): string {
     .grid>.card:nth-child(1){grid-column:span 5}
     .grid>.card:nth-child(2){grid-column:span 7}
     .grid>.card:nth-child(3),.grid>.card:nth-child(4),.grid>.card:nth-child(5),.grid>.card:nth-child(6),.grid>.card:nth-child(7){grid-column:span 6}
-    #virustotal-card{grid-column:span 5}
     h2{font-size:16px;margin-bottom:16px;gap:11px}
     h2:before{height:18px;background:#3978e8}
     h3{margin:21px 0 10px;font-size:13px}
@@ -369,7 +367,6 @@ export function renderHomePage(options: HomePageOptions): string {
       .shortcut-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
       .grid>.card:nth-child(n){grid-column:span 6}
       .grid>.card.wide{grid-column:1/-1}
-      #virustotal-card{grid-column:span 6}
     }
     @media(max-width:700px){
       body{padding:0 14px 92px;background:#f5f7fb}
@@ -394,7 +391,7 @@ export function renderHomePage(options: HomePageOptions): string {
       .shortcut-grid a{padding:10px;border-radius:10px;grid-template-columns:30px 1fr;column-gap:8px}
       .shortcut-grid a>span{width:30px;height:30px;font-size:15px}
       .grid{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:10px}
-      .grid>.card:nth-child(n),.grid>.card.wide,#virustotal-card{grid-column:1/-1;padding:18px 17px;border-radius:13px}
+      .grid>.card:nth-child(n),.grid>.card.wide{grid-column:1/-1;padding:18px 17px;border-radius:13px}
       h2{font-size:14px;margin-bottom:12px}
       h3{margin:17px 0 8px}
       p,li{font-size:12px}
@@ -416,6 +413,7 @@ export function renderHomePage(options: HomePageOptions): string {
     .badge-generator-card .field{flex:1 1 220px;width:auto}
     .badge-generator-card .badge-output+.badge-output{margin-top:20px;padding-top:16px;border-top:1px solid #e8edf5}
     @media(max-width:900px){.feature-row{grid-template-columns:minmax(0,1fr)}}
+    .feature-row.virustotal-row{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
     @media(max-width:700px){
       .controls select,.controls button,.field,.action{min-height:36px;padding-top:7px;padding-bottom:7px}
       .copy{min-height:32px;padding:6px 9px}
@@ -451,7 +449,7 @@ export function renderHomePage(options: HomePageOptions): string {
         <article class="card feature-source" id="npm-stats"><h2>NPM 包下载量</h2><p>通过 NPM 官方 Downloads API 获取公开包下载量，与 Release 中转请求统计相互独立。</p><div id="npm-package-list"><div class="package-row"><strong>正在加载 NPM 统计…</strong></div></div><p class="muted">数据范围：NPM 可查询历史累计（自 2015-01-10 起）。</p></article>
         ${badgeGeneratorCard("badge-generator-npm","README 徽章生成器 · NPM","npm","NPM 包名","例如 vue 或 @scope/package")}
       </div>
-      <div class="feature-row">
+      <div class="feature-row virustotal-row">
         <article class="card feature-source" id="virustotal-card"><h2 id="virustotal">VirusTotal 文件展示量</h2><div id="virustotal-display-list"><div class="package-row"><strong>正在加载…</strong></div></div></article>
         ${badgeGeneratorCard("badge-generator-virustotal","README 徽章生成器 · VirusTotal","virustotal","SHA256","输入 64 位 SHA256")}
       </div>
