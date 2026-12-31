@@ -68,3 +68,13 @@ export async function ensureNpmSchema(db: D1Database): Promise<void> {
   await db.prepare(`CREATE INDEX IF NOT EXISTS idx_npm_download_cache_updated_at
     ON npm_download_cache(updated_at)`).run();
 }
+
+
+/** Store service usage counters independently from NPM/VT response caches. */
+export async function ensureServiceUsageSchema(db: D1Database): Promise<void> {
+  await db.prepare(`CREATE TABLE IF NOT EXISTS service_usage_store (
+    usage_key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`).run();
+}

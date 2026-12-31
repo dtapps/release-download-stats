@@ -4,8 +4,27 @@ import { formatCount, renderBadge } from "../src/badge";
 import { renderHomePage } from "../src/homepage";
 import { handleVirusTotalRequest } from "../src/virustotal.js";
 import { handleNpmRequest } from "../src/npm-downloads.js";
+import { handleServiceUsageRequest, trackServiceResponse, npmIdentifierFromPath } from "../src/service-usage.js";
 
 const blob = getStore("release-download-stats");
+const usageStore = {
+  async get(key: string) {
+    const value = await blob.get(key, { type: "text", consistency: "strong" });
+    return typeof value === "string" ? value : null;
+  },
+  async put(key: string, value: string) {
+    await blob.set(key, value);
+  },
+};
+
+function safelyTrackUsage(context: { waitUntil?: (promise: Promise<unknown>) => void }, service: "npm" | "virustotal", identifier: string, method: string, response: Response): Response {
+  const task = trackServiceResponse(usageStore, service, identifier, method, response)
+    .catch(error => console.error("Service usage tracking unavailable", error));
+  if (context.waitUntil) context.waitUntil(task);
+  else void task;
+  return response;
+}
+
 const ALLOWED_HOSTS = new Set([
   "cnb.cool",
   "github.com",
@@ -123,11 +142,15 @@ function parseBadgePath(pathname: string): { platform: string; repository: strin
   }
 }
 
-export async function onRequest(context: { request: Request; env?: Record<string, string | undefined> }): Promise<Response> {
+export async function onRequest(context: { request: Request; env?: Record<string, string | undefined>; waitUntil?: (promise: Promise<unknown>) => void }): Promise<Response> {
   const request = context.request;
   const url = new URL(request.url);
   const faviconResponse = await handleFaviconRequest(request);
   if (faviconResponse) return faviconResponse;
+  if (url.pathname === "/service-stats.json") {
+    const response = await handleServiceUsageRequest(request, usageStore);
+    if (response) return response;
+  }
   if (url.pathname.startsWith("/npm/")) {
     try {
       const response = await handleNpmRequest(request, {
@@ -137,7 +160,7 @@ export async function onRequest(context: { request: Request; env?: Record<string
         },
         put: async (key: string, value: string) => { await blob.set(key, value); },
       }, { renderBadge, formatCount });
-      if (response) return response;
+      if (response) return safelyTrackUsage(context, "npm", npmIdentifierFromPath(url.pathname), request.method, response);
     } catch (error) {
       console.error("NPM downloads endpoint failed", error);
       return json({ error: "NPM statistics storage unavailable" }, 503);
@@ -154,7 +177,7 @@ export async function onRequest(context: { request: Request; env?: Record<string
       cacheTtlHours: context.env?.VT_CACHE_TTL_HOURS,
       staleTtlHours: context.env?.VT_STALE_TTL_HOURS,
     });
-    if (response) return response;
+    if (response) return safelyTrackUsage(context, "virustotal", url.pathname.match(/^\/vt\/([a-f\d]{64})\.json$/i)?.[1]?.toLowerCase() ?? "", request.method, response);
   }
 
   if (url.pathname === "/leaderboard" || url.pathname === "/history") {
