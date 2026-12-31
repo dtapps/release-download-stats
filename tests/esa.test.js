@@ -87,6 +87,18 @@ describe("ESA download proxy", () => {
     expect(values.get("total")).toContain('"downloads":2');
   });
 
+  it("formats ESA download counts with the same compact units as other platforms", async () => {
+    values.set("total", JSON.stringify({ downloads: 2731 }));
+
+    const shields = await handler.fetch(new Request("https://stats.example.com/shields.json"));
+    expect(shields.status).toBe(200);
+    expect(await shields.json()).toMatchObject({ message: "2.7K" });
+
+    const badge = await handler.fetch(new Request("https://stats.example.com/total"));
+    expect(badge.status).toBe(200);
+    expect(await badge.text()).toContain("2.7K");
+  });
+
   it("serves a Shields.io Dynamic JSON Badge with customizable label and color", async () => {
     const response = await handler.fetch(new Request(
       "https://stats.example.com/shields.json?label=%E4%B8%8B%E8%BD%BD%E8%AF%B7%E6%B1%82%E6%95%B0&color=%23409EFF",
