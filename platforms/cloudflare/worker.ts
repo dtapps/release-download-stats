@@ -59,18 +59,25 @@ async function serviceUsageStore(db: D1Database) {
       ).bind(key, now).run();
       await db.prepare(
         "UPDATE service_usage_store SET value = json_set(value, '$.requests', COALESCE(json_extract(value, '$.requests'), 0) + ?, '$.successful', COALESCE(json_extract(value, '$.successful'), 0) + ?, '$.failed', COALESCE(json_extract(value, '$.failed'), 0) + ?, '$.uniqueItems', COALESCE(json_extract(value, '$.uniqueItems'), 0) + ?, '$.malicious', COALESCE(json_extract(value, '$.malicious'), 0) + ?, '$.suspicious', COALESCE(json_extract(value, '$.suspicious'), 0) + ?, '$.undetected', COALESCE(json_extract(value, '$.undetected'), 0) + ?), updated_at = ? WHERE usage_key = ?",
-      ).bind(delta.requests, delta.successful, delta.failed, delta.uniqueItems, delta.malicious, delta.suspicious, delta.undetected, now, key).run();
+      ).bind(
+        delta.requests ?? 0, delta.successful ?? 0, delta.failed ?? 0,
+        delta.uniqueItems ?? 0, delta.malicious ?? 0, delta.suspicious ?? 0,
+        delta.undetected ?? 0, now, key,
+      ).run();
     },
   };
 }
 
-async function safelyTrackUsage(db: D1Database, service: "npm" | "virustotal", identifier: string, method: string, response: Response) {
-  try {
-    return await trackServiceResponse(await serviceUsageStore(db), service, identifier, method, response);
-  } catch (error) {
-    console.error("Service usage tracking unavailable", error);
-    return response;
-  }
+function safelyTrackUsage(db: D1Database, ctx: ExecutionContext, service: "npm" | "virustotal", identifier: string, method: string, response: Response): Response {
+  const task = (async () => {
+    try {
+      await trackServiceResponse(await serviceUsageStore(db), service, identifier, method, response);
+    } catch (error) {
+      console.error("Service usage tracking unavailable", error);
+    }
+  })();
+  ctx.waitUntil(task);
+  return response;
 }
 
 function parseRepositoryBadge(pathname: string): { platform: string; repository: string; json: boolean } | null {
@@ -90,7 +97,7 @@ function parseRepositoryBadge(pathname: string): { platform: string; repository:
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     const faviconResponse = await handleFaviconRequest(request);
     if (faviconResponse) return faviconResponse;
@@ -118,7 +125,7 @@ export default {
             ).bind(key, value, new Date().toISOString()).run();
           },
         }, { renderBadge, formatCount });
-        if (response) return await safelyTrackUsage(env.DB, "npm", npmIdentifierFromPath(url.pathname), request.method, response);
+        if (response) return safelyTrackUsage(env.DB, ctx, "npm", npmIdentifierFromPath(url.pathname), request.method, response);
       } catch (error) {
         console.error("NPM downloads endpoint failed", error);
         return json({ error: "NPM statistics storage unavailable" }, 503);
@@ -144,7 +151,7 @@ export default {
           cacheTtlHours: env.VT_CACHE_TTL_HOURS,
           staleTtlHours: env.VT_STALE_TTL_HOURS,
         });
-        if (response) return await safelyTrackUsage(env.DB, "virustotal", url.pathname.match(/^\/vt\/([a-f\d]{64})\.json$/i)?.[1]?.toLowerCase() ?? "", request.method, response);
+        if (response) return safelyTrackUsage(env.DB, ctx, "virustotal", url.pathname.match(/^\/vt\/([a-f\d]{64})\.json$/i)?.[1]?.toLowerCase() ?? "", request.method, response);
       } catch (error) {
         console.error("VirusTotal endpoint failed", error);
         return json({ error: "VirusTotal storage unavailable" }, 503);
