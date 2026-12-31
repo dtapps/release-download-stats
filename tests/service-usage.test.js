@@ -49,6 +49,19 @@ describe("NPM and VirusTotal usage statistics", () => {
     });
   });
 
+  it("keeps NPM package-list reads within the EdgeKV request budget", async () => {
+    const store = createStore();
+    let reads = 0;
+    const originalGet = store.get;
+    store.get = async function (key) {
+      reads++;
+      return originalGet.call(store, key);
+    };
+
+    await getNpmPackageList(store, 50);
+    expect(reads).toBe(4);
+  });
+
   it("discovers successfully queried NPM packages and exposes a JSON list", async () => {
     const store = createStore();
     await trackServiceResponse(store, "npm", "@scope/new-package", "GET", new Response("ok"));

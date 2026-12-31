@@ -2,7 +2,7 @@ const SHARDS = 16;
 const SERVICE_HISTORY_SHARDS = 3;
 const PREFIX = "service-usage:v1:";
 
-const NPM_PACKAGE_INDEX_SHARDS = 64;
+const NPM_PACKAGE_INDEX_SHARDS = 4;
 const NPM_PACKAGE_INDEX_LIMIT = 200;
 const DEFAULT_NPM_PACKAGES = ["@dtapp/ci-templates", "@dtapp/dsh-git-guard"];
 
