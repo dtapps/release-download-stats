@@ -17,6 +17,25 @@ const usageStore = {
   },
 };
 
+
+function logVisitorIpConfig(platform: string, value: string | undefined): void {
+  const configured = Boolean(value?.trim());
+  let valid = false;
+  let hostname: string | null = null;
+
+  if (configured) {
+    try {
+      const endpoint = new URL(value!.trim());
+      valid = endpoint.protocol === "http:" || endpoint.protocol === "https:";
+      if (valid) hostname = endpoint.hostname;
+    } catch {
+      // Invalid URL is reported through valid=false.
+    }
+  }
+
+  console.log("[Visitor IP Config]", { platform, configured, valid, hostname });
+}
+
 function safelyTrackUsage(context: { waitUntil?: (promise: Promise<unknown>) => void }, service: "npm" | "virustotal", identifier: string, method: string, response: Response): Response {
   const task = trackServiceResponse(usageStore, service, identifier, method, response)
     .catch(error => console.error("Service usage tracking unavailable", error));
@@ -226,6 +245,9 @@ export async function onRequest(context: { request: Request; env?: Record<string
   }
 
   if (url.pathname === "/" || url.pathname === "/total") {
+    if (url.pathname === "/") {
+      logVisitorIpConfig("EdgeOne Pages", context.env?.VISITOR_IP_API_URL);
+    }
     // The total is updated alongside each successful GET proxy request.
     let totalDownloads = 0;
     let storageOk = true;
