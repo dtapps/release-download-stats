@@ -496,7 +496,7 @@ export function renderHomePage(options: HomePageOptions): string {
       </article>
       <article class="card wide" id="badge-generator">
         <h2>README 徽章生成器</h2>
-        <p>选择数据类型并填写标识，即可预览徽章并生成 Markdown、HTML、reStructuredText 或 AsciiDoc 代码。所有徽章均使用本站现有数据接口。</p>
+        <p>选择数据类型、徽章来源并填写标识，即可预览徽章并生成 Markdown、HTML、reStructuredText 或 AsciiDoc 代码。本站原生徽章使用本站接口；Shields.io 的 NPM 徽章直接读取 NPM 官方统计。</p>
         <div class="controls">
           <label for="badge-type">徽章类型</label>
           <select id="badge-type">
