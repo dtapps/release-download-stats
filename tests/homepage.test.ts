@@ -28,7 +28,11 @@ describe("homepage navigation", () => {
     expect(html).toContain('document.querySelectorAll("#main-nav a, .mobile-dock a")');
     expect(html).toContain('link.classList.toggle("active", active)');
     expect(html).toContain('link.setAttribute("aria-current", "page")');
-    expect(html).toContain('window.addEventListener("scroll", updateActiveNavigation, { passive: true })');
+    expect(html).toContain("let pendingNavigationHref = null;");
+    expect(html).toContain("if (pendingNavigationHref) return;");
+    expect(html).toContain("pendingNavigationHref = link.hash;");
+    expect(html).toContain('window.addEventListener("scrollend", finishNavigation)');
+    expect(html).toContain("scrollEndTimer = window.setTimeout(finishNavigation, 250);");
     expect(html).toContain('window.addEventListener("hashchange", updateActiveNavigation)');
   });
 });
