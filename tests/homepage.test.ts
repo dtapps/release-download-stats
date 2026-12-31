@@ -231,7 +231,7 @@ describe("README badge generator", () => {
     expect(html).toContain('origin + "/badge/" + host + "/" + encodedRepo');
     expect(html).not.toContain('https://img.shields.io/npm/');
     expect(html).toContain('const npmJsonUrl = origin + "/npm/" + packagePath + "?format=json&range=" + encodeURIComponent(range)');
-    expect(html).toContain('encodeURIComponent(npmJsonUrl) + "&query=" + encodeURIComponent("$.downloads")');
+    expect(html).toContain('https://img.shields.io/badge/dynamic/json?url=" + encodeURIComponent(npmJsonUrl) + "&query=" + encodeURIComponent("$.downloads")');
     expect(html).toContain("Shields.io 通过本站 NPM JSON 接口读取下载量");
     expect(html).toContain('origin + "/shields.json?platform="');
     expect(html).toContain('generatedBadges = {native:nativeBadge,shields:shieldsBadge}');
