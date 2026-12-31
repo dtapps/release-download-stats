@@ -97,7 +97,7 @@ describe("homepage statistics row presentation", () => {
     expect(html).toContain('/assets/platform-gitcode.svg');
     expect(html).toContain('/assets/virustotal.svg');
     expect(html).toContain("hash.slice(0, 12)");
-    expect(html).toContain('title="' + "' + escapeCell(hash) + '"');
+    expect(html).toContain("title=\"" + "' + escapeCell(hash) + '");
     expect(html).not.toContain('id="leaderboard-body"');
   });
 });
