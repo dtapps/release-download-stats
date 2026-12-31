@@ -4,7 +4,7 @@ import { formatCount, renderBadge } from "../src/badge";
 import { renderHomePage } from "../src/homepage";
 import { handleVirusTotalRequest } from "../src/virustotal.js";
 import { handleNpmRequest } from "../src/npm-downloads.js";
-import { handleServiceUsageRequest, trackServiceResponse } from "../src/service-usage.js";
+import { handleServiceUsageRequest, trackServiceResponse, npmIdentifierFromPath } from "../src/service-usage.js";
 
 const blob = getStore("release-download-stats");
 const usageStore = {
@@ -161,7 +161,7 @@ export async function onRequest(context: { request: Request; env?: Record<string
         },
         put: async (key: string, value: string) => { await blob.set(key, value); },
       }, { renderBadge, formatCount });
-      if (response) return await safelyTrackUsage("npm", url.pathname.slice("/npm/".length).replace(/\\.json$/i, "").toLowerCase(), request.method, response);
+      if (response) return await safelyTrackUsage("npm", npmIdentifierFromPath(url.pathname), request.method, response);
     } catch (error) {
       console.error("NPM downloads endpoint failed", error);
       return json({ error: "NPM statistics storage unavailable" }, 503);
