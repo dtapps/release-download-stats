@@ -17,13 +17,12 @@ const usageStore = {
   },
 };
 
-async function safelyTrackUsage(service: "npm" | "virustotal", identifier: string, method: string, response: Response) {
-  try {
-    return await trackServiceResponse(usageStore, service, identifier, method, response);
-  } catch (error) {
-    console.error("Service usage tracking unavailable", error);
-    return response;
-  }
+function safelyTrackUsage(context: { waitUntil?: (promise: Promise<unknown>) => void }, service: "npm" | "virustotal", identifier: string, method: string, response: Response): Response {
+  const task = trackServiceResponse(usageStore, service, identifier, method, response)
+    .catch(error => console.error("Service usage tracking unavailable", error));
+  if (context.waitUntil) context.waitUntil(task);
+  else void task;
+  return response;
 }
 
 const ALLOWED_HOSTS = new Set([
@@ -143,7 +142,7 @@ function parseBadgePath(pathname: string): { platform: string; repository: strin
   }
 }
 
-export async function onRequest(context: { request: Request; env?: Record<string, string | undefined> }): Promise<Response> {
+export async function onRequest(context: { request: Request; env?: Record<string, string | undefined>; waitUntil?: (promise: Promise<unknown>) => void }): Promise<Response> {
   const request = context.request;
   const url = new URL(request.url);
   const faviconResponse = await handleFaviconRequest(request);
@@ -161,7 +160,7 @@ export async function onRequest(context: { request: Request; env?: Record<string
         },
         put: async (key: string, value: string) => { await blob.set(key, value); },
       }, { renderBadge, formatCount });
-      if (response) return await safelyTrackUsage("npm", npmIdentifierFromPath(url.pathname), request.method, response);
+      if (response) return safelyTrackUsage(context, "npm", npmIdentifierFromPath(url.pathname), request.method, response);
     } catch (error) {
       console.error("NPM downloads endpoint failed", error);
       return json({ error: "NPM statistics storage unavailable" }, 503);
@@ -178,7 +177,7 @@ export async function onRequest(context: { request: Request; env?: Record<string
       cacheTtlHours: context.env?.VT_CACHE_TTL_HOURS,
       staleTtlHours: context.env?.VT_STALE_TTL_HOURS,
     });
-    if (response) return await safelyTrackUsage("virustotal", url.pathname.match(/^\/vt\/([a-f\d]{64})\.json$/i)?.[1]?.toLowerCase() ?? "", request.method, response);
+    if (response) return safelyTrackUsage(context, "virustotal", url.pathname.match(/^\/vt\/([a-f\d]{64})\.json$/i)?.[1]?.toLowerCase() ?? "", request.method, response);
   }
 
   if (url.pathname === "/leaderboard" || url.pathname === "/history") {
