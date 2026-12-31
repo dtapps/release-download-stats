@@ -178,7 +178,7 @@ export function renderHomePage(options: HomePageOptions): string {
     .brand{display:inline-flex;align-items:center;gap:10px;font-size:16px;font-weight:800;letter-spacing:-.035em;color:#172b4d;white-space:nowrap}
     .brand:hover{text-decoration:none;color:#172b4d}
     .brand-icon{display:block;width:34px;height:34px;flex:0 0 34px}
-    .nav{display:flex;align-items:center;gap:25px;margin:0 auto}
+    .nav{display:flex;align-items:center;gap:14px;margin:0 auto;min-width:0}.nav a{font-size:12px}
     .nav a{position:relative;padding:27px 0 25px;color:#69778d;font-size:13px;font-weight:650;white-space:nowrap}
     .nav a:hover,.nav a.active{color:#245bd2;text-decoration:none}
     .nav a.active:after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:#3974ed}
@@ -421,7 +421,7 @@ export function renderHomePage(options: HomePageOptions): string {
 </head>
 <body>
   <main class="wrap">
-    <header class="topbar"><div class="topbar-inner"><a class="brand" href="#top"><img class="brand-icon" src="/assets/stats-logo.svg" alt="" width="36" height="36">Stats</a><nav class="nav" id="main-nav"><a class="active" href="#top">概览</a><a href="#download-leaderboard">下载统计</a><a href="#npm-stats">NPM</a><a href="#virustotal">VirusTotal</a><a href="#badge-generator">徽章生成</a><a href="#api-docs">API 文档</a></nav><span class="pill ${statusClass}"><span class="dot"></span>${options.storageOk ? "服务正常" : "存储异常"}</span></div></header>
+    <header class="topbar"><div class="topbar-inner"><a class="brand" href="#top"><img class="brand-icon" src="/assets/stats-logo.svg" alt="" width="36" height="36">Stats</a><nav class="nav" id="main-nav" aria-label="主导航"><a class="active" href="#top">概览</a><a href="#download-leaderboard">下载榜</a><a href="#npm-stats">NPM</a><a href="#virustotal">VirusTotal</a><a href="#badge-generator">下载徽章</a><a href="#badge-generator-npm">NPM 徽章</a><a href="#badge-generator-virustotal">VT 徽章</a><a href="#api-docs">API 文档</a></nav><span class="pill ${statusClass}"><span class="dot"></span>${options.storageOk ? "服务正常" : "存储异常"}</span></div></header>
     <div id="top"></div>
     ${captchaEnabled ? '<section class="card wide" id="esa-captcha-gate"><h2>请先完成人机验证</h2><p>每次打开首页都需要重新验证；验签成功后才会显示首页内容。</p>' + captchaMarkup + '</section><div id="homepage-content" hidden></div><template id="homepage-template">' : '<div id="homepage-content">'}
     <section class="hero">
@@ -437,7 +437,7 @@ export function renderHomePage(options: HomePageOptions): string {
 
     <section class="metrics" aria-label="服务概览指标"><article class="metric-card"><div class="metric-label">累计请求</div><div class="metric">${total}</div><div class="metric-note">GET 中转请求</div></article><article class="metric-card"><div class="metric-label">统计仓库</div><div class="metric" id="repository-count">—</div><div class="metric-note">已产生请求的仓库</div></article><article class="metric-card"><div class="metric-label">NPM 包</div><div class="metric">2</div><div class="metric-note">支持 NPM 统计</div></article><article class="metric-card"><div class="metric-label">存储状态</div><div class="metric" style="color:${options.storageOk ? "#16a34a" : "#dc2626"}">${options.storageOk ? "正常" : "异常"}</div><div class="metric-note">${statusText}</div></article></section>
 
-    <section class="card shortcuts" aria-label="功能导航"><div class="section-heading"><h2>功能导航</h2><span class="muted">快速访问服务功能</span></div><div class="shortcut-grid"><a href="#download-leaderboard"><span>⬇</span><strong>下载统计</strong><small>查看仓库请求量</small></a><a href="#npm-stats"><span>▣</span><strong>NPM 下载量</strong><small>统计 NPM 包下载量</small></a><a href="#badge-generator"><span>◇</span><strong>徽章生成</strong><small>生成 README 引用代码</small></a><a href="#virustotal"><span>✓</span><strong>VirusTotal</strong><small>查看文件安全信息</small></a><a href="#download-leaderboard"><span>♜</span><strong>请求排行</strong><small>查看下载排行榜</small></a><a href="#api-docs"><span>⌘</span><strong>API 文档</strong><small>查看接口用法</small></a></div></section>
+    <section class="card shortcuts" aria-label="功能导航"><div class="section-heading"><h2>功能导航</h2><span class="muted">快速访问服务功能</span></div><div class="shortcut-grid"><a href="#download-leaderboard"><span>⬇</span><strong>下载榜</strong><small>查看仓库下载排行</small></a><a href="#npm-stats"><span>▣</span><strong>NPM 下载量</strong><small>统计公开 NPM 包</small></a><a href="#virustotal"><span>✓</span><strong>VirusTotal</strong><small>查看文件展示量</small></a><a href="#badge-generator"><span>◇</span><strong>下载徽章</strong><small>生成下载榜引用</small></a><a href="#badge-generator-npm"><span>◇</span><strong>NPM 徽章</strong><small>生成包下载量引用</small></a><a href="#badge-generator-virustotal"><span>◇</span><strong>VT 徽章</strong><small>生成文件展示量引用</small></a><a href="#api-docs"><span>⌘</span><strong>API 文档</strong><small>查看接口用法</small></a></div></section>
 
     <section class="grid">
       <div class="feature-row">
@@ -468,7 +468,7 @@ export function renderHomePage(options: HomePageOptions): string {
     </section>
     ${visitorInfoMarkup}
     <footer class="foot">Stats · 自统计下载中转服务</footer>
-    <nav class="mobile-dock" aria-label="快捷导航"><a href="#top"><span>⌂</span>概览</a><a href="#download-leaderboard"><span>↧</span>统计</a><a href="#npm-stats"><span>▣</span>NPM</a><a href="#virustotal"><span>◉</span>安全</a><a href="#badge-generator"><span>◇</span>徽章</a><a href="#api-docs"><span>⌘</span>文档</a></nav>
+    <nav class="mobile-dock" aria-label="快捷导航"><a href="#top"><span>⌂</span>概览</a><a href="#download-leaderboard"><span>↧</span>下载榜</a><a href="#npm-stats"><span>▣</span>NPM</a><a href="#virustotal"><span>◉</span>VirusTotal</a><a href="#badge-generator"><span>◇</span>下载徽章</a><a href="#badge-generator-npm"><span>◇</span>NPM 徽章</a><a href="#badge-generator-virustotal"><span>◇</span>VT 徽章</a><a href="#api-docs"><span>⌘</span>API 文档</a></nav>
     ${captchaEnabled ? '</template>' : '</div>'}
   </main>
   <script>
