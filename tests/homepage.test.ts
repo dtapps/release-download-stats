@@ -7,6 +7,34 @@ const baseOptions = {
   totalDownloads: 0,
 };
 
+describe("homepage branding and request history", () => {
+  it("references the first-party favicon and npm icon", () => {
+    const html = renderHomePage({
+      ...baseOptions,
+      platform: "Cloudflare Workers + D1",
+      requestExplorer: true,
+    });
+
+    expect(html).toContain('<link rel="icon" type="image/svg+xml" href="https://stats.example.com/favicon.svg">');
+    expect(html).toContain('const npmIconUrl = "https://stats.example.com/assets/npm.svg";');
+    expect(html).toContain('<img src="' + "' + npmIconUrl + '" + '" alt="npm">');
+  });
+
+  it("keeps the latest 50 requests collapsed and defers loading until expanded", () => {
+    const html = renderHomePage({
+      ...baseOptions,
+      platform: "Cloudflare Workers + D1",
+      requestExplorer: true,
+    });
+
+    expect(html).toContain('<details class="history-details" id="history-details">');
+    expect(html).toContain("<summary>最近 50 条请求</summary>");
+    expect(html).not.toContain('<details class="history-details" id="history-details" open>');
+    expect(html).toContain("if (historyDetails && historyDetails.open) tasks.push(loadHistory());");
+    expect(html).toContain("if (historyDetails.open) loadHistory();");
+  });
+});
+
 describe("homepage visitor IP information", () => {
   it("does not render visitor information or configure a fetch when no endpoint is set", () => {
     const html = renderHomePage({
