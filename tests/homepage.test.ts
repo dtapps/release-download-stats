@@ -87,7 +87,10 @@ describe("homepage NPM package list", () => {
     expect(html).toContain('<option value="1y">近 1 年</option>');
     expect(html).toContain('<option value="18m">近 18 个月</option>');
     expect(html).toContain('href="https://stats.example.com/npm-packages.json"');
-    expect(html).toContain('fetch("/npm-packages.json?limit=50"');
+    expect(html).toContain('fetch("/npm-packages.json"');
+    expect(html).toContain('.slice(0, 15)');
+    expect(html).toContain('fetch("/leaderboard?period=" + encodeURIComponent(period)');
+    expect(html).toContain("页面展示下载量前 15 名");
     expect(html).toContain('fetch("/npm/" + path + "?format=json&range="');
     expect(html).not.toContain('Promise.all(["@dtapp/ci-templates", "@dtapp/dsh-git-guard"]');
   });
