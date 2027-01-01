@@ -58,7 +58,7 @@ describe("NPM and VirusTotal usage statistics", () => {
       return originalGet.call(store, key);
     };
 
-    await getNpmPackageList(store);
+    await getNpmPackageList(store, 50);
     expect(reads).toBe(4);
   });
 
@@ -68,7 +68,7 @@ describe("NPM and VirusTotal usage statistics", () => {
     await trackServiceResponse(store, "npm", "another-package", "GET", new Response("ok"));
     await trackServiceResponse(store, "npm", "not-found-package", "GET", new Response("missing", { status: 404 }));
 
-    const result = await getNpmPackageList(store, 50);
+    const result = await getNpmPackageList(store);
     expect(result.total).toBe(4);
     expect(result.packages).toEqual(expect.arrayContaining([
       "@dtapp/ci-templates",
@@ -79,7 +79,7 @@ describe("NPM and VirusTotal usage statistics", () => {
     expect(result.packages).not.toContain("not-found-package");
 
     const response = await handleServiceUsageRequest(
-      new Request("https://stats.example.com/npm-packages.json?limit=1"),
+      new Request("https://stats.example.com/npm-packages.json?limit=10"),
       store,
     );
     expect(response.status).toBe(200);
