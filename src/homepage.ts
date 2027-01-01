@@ -560,7 +560,9 @@ export function renderHomePage(options: HomePageOptions): string {
         const indexResponse = await fetch("/npm-packages.json", {cache:"no-store"});
         if (!indexResponse.ok) throw new Error("HTTP " + indexResponse.status);
         const index = await indexResponse.json();
-        const packages = Array.isArray(index.packages) ? index.packages : [];
+        const packages = Array.isArray(index.packages)
+          ? index.packages.map(item => typeof item === "string" ? item : String(item?.package || "")).filter(Boolean)
+          : [];
         const results = new Array(packages.length);
         let next = 0;
         const workers = Array.from({length:Math.min(4, packages.length)}, async function () {
