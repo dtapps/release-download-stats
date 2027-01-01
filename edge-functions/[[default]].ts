@@ -67,8 +67,8 @@ async function recordRequest(platform: string, repository: string, file: string)
 }
 function cutoffFor(period: string): number | null | undefined { if (period==="all") return null; if(period==="today") return Date.now()-86400000; if(period==="7d") return Date.now()-604800000; if(period==="30d") return Date.now()-2592000000; return undefined; }
 async function requestApi(url: URL): Promise<Response> {
-  const limit = Math.max(1, Math.min(100, Number.parseInt(url.searchParams.get("limit") ?? "50", 10) || 50));
   if (url.pathname === "/history") {
+    const limit = Math.max(1, Math.min(100, Number.parseInt(url.searchParams.get("limit") ?? "50", 10) || 50));
     const platform = (url.searchParams.get("platform") ?? "").trim().toLowerCase();
     const repository = (url.searchParams.get("repository") ?? "").trim();
     const downloads = await readJson<RequestEvent[]>("requests:history", []);
@@ -88,7 +88,8 @@ async function requestApi(url: URL): Promise<Response> {
   if (cutoff === undefined) return json({ error: "Invalid period; use all, today, 7d, or 30d" }, 400);
   if (cutoff === null) {
     const all = await readJson<Record<string, any>>("requests:leaderboard", {});
-    return json({ period, limit, items: Object.values(all).sort((a, b) => b.request_count - a.request_count).slice(0, limit) });
+    const items = Object.values(all).sort((a, b) => b.request_count - a.request_count || String(a.platform + a.repository).localeCompare(String(b.platform + b.repository)));
+    return json({ period, limit: items.length, items });
   }
   const history = await readJson<RequestEvent[]>("requests:history", []);
   const map = new Map<string, any>();
@@ -100,7 +101,8 @@ async function requestApi(url: URL): Promise<Response> {
     if (item.time > value.last_requested_at) value.last_requested_at = item.time;
     map.set(key, value);
   }
-  return json({ period, limit, items: [...map.values()].sort((a, b) => b.request_count - a.request_count).slice(0, limit) });
+  const items = [...map.values()].sort((a, b) => b.request_count - a.request_count || String(a.platform + a.repository).localeCompare(String(b.platform + b.repository)));
+  return json({ period, limit: items.length, items });
 }
 
 type Counter = {

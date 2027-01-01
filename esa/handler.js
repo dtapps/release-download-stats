@@ -125,8 +125,8 @@ async function readJson(kv,key,fallback){const v=await kv.get(key,{type:"text"})
 async function recordRequest(kv,platform,repository,file){const event={time:new Date().toISOString(),platform,repository,file,path:"/https://"+platform+file,service:"download",method:"GET",status:302};await appendRequestEvent(kv,event);const all=await readJson(kv,"requests_leaderboard",{});const key=(await hashKey("repo",platform+"\n"+repository)).replace(/-/g,"_");const old=all[key];all[key]={platform,repository,request_count:(old?old.request_count:0)+1,last_requested_at:event.time};await kv.put("requests_leaderboard",JSON.stringify(Object.fromEntries(Object.entries(all).sort((a,b)=>b[1].request_count-a[1].request_count).slice(0,500))))}
 function cutoffFor(period){if(period==="all")return null;if(period==="today")return Date.now()-86400000;if(period==="7d")return Date.now()-604800000;if(period==="30d")return Date.now()-2592000000;return undefined}
 async function requestApi(kv, url, method) {
-  const limit = Math.max(1, Math.min(100, Number.parseInt(url.searchParams.get("limit") || "50", 10) || 50));
   if (url.pathname === "/history") {
+    const limit = Math.max(1, Math.min(100, Number.parseInt(url.searchParams.get("limit") || "50", 10) || 50));
     const platform = (url.searchParams.get("platform") || "").trim().toLowerCase();
     const repository = (url.searchParams.get("repository") || "").trim();
     const downloads = await readJson(kv, "requests_history", []);
@@ -146,7 +146,8 @@ async function requestApi(kv, url, method) {
   if (cutoff === undefined) return json({ error: "Invalid period; use all, today, 7d, or 30d" }, 400, method);
   if (cutoff === null) {
     const all = await readJson(kv, "requests_leaderboard", {});
-    return json({ period, limit, items: Object.values(all).sort((a, b) => b.request_count - a.request_count).slice(0, limit) }, 200, method);
+    const items = Object.values(all).sort((a, b) => b.request_count - a.request_count || String(a.platform + a.repository).localeCompare(String(b.platform + b.repository)));
+    return json({ period, limit: items.length, items }, 200, method);
   }
   const history = await readJson(kv, "requests_history", []);
   const map = new Map();
@@ -158,7 +159,8 @@ async function requestApi(kv, url, method) {
     if (item.time > value.last_requested_at) value.last_requested_at = item.time;
     map.set(key, value);
   }
-  return json({ period, limit, items: Array.from(map.values()).sort((a, b) => b.request_count - a.request_count).slice(0, limit) }, 200, method);
+  const items = Array.from(map.values()).sort((a, b) => b.request_count - a.request_count || String(a.platform + a.repository).localeCompare(String(b.platform + b.repository)));
+  return json({ period, limit: items.length, items }, 200, method);
 }
 
 function logRuntimeConfig(platform, env) {

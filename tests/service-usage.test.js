@@ -58,7 +58,7 @@ describe("NPM and VirusTotal usage statistics", () => {
       return originalGet.call(store, key);
     };
 
-    await getNpmPackageList(store, 50);
+    await getNpmPackageList(store);
     expect(reads).toBe(4);
   });
 
@@ -79,14 +79,14 @@ describe("NPM and VirusTotal usage statistics", () => {
     expect(result.packages).not.toContain("not-found-package");
 
     const response = await handleServiceUsageRequest(
-      new Request("https://stats.example.com/npm-packages.json?limit=10"),
+      new Request("https://stats.example.com/npm-packages.json?limit=1"),
       store,
     );
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({
       schemaVersion: 1,
       total: 4,
-      limit: 10,
+      limit: 4,
       packages: expect.arrayContaining(["@scope/new-package", "another-package"]),
     });
 

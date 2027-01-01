@@ -445,7 +445,7 @@ export function renderHomePage(options: HomePageOptions): string {
 
     <section class="grid">
       <div class="feature-row">
-        <article class="card feature-source" id="npm-stats"><h2>NPM 包下载量</h2><p>通过 NPM 官方 Downloads API 获取公开包下载量，与 Release 中转请求统计相互独立。</p><div class="controls"><label>统计时间范围<select id="npm-period"><option value="total">累计</option><option value="1d">近 1 天</option><option value="7d">近 7 天</option><option value="30d">近 30 天</option><option value="1y">近 1 年</option><option value="18m">近 18 个月</option></select></label></div><div id="npm-package-list" aria-live="polite"><div class="package-row"><strong>正在加载 NPM 统计…</strong></div></div><p class="muted" id="npm-package-status">仅展示通过本站 NPM 统计接口成功查询并记录的包。</p><p class="muted">JSON 接口：<a href="${base}/npm-packages.json">/npm-packages.json</a>（默认最多展示 50 个包）</p></article>
+        <article class="card feature-source" id="npm-stats"><h2>NPM 包下载量</h2><p>通过 NPM 官方 Downloads API 获取公开包下载量，与 Release 中转请求统计相互独立。</p><div class="controls"><label>统计时间范围<select id="npm-period"><option value="total">累计</option><option value="1d">近 1 天</option><option value="7d">近 7 天</option><option value="30d">近 30 天</option><option value="1y">近 1 年</option><option value="18m">近 18 个月</option></select></label></div><div id="npm-package-list" aria-live="polite"><div class="package-row"><strong>正在加载 NPM 统计…</strong></div></div><p class="muted" id="npm-package-status">仅展示通过本站 NPM 统计接口成功查询并记录的包。</p><p class="muted">JSON 接口：<a href="${base}/npm-packages.json">/npm-packages.json</a>（接口返回全部包，页面展示下载量前 15 名）</p></article>
         ${badgeGeneratorCard("badge-generator-npm","README 徽章生成器 · NPM","npm","NPM 包名","例如 vue 或 @scope/package")}
       </div>
       <div class="feature-row virustotal-row">
@@ -453,7 +453,7 @@ export function renderHomePage(options: HomePageOptions): string {
         ${badgeGeneratorCard("badge-generator-virustotal","README 徽章生成器 · VirusTotal","virustotal","SHA256","输入 64 位 SHA256")}
       </div>
       <div class="feature-row">
-        <article class="card feature-source" id="download-leaderboard"><h2>下载榜</h2><p>按仓库统计经过本站中转的下载请求量。点击仓库名称可打开对应代码仓库。</p><div class="controls"><label>统计时间范围<select id="leaderboard-period"><option value="all">累计</option><option value="today">近 24 小时</option><option value="7d">近 7 天</option><option value="30d">近 30 天</option></select></label><button type="button" id="refresh-stats">刷新数据</button></div><div id="leaderboard-list"><div class="package-row"><strong>正在加载下载排行榜…</strong></div></div><p class="muted">排行榜只统计下载中转，不包含 NPM 和 VirusTotal 请求。</p><p>JSON 接口：<a href="${base}/leaderboard?period=all&limit=10">/leaderboard</a></p></article>
+        <article class="card feature-source" id="download-leaderboard"><h2>下载榜</h2><p>按仓库统计经过本站中转的下载请求量。点击仓库名称可打开对应代码仓库。</p><div class="controls"><label>统计时间范围<select id="leaderboard-period"><option value="all">累计</option><option value="today">近 24 小时</option><option value="7d">近 7 天</option><option value="30d">近 30 天</option></select></label><button type="button" id="refresh-stats">刷新数据</button></div><div id="leaderboard-list"><div class="package-row"><strong>正在加载下载排行榜…</strong></div></div><p class="muted">排行榜只统计下载中转，不包含 NPM 和 VirusTotal 请求。</p><p>JSON 接口：<a href="${base}/leaderboard?period=all">/leaderboard</a>（接口返回全部仓库，页面展示前 15 名）</p></article>
         ${badgeGeneratorCard("badge-generator","README 徽章生成器 · 下载榜","downloads","仓库地址","例如 https://github.com/dtapps/release-download-stats")}
       </div>
       ${requestExplorer}
@@ -525,12 +525,13 @@ export function renderHomePage(options: HomePageOptions): string {
       body.innerHTML = '<div class="package-row"><strong>正在加载下载排行榜…</strong></div>';
       try {
         const period = document.getElementById("leaderboard-period").value;
-        const response = await fetch("/leaderboard?period=" + encodeURIComponent(period) + "&limit=10", {cache:"no-store"});
+        const response = await fetch("/leaderboard?period=" + encodeURIComponent(period), {cache:"no-store"});
         if (!response.ok) throw new Error("HTTP " + response.status);
         const data = await response.json();
         const allowedHosts = new Set(["github.com", "cnb.cool", "gitea.com", "gitlab.com", "gitee.com", "gitcode.com"]);
         const platformNames = {"github.com":"GitHub","cnb.cool":"CNB","gitea.com":"Gitea","gitlab.com":"GitLab","gitee.com":"Gitee","gitcode.com":"GitCode"};
-        body.innerHTML = data.items.length ? data.items.map(item => {
+        const items = (Array.isArray(data.items) ? data.items : []).slice().sort((a, b) => Number(b.request_count || 0) - Number(a.request_count || 0) || String(a.platform + a.repository).localeCompare(String(b.platform + b.repository))).slice(0, 15);
+        body.innerHTML = items.length ? items.map(item => {
           const repository = String(item.repository || "");
           const platform = String(item.platform || "").toLowerCase();
           const validRepository = allowedHosts.has(platform) && /^\\/[a-zA-Z0-9_.-]+\\/[a-zA-Z0-9_.-]+$/.test(repository);
@@ -556,7 +557,7 @@ export function renderHomePage(options: HomePageOptions): string {
       if (!hadContent) list.innerHTML = '<div class="package-row"><strong>正在加载 NPM 统计…</strong></div>';
       if (status) status.textContent = "正在加载所选时间范围的数据…";
       try {
-        const indexResponse = await fetch("/npm-packages.json?limit=50", {cache:"no-store"});
+        const indexResponse = await fetch("/npm-packages.json", {cache:"no-store"});
         if (!indexResponse.ok) throw new Error("HTTP " + indexResponse.status);
         const index = await indexResponse.json();
         const packages = Array.isArray(index.packages) ? index.packages : [];
@@ -580,7 +581,9 @@ export function renderHomePage(options: HomePageOptions): string {
         });
         await Promise.all(workers);
         if (loadId !== npmPackageLoadId) return;
-        const items = results.filter(item => item && item.data);
+        const items = results.filter(item => item && item.data)
+          .sort((a, b) => Number(b.data.downloads ?? 0) - Number(a.data.downloads ?? 0) || a.name.localeCompare(b.name))
+          .slice(0, 15);
         if (count) count.textContent = new Intl.NumberFormat().format(Number(index.total || packages.length));
         list.innerHTML = items.map(function (item) {
           const downloads = Number(item.data.downloads ?? 0);
@@ -590,7 +593,7 @@ export function renderHomePage(options: HomePageOptions): string {
         }).join("") || '<p class="muted">暂无已记录的 NPM 包，请先通过本站 /npm/ 包统计接口查询。</p>';
         list.dataset.loaded = "1";
         const failed = results.filter(item => item && item.error).length;
-        if (status) status.textContent = "共记录 " + new Intl.NumberFormat().format(Number(index.total || packages.length)) + " 个包，当前展示 " + items.length + " 个。" + (failed ? " 有 " + failed + " 个包暂时无法获取数据。" : "");
+        if (status) status.textContent = "共记录 " + new Intl.NumberFormat().format(Number(index.total || packages.length)) + " 个包，当前展示下载量前 " + items.length + " 名。" + (failed ? " 有 " + failed + " 个包暂时无法获取数据。" : "");
       } catch (error) {
         if (loadId !== npmPackageLoadId) return;
         if (!hadContent) list.innerHTML = '<p class="muted">NPM 统计暂时无法加载：' + escapeCell(error.message) + '</p>';
