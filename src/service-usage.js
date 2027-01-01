@@ -19,6 +19,7 @@ async function registerNpmPackage(store, packageName, firstSeenAt, downloadStats
   const key = PREFIX + "npm-packages:" + npmPackageIndexShard(packageName);
   const packages = (await read(store, key)) || {};
   const previous = packages[packageName];
+  if (previous && !downloadStats) return false;
   const entry = typeof previous === "string"
     ? { firstSeenAt: previous, downloads: {} }
     : previous && typeof previous === "object"
@@ -390,11 +391,16 @@ export async function handleServiceUsageRequest(request, store) {
   if (request.method !== "GET" && request.method !== "HEAD") {
     return new Response("Method not allowed", { status: 405, headers: { allow: "GET, HEAD" } });
   }
+  const npmRange = (url.searchParams.get("range") || "total").trim().toLowerCase();
+  if (url.pathname === "/npm-packages.json" &&
+      !["1d", "7d", "30d", "1y", "18m", "total"].includes(npmRange)) {
+    return json({ error: "Invalid range; use 1d, 7d, 30d, 1y, 18m, or total" }, request.method);
+  }
   try {
     const data = url.pathname === "/virustotal-display.json"
       ? await getVirusTotalDisplayStats(store)
       : url.pathname === "/npm-packages.json"
-        ? await getNpmPackageList(store, (url.searchParams.get("range") || "total").trim().toLowerCase())
+        ? await getNpmPackageList(store, npmRange)
         : await getServiceUsageStats(store);
     return json(data, request.method);
   } catch (error) {
