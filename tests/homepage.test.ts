@@ -88,6 +88,7 @@ describe("homepage NPM package list", () => {
     expect(html).toContain('<option value="18m">近 18 个月</option>');
     expect(html).toContain('href="https://stats.example.com/npm-packages.json"');
     expect(html).toContain('fetch("/npm-packages.json"');
+    expect(html).toContain('typeof item === "string" ? item : String(item?.package || "")');
     expect(html).toContain('.slice(0, 15)');
     expect(html).toContain('fetch("/leaderboard?period=" + encodeURIComponent(period)');
     expect(html).toContain("页面展示下载量前 15 名");

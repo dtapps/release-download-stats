@@ -70,13 +70,13 @@ describe("NPM and VirusTotal usage statistics", () => {
 
     const result = await getNpmPackageList(store);
     expect(result.total).toBe(4);
-    expect(result.packages).toEqual(expect.arrayContaining([
+    expect(result.packages.map(item => item.package)).toEqual(expect.arrayContaining([
       "@dtapp/ci-templates",
       "@dtapp/dsh-git-guard",
       "@scope/new-package",
       "another-package",
     ]));
-    expect(result.packages).not.toContain("not-found-package");
+    expect(result.packages.map(item => item.package)).not.toContain("not-found-package");
 
     const response = await handleServiceUsageRequest(
       new Request("https://stats.example.com/npm-packages.json?limit=10"),
@@ -87,7 +87,7 @@ describe("NPM and VirusTotal usage statistics", () => {
       schemaVersion: 1,
       total: 4,
       limit: 4,
-      packages: expect.arrayContaining(["@scope/new-package", "another-package"]),
+      packages: expect.arrayContaining([{ package: "@scope/new-package" }, { package: "another-package" }]),
     });
 
     const head = await handleServiceUsageRequest(
@@ -96,6 +96,45 @@ describe("NPM and VirusTotal usage statistics", () => {
     );
     expect(head.status).toBe(200);
     expect(await head.text()).toBe("");
+  });
+
+  it("returns every NPM package sorted by the selected cached download range", async () => {
+    const store = createStore();
+    const snapshots = [
+      ["small-package", 12],
+      ["large-package", 980],
+      ["middle-package", 120],
+    ];
+    for (const [name, downloads] of snapshots) {
+      await trackServiceResponse(store, "npm", name, "GET", new Response(JSON.stringify({
+        package: name,
+        range: "7d",
+        downloads,
+        start: "2026-12-25",
+        end: "2027-01-01",
+        fetchedAt: "2027-01-01T00:00:00.000Z",
+      }), { status: 200, headers: { "content-type": "application/json" } }));
+    }
+
+    const result = await getNpmPackageList(store, "7d");
+    expect(result.range).toBe("7d");
+    expect(result.total).toBe(5);
+    expect(result.limit).toBe(5);
+    expect(result.packages.slice(0, 3)).toEqual([
+      expect.objectContaining({ package: "large-package", downloads: 980 }),
+      expect.objectContaining({ package: "middle-package", downloads: 120 }),
+      expect.objectContaining({ package: "small-package", downloads: 12 }),
+    ]);
+
+    const response = await handleServiceUsageRequest(
+      new Request("https://stats.example.com/npm-packages.json?range=7d"),
+      store,
+    );
+    expect(response.status).toBe(200);
+    const payload = await response.json();
+    expect(payload.range).toBe("7d");
+    expect(payload.packages[0]).toMatchObject({ package: "large-package", downloads: 980 });
+    expect(payload.packages).toHaveLength(5);
   });
 
   it("counts VT cache hits as queries and aggregates the latest result per SHA256", async () => {
