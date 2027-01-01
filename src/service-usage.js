@@ -48,15 +48,14 @@ async function getNpmPackageNames(store) {
   return names.concat(dynamic);
 }
 
-export async function getNpmPackageList(store, limit = 50) {
+export async function getNpmPackageList(store) {
   const names = await getNpmPackageNames(store);
-  const safeLimit = Math.max(1, Math.min(100, Number.isSafeInteger(limit) ? limit : 50));
   return {
     schemaVersion: 1,
     generatedAt: new Date().toISOString(),
     total: names.length,
-    limit: safeLimit,
-    packages: names.slice(0, safeLimit),
+    limit: names.length,
+    packages: names,
     note: "仅包含通过本站 NPM 统计接口成功查询并记录的包。",
   };
 }
@@ -325,7 +324,7 @@ export async function handleServiceUsageRequest(request, store) {
     const data = url.pathname === "/virustotal-display.json"
       ? await getVirusTotalDisplayStats(store)
       : url.pathname === "/npm-packages.json"
-        ? await getNpmPackageList(store, Number.parseInt(url.searchParams.get("limit") || "50", 10))
+        ? await getNpmPackageList(store)
         : await getServiceUsageStats(store);
     return json(data, request.method);
   } catch (error) {

@@ -68,7 +68,7 @@ describe("NPM and VirusTotal usage statistics", () => {
     await trackServiceResponse(store, "npm", "another-package", "GET", new Response("ok"));
     await trackServiceResponse(store, "npm", "not-found-package", "GET", new Response("missing", { status: 404 }));
 
-    const result = await getNpmPackageList(store, 50);
+    const result = await getNpmPackageList(store);
     expect(result.total).toBe(4);
     expect(result.packages).toEqual(expect.arrayContaining([
       "@dtapp/ci-templates",
@@ -86,7 +86,7 @@ describe("NPM and VirusTotal usage statistics", () => {
     expect(await response.json()).toMatchObject({
       schemaVersion: 1,
       total: 4,
-      limit: 10,
+      limit: 4,
       packages: expect.arrayContaining(["@scope/new-package", "another-package"]),
     });
 

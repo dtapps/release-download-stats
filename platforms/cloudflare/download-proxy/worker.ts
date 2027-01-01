@@ -127,8 +127,6 @@ async function handleStats(request: Request, url: URL, env: Env): Promise<Respon
     if (!(period in periodDays)) {
       return json({ error: "Invalid period; use all, today, 7d, or 30d" }, 400);
     }
-    const rawLimit = Number(url.searchParams.get("limit") ?? "10");
-    const limit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(100, Math.trunc(rawLimit))) : 10;
     const days = periodDays[period];
     const cutoff = days === null ? null : new Date(Date.now() - days * 86400000).toISOString();
     let result;
@@ -140,18 +138,16 @@ async function handleStats(request: Request, url: URL, env: Env): Promise<Respon
         WHERE platform NOT IN ('npm', 'virustotal') AND method = 'GET' AND requested_at >= ?
         GROUP BY platform, repository
         ORDER BY request_count DESC, last_requested_at DESC
-        LIMIT ?
-      `).bind(cutoff, limit).all();
+      `).bind(cutoff).all();
     } else {
       result = await env.DB.prepare(`
         SELECT platform, repository, request_count,
                last_requested_at
         FROM repository_stats
         ORDER BY request_count DESC, last_requested_at DESC
-        LIMIT ?
-      `).bind(limit).all();
+      `).all();
     }
-    return json({ period, limit, items: result.results });
+    return json({ period, limit: result.results.length, items: result.results });
   }
 
   if (url.pathname === "/history") {
